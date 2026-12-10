@@ -211,8 +211,17 @@
                             </svg>
                         </div>
 
-                        <div class="flex items-center justify-between gap-2 mt-0.5">
-                            <span class="text-[10px] sm:text-[11px] font-bold text-baby-700 tracking-wide">Holiday Group Trip Scheduler</span>
+                        <div class="flex flex-wrap items-center gap-1 mt-0.5">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-baby-700 tracking-wide">Group Trip Scheduler, developed by</span>
+                            <a href="https://instagram.com/funnytravelvidzz" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                                class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-pink-600 hover:text-pink-700 transition-colors">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0" aria-hidden="true">
+                                    <rect width="20" height="20" x="2" y="2" rx="5" ry="5"></rect>
+                                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                                    <line x1="17.5" x2="17.51" y1="6.5" y2="6.5"></line>
+                                </svg>
+                                <span>@funnytravelvidzz</span>
+                            </a>
                         </div>
                     </div>
                 </div>
@@ -259,7 +268,7 @@
                     <div>
                         <label for="guest-code-input" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">2. Trip Code</label>
                         <input type="text" id="guest-code-input" required autocomplete="off" placeholder="e.g., DEMO"
-                            oninput="this.value = this.value.toUpperCase()"
+                            oninput="this.value = this.value.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase()"
                             class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-base font-mono font-extrabold uppercase tracking-widest text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 transition-all">
                     </div>
 
@@ -270,10 +279,15 @@
                     </button>
                 </form>
 
-                <!-- Built-In Demo Trip Shortcut -->
-                <div class="mt-5 pt-4 border-t border-baby-100 text-center">
+                <!-- Built-In Demo Trip & Sync Status Shortcut -->
+                <div class="mt-5 pt-4 border-t border-baby-100 flex flex-col items-center gap-2 text-center">
                     <button type="button" onclick="app.loadDemoTrip()" class="text-xs font-semibold text-baby-700 hover:text-baby-900 underline decoration-baby-300 underline-offset-4">
                         Try sample trip code "DEMO" right now
+                    </button>
+                    <button type="button" onclick="app.openCloudSyncModal()" id="landing-sync-status-btn"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-baby-50 hover:bg-baby-100 border border-baby-200 text-[11px] font-bold text-baby-800 transition-all">
+                        <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+                        <span id="sync-status-label">Device-Only Mode • Setup Live Cloud Sync</span>
                     </button>
                 </div>
             </div>
@@ -314,9 +328,9 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Organizer Email *</label>
-                        <input type="email" id="org-email-input" required placeholder="e.g., alex@email.com"
+                        <input type="email" id="org-email-input" required placeholder="quanvm2005@gmail.com"
                             class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
-                        <p class="text-[11px] text-slate-400 mt-1">Used to check live results & end the poll anytime.</p>
+                        <p class="text-[11px] text-slate-400 mt-1">Restricted to the authorized organizer email only.</p>
                     </div>
 
                     <div>
@@ -389,14 +403,14 @@
                 <form onsubmit="app.handleOrganizerCheckResults(event)" class="space-y-4">
                     <div>
                         <label for="org-check-email" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">Organizer Email *</label>
-                        <input type="email" id="org-check-email" required placeholder="e.g., organizer@funnytravel.com"
+                        <input type="email" id="org-check-email" required placeholder="quanvm2005@gmail.com"
                             class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold text-slate-900 transition-all">
                     </div>
 
                     <div>
                         <label for="org-check-code" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">Trip Code *</label>
                         <input type="text" id="org-check-code" required placeholder="e.g., DEMO"
-                            oninput="this.value = this.value.toUpperCase()"
+                            oninput="this.value = this.value.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase()"
                             class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-mono font-extrabold uppercase tracking-widest text-slate-900 transition-all">
                     </div>
 
@@ -691,6 +705,16 @@
                         Reopen Voting (Organizer)
                     </button>
                 </div>
+
+                <!-- ORGANIZER-ONLY PERMANENT DELETE BUTTON AFTER VOTING ENDS -->
+                <div id="organizer-delete-trip-section" class="hidden mt-5 pt-4 border-t border-rose-100 flex flex-col items-center gap-1.5">
+                    <button type="button" onclick="app.openDeleteTripModal()"
+                        class="px-5 py-3 rounded-2xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-300 hover:border-rose-600 font-display font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 shadow-xs">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Delete Trip Permanently & Free Code</span>
+                    </button>
+                    <p class="text-[11px] text-slate-400">Deletes all trip data & votes permanently so the trip code can be reused.</p>
+                </div>
             </div>
 
             <!-- Final RSVP Roster (2 Columns: Available vs Not Available) -->
@@ -763,27 +787,188 @@
         </div>
     </div>
 
+    <!-- ========================================================= -->
+    <!-- MODAL: PERMANENTLY DELETE TRIP & REUSE CODE (ORGANIZER)   -->
+    <!-- ========================================================= -->
+    <div id="delete-trip-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-rose-200">
+            <div class="flex items-center gap-3 mb-3">
+                <div class="w-11 h-11 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                    <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="font-display font-extrabold text-lg text-slate-900">Delete Trip Permanently?</h3>
+                    <p class="text-xs text-slate-500">Code <span id="delete-modal-code" class="font-mono font-extrabold text-slate-800">---</span> will become free to reuse</p>
+                </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">
+                This will permanently erase the trip, all friends' votes, and final RSVPs. This action cannot be undone, and the trip code can immediately be used to create a new trip.
+            </p>
+
+            <div class="flex gap-2.5">
+                <button type="button" onclick="app.closeDeleteTripModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                    Cancel
+                </button>
+                <button type="button" onclick="app.confirmDeleteTrip()" class="flex-1 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm shadow-md shadow-rose-600/25 flex items-center justify-center gap-1.5">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                    <span>Delete Forever</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: LIVE CLOUD SYNC SETUP (FOR GITHUB PAGES HOSTING)   -->
+    <!-- ========================================================= -->
+    <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-baby-200 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-2xl bg-baby-100 text-baby-600 flex items-center justify-center">
+                        <i data-lucide="cloud" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-extrabold text-lg text-slate-900">Live Cross-Device Sync</h3>
+                        <p class="text-xs text-slate-500">Sync votes across all phones & laptops on GitHub Pages</p>
+                    </div>
+                </div>
+                <button type="button" onclick="app.closeCloudSyncModal()" class="p-2 rounded-xl hover:bg-baby-50 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-baby-50 border border-baby-200 text-xs text-slate-700 space-y-1.5 mb-4">
+                <p class="font-bold text-baby-900">Why can't friends join with just a short code on a static website?</p>
+                <p>Without a cloud database, each phone only sees trips created on that same phone. Sharing the <strong>Copy Invite Link</strong> embeds the trip details automatically, or you can paste a free Firebase Web Config below once—every Invite Link you copy will automatically connect your friends too!</p>
+            </div>
+
+            <form onsubmit="app.saveCustomFirebaseConfig(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Paste Firebase Config (JSON or JS Snippet)</label>
+                    <textarea id="fb-config-textarea" rows="5" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", "appId": "..."}'
+                        class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-xs font-mono text-slate-800"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">From Firebase Console → Project Settings → Your Apps → Web App (enable Anonymous Auth & Firestore).</p>
+                </div>
+
+                <div class="flex flex-wrap gap-2 pt-1">
+                    <button type="button" onclick="app.clearCustomFirebaseConfig()" class="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
+                        Reset to Default
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 px-5 rounded-2xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-baby-500/20">
+                        Save & Connect Live Cloud Sync
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- Firebase & App Logic -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'funnytravelvotezz-app';
+        const ALLOWED_ORGANIZER_EMAIL = 'quanvm2005@gmail.com';
+        const CUSTOM_FB_KEY = 'funnytravelvotezz_fb_config';
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBOHkIgNw6pOWBxkH9TW1YlqRMUKI2RKHw",
+            authDomain: "funnytravelvotezz.firebaseapp.com",
+            projectId: "funnytravelvotezz",
+            storageBucket: "funnytravelvotezz.firebasestorage.app",
+            messagingSenderId: "854875022621",
+            appId: "1:854875022621:web:6a2c00bea00f60145dadf4"
+        };
         let db = null;
         let auth = null;
         let useCloud = false;
+        let activeFirebaseConfigObj = null;
 
-        try {
-            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                const firebaseConfig = JSON.parse(__firebase_config);
-                const fbApp = initializeApp(firebaseConfig);
-                db = getFirestore(fbApp);
-                auth = getAuth(fbApp);
-                useCloud = true;
+        function parseFirebaseConfigInput(raw) {
+            if (!raw || typeof raw !== 'string') return null;
+            const trimmed = raw.trim();
+            if (!trimmed) return null;
+            try {
+                return JSON.parse(trimmed);
+            } catch (_) {
+                // Support pasting full JS snippet: const firebaseConfig = { apiKey: "...", ... };
+                const objMatch = trimmed.match(/\{[\s\S]*\}/);
+                if (!objMatch) return null;
+                try {
+                    const jsonLike = objMatch[0]
+                        .replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":')
+                        .replace(/'/g, '"')
+                        .replace(/,\s*}/g, '}');
+                    return JSON.parse(jsonLike);
+                } catch (e2) {
+                    return null;
+                }
             }
-        } catch (e) {
-            console.warn("Running in local storage mode:", e);
+        }
+
+        function initFirebaseEngine() {
+            let configObj = null;
+            try {
+                // 1. Check URL-shared config (?cfg=...) so friends clicking Invite Link connect automatically
+                const params = new URLSearchParams(window.location.search);
+                const urlCfg = params.get('cfg');
+                if (urlCfg) {
+                    const decoded = JSON.parse(decodeURIComponent(escape(atob(urlCfg))));
+                    if (decoded && decoded.apiKey && decoded.projectId) {
+                        configObj = decoded;
+                        try {
+                            localStorage.setItem(CUSTOM_FB_KEY, JSON.stringify(decoded));
+                        } catch (_) {}
+                    }
+                }
+
+                // 2. Check environment-injected config, saved custom config, or built-in default config
+                if (!configObj) {
+                    if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                        configObj = JSON.parse(__firebase_config);
+                    } else {
+                        const saved = localStorage.getItem(CUSTOM_FB_KEY);
+                        if (saved) {
+                            configObj = JSON.parse(saved);
+                        } else {
+                            configObj = DEFAULT_FIREBASE_CONFIG;
+                        }
+                    }
+                }
+
+                if (configObj && configObj.apiKey && configObj.projectId) {
+                    const fbApp = initializeApp(configObj, 'ftv-' + Date.now());
+                    db = getFirestore(fbApp);
+                    auth = getAuth(fbApp);
+                    useCloud = true;
+                    activeFirebaseConfigObj = configObj;
+                }
+            } catch (e) {
+                console.warn("Running in local/link-sync mode:", e);
+                useCloud = false;
+            }
+        }
+        initFirebaseEngine();
+
+        function normalizeCode(raw) {
+            return String(raw || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase();
+        }
+
+        function encodeBase64Utf8(obj) {
+            try {
+                return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function decodeBase64Utf8(str) {
+            try {
+                return JSON.parse(decodeURIComponent(escape(atob(str))));
+            } catch (e) {
+                return null;
+            }
         }
 
         // --- Helper to get real-time local today key (YYYY-MM-DD) ---
@@ -792,15 +977,59 @@
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
 
-        // --- LocalStorage Persistence Fallback ---
-        const STORAGE_KEY = 'funnytravelvotezz_trips_v2';
+        // --- App State ---
+        const STORAGE_KEY = 'funnytravelvotezz_trips_v1';
+        const nowInit = new Date();
+        const state = {
+            userId: null,
+            guestName: '',
+            tripCode: '',
+            tripData: null,
+            verifiedOrganizerCode: null,
+            hasFinishedVoting: false,
+            brushMode: 'available',
+            viewYear: nowInit.getFullYear(),
+            viewMonth: nowInit.getMonth(),
+            todayStr: getTodayStr(),
+            selectedDateStr: null,
+            isDragging: false,
+            dragStartStr: null,
+            dragCurrentStr: null,
+            dragPreviewDates: new Set(),
+            unsubscribe: null,
+            localStore: {}
+        };
+
+        // --- Toast Notifications ---
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-baby-600 text-white border-baby-700',
+                error: 'bg-rose-600 text-white border-rose-700',
+                info: 'bg-slate-900 text-white border-slate-800'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(6px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // --- Local Storage Helpers ---
         function loadAllLocalTrips() {
             try {
-                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : {};
             } catch (e) {
                 return {};
             }
         }
+
         function saveLocalTrip(code, data) {
             const all = loadAllLocalTrips();
             all[code] = JSON.parse(JSON.stringify(data));
@@ -809,106 +1038,74 @@
             } catch (e) { /* ignore quota errors */ }
             return all[code];
         }
+        function deleteLocalTrip(code) {
+            const all = loadAllLocalTrips();
+            delete all[code];
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+            } catch (e) { /* ignore */ }
+        }
 
         function createDefaultDemoTrip(userId, guestName = 'Alex') {
-            const now = new Date();
-            const y = now.getFullYear();
-            const m = now.getMonth();
-            const baseDay = Math.min(24, Math.max(14, now.getDate() + 2));
-            const d1 = formatDateKey(y, m, baseDay);
+            const base = new Date();
+            const y = base.getFullYear();
+            const m = base.getMonth();
+            const d1 = formatDateKey(y, m, Math.min(28, base.getDate() + 3));
             const d2 = addDaysToDateStr(d1, 1);
             const d3 = addDaysToDateStr(d1, 2);
 
             return {
                 code: 'DEMO',
-                title: 'FunnyTravelVotezz Holiday Ski & Beach Trip 🎄',
+                title: 'Winter Cabin & Hot Springs Trip',
                 createdBy: guestName,
-                organizerEmail: 'organizer@funnytravel.com',
+                organizerEmail: ALLOWED_ORGANIZER_EMAIL,
                 organizerId: userId,
-                durationDays: 2,
-                durationNights: 1,
+                durationDays: null,
+                durationNights: null,
                 startYear: y,
                 startMonth: m,
                 status: 'voting',
                 finalStartDate: null,
                 finalEndDate: null,
                 guests: {
-                    'demo-mia': { name: 'Mia', finalRsvp: null, doneVoting: true },
-                    'demo-leo': { name: 'Leo', finalRsvp: null, doneVoting: true },
-                    ...(userId ? { [userId]: { name: guestName, finalRsvp: null, doneVoting: false } } : {})
+                    [userId]: { name: guestName, finalRsvp: null, doneVoting: false },
+                    'demo-friend-1': { name: 'Maya', finalRsvp: null, doneVoting: true },
+                    'demo-friend-2': { name: 'Liam', finalRsvp: null, doneVoting: true }
                 },
                 votes: {
-                    [d1]: { 'demo-mia': 'available', 'demo-leo': 'available' },
-                    [d2]: { 'demo-mia': 'available', 'demo-leo': 'available' },
-                    [d3]: { 'demo-mia': 'unavailable', 'demo-leo': 'available' }
+                    [d1]: { [userId]: 'available', 'demo-friend-1': 'available', 'demo-friend-2': 'available' },
+                    [d2]: { [userId]: 'available', 'demo-friend-1': 'available', 'demo-friend-2': 'unavailable' },
+                    [d3]: { 'demo-friend-1': 'available', 'demo-friend-2': 'available' }
                 }
             };
         }
 
-        // --- App State ---
-        const state = {
-            userId: null,
-            guestName: '',
-            verifiedOrganizerCode: null,
-            tripCode: '',
-            tripData: null,
-            unsubscribe: null,
-            brushMode: 'available', // Strictly 'available' or 'unavailable'
-            viewYear: new Date().getFullYear(),
-            viewMonth: new Date().getMonth(), // 0-11
-            todayStr: getTodayStr(),
-            selectedDateStr: null,
-            hasFinishedVoting: false, // Moves guest to Vote Submitted / End Screen when true
-            // Drag selection state
-            isDragging: false,
-            dragStartStr: null,
-            dragCurrentStr: null,
-            dragPreviewDates: new Set(),
-            localStore: loadAllLocalTrips()
-        };
-
-        // Continuously monitor real-world date rollover every 30 seconds
-        setInterval(() => {
-            const latestToday = getTodayStr();
-            if (latestToday !== state.todayStr) {
-                state.todayStr = latestToday;
-                if (state.tripData && state.tripData.status !== 'ended' && !state.hasFinishedVoting) {
-                    renderVotingCalendarScreen();
-                }
-            }
-        }, 30000);
-
-        // --- Toast Helper ---
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const el = document.createElement('div');
-            const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-baby-600' : 'bg-slate-900';
-            el.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 translate-y-3 opacity-0 pointer-events-auto`;
-            el.textContent = msg;
-            container.appendChild(el);
-            requestAnimationFrame(() => el.classList.remove('translate-y-3', 'opacity-0'));
-            setTimeout(() => {
-                el.classList.add('translate-y-2', 'opacity-0');
-                setTimeout(() => el.remove(), 300);
-            }, 3200);
-        }
-
-        // --- Auth & Seed Demo Init ---
+        // --- Initialization ---
         async function initAuth() {
             const now = new Date();
-            state.todayStr = getTodayStr();
-            state.viewYear = now.getFullYear();
-            state.viewMonth = now.getMonth();
+            const monthInput = document.getElementById('org-month-input');
+            if (monthInput && !monthInput.value) {
+                monthInput.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            }
 
-            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-            const orgMonthEl = document.getElementById('org-month-input');
-            if (orgMonthEl) orgMonthEl.value = ym;
+            // Keep Today highlight updated every minute
+            setInterval(() => {
+                const latestToday = getTodayStr();
+                if (latestToday !== state.todayStr) {
+                    state.todayStr = latestToday;
+                    if (state.tripData && state.tripData.status !== 'ended' && !state.hasFinishedVoting) {
+                        renderVotingCalendarScreen();
+                    }
+                }
+            }, 60000);
 
-            // Pre-fill trip code if present in URL (?code=XYZ)
+            // Pre-fill trip code & hydrate URL-embedded trip payload if present (?code=XYZ&d=...)
             const params = new URLSearchParams(window.location.search);
-            const urlCode = params.get('code') || params.get('room');
+            const urlCode = normalizeCode(params.get('code') || params.get('room'));
+            const urlDataPayload = params.get('d');
+
             if (urlCode) {
-                document.getElementById('guest-code-input').value = urlCode.toUpperCase().trim();
+                document.getElementById('guest-code-input').value = urlCode;
             }
 
             if (useCloud && auth) {
@@ -927,8 +1124,43 @@
                 state.userId = getPersistentLocalUserId();
             }
 
-            // Ensure built-in DEMO trip always exists out-of-the-box
+            updateSyncStatusBadge();
+
+            // Hydrate trip from invite link payload (?d=...) so friends on static hosting can always join!
             state.localStore = loadAllLocalTrips();
+            if (urlCode && urlDataPayload) {
+                const importedMeta = decodeBase64Utf8(urlDataPayload);
+                if (importedMeta && importedMeta.title) {
+                    const existingLocal = state.localStore[urlCode];
+                    const hydratedTrip = {
+                        code: urlCode,
+                        title: importedMeta.title,
+                        createdBy: importedMeta.createdBy || 'Organizer',
+                        organizerEmail: importedMeta.organizerEmail || '',
+                        organizerId: importedMeta.organizerId || '',
+                        durationDays: importedMeta.durationDays ?? null,
+                        durationNights: importedMeta.durationNights ?? null,
+                        startYear: importedMeta.startYear ?? now.getFullYear(),
+                        startMonth: importedMeta.startMonth ?? now.getMonth(),
+                        status: importedMeta.status || existingLocal?.status || 'voting',
+                        finalStartDate: importedMeta.finalStartDate ?? existingLocal?.finalStartDate ?? null,
+                        finalEndDate: importedMeta.finalEndDate ?? existingLocal?.finalEndDate ?? null,
+                        guests: existingLocal?.guests || {},
+                        votes: existingLocal?.votes || {}
+                    };
+                    state.localStore[urlCode] = saveLocalTrip(urlCode, hydratedTrip);
+                    if (useCloud && db && state.userId) {
+                        try {
+                            const snap = await getDoc(getTripRef(urlCode));
+                            if (!snap.exists()) {
+                                await setDoc(getTripRef(urlCode), hydratedTrip);
+                            }
+                        } catch (e) { /* fallback handled */ }
+                    }
+                }
+            }
+
+            // Ensure built-in DEMO trip always exists out-of-the-box
             if (!state.localStore['DEMO']) {
                 state.localStore['DEMO'] = saveLocalTrip('DEMO', createDefaultDemoTrip(state.userId, 'Alex'));
             }
@@ -942,6 +1174,75 @@
             }
 
             setupGlobalDragListeners();
+        }
+
+        function updateSyncStatusBadge() {
+            const dot = document.getElementById('sync-status-dot');
+            const label = document.getElementById('sync-status-label');
+            if (!dot || !label) return;
+            if (useCloud) {
+                dot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+                label.textContent = 'Live Cloud Sync Active';
+            } else {
+                dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+                label.textContent = 'Link-Share Mode • Setup Live Cloud Sync';
+            }
+        }
+
+        function openCloudSyncModal() {
+            const textarea = document.getElementById('fb-config-textarea');
+            if (textarea) {
+                textarea.value = activeFirebaseConfigObj ? JSON.stringify(activeFirebaseConfigObj, null, 2) : '';
+            }
+            const modal = document.getElementById('cloud-sync-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeCloudSyncModal() {
+            const modal = document.getElementById('cloud-sync-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function saveCustomFirebaseConfig(e) {
+            e.preventDefault();
+            const raw = document.getElementById('fb-config-textarea').value;
+            const parsed = parseFirebaseConfigInput(raw);
+            if (!parsed || !parsed.apiKey || !parsed.projectId) {
+                showToast('Please paste a valid Firebase config containing apiKey and projectId.', 'error');
+                return;
+            }
+            try {
+                localStorage.setItem(CUSTOM_FB_KEY, JSON.stringify(parsed));
+            } catch (_) {}
+            initFirebaseEngine();
+            if (useCloud && auth) {
+                try {
+                    await signInAnonymously(auth);
+                    state.userId = auth.currentUser?.uid || state.userId;
+                } catch (err) {
+                    useCloud = false;
+                    showToast('Could not sign into Firebase — check Anonymous Auth in Firebase Console.', 'error');
+                    updateSyncStatusBadge();
+                    return;
+                }
+            }
+            updateSyncStatusBadge();
+            closeCloudSyncModal();
+            showToast('Live Cloud Sync connected! All Invite Links now auto-sync.', 'success');
+        }
+
+        function clearCustomFirebaseConfig() {
+            try {
+                localStorage.removeItem(CUSTOM_FB_KEY);
+            } catch (_) {}
+            useCloud = false;
+            activeFirebaseConfigObj = null;
+            updateSyncStatusBadge();
+            closeCloudSyncModal();
+            showToast('Reset to default mode.', 'info');
         }
 
         function getPersistentLocalUserId() {
@@ -1037,7 +1338,7 @@
         async function handleGuestJoin(e) {
             e.preventDefault();
             const name = document.getElementById('guest-name-input').value.trim();
-            const code = document.getElementById('guest-code-input').value.trim().toUpperCase();
+            const code = normalizeCode(document.getElementById('guest-code-input').value);
             if (!name || !code) return;
 
             state.guestName = name;
@@ -1051,9 +1352,14 @@
             const orgName = document.getElementById('org-name-input').value.trim();
             const orgEmail = document.getElementById('org-email-input').value.trim().toLowerCase();
             const title = document.getElementById('org-title-input').value.trim();
-            const code = document.getElementById('org-code-input').value.trim().toUpperCase();
+            const code = normalizeCode(document.getElementById('org-code-input').value);
             const monthVal = document.getElementById('org-month-input').value;
             const useDuration = document.getElementById('org-duration-toggle').checked;
+
+            if (orgEmail !== ALLOWED_ORGANIZER_EMAIL) {
+                showToast('Access denied: Only the authorized organizer email can create trips.', 'error');
+                return;
+            }
 
             let durationDays = null;
             let durationNights = null;
@@ -1089,7 +1395,7 @@
                 code,
                 title,
                 createdBy: orgName,
-                organizerEmail: orgEmail,
+                organizerEmail: ALLOWED_ORGANIZER_EMAIL,
                 organizerId: state.userId,
                 durationDays,
                 durationNights,
@@ -1112,8 +1418,13 @@
         async function handleOrganizerCheckResults(e) {
             e.preventDefault();
             const email = document.getElementById('org-check-email').value.trim().toLowerCase();
-            const code = document.getElementById('org-check-code').value.trim().toUpperCase();
+            const code = normalizeCode(document.getElementById('org-check-code').value);
             if (!email || !code) return;
+
+            if (email !== ALLOWED_ORGANIZER_EMAIL) {
+                showToast('Access denied: Only the authorized organizer email can access results.', 'error');
+                return;
+            }
 
             state.localStore = loadAllLocalTrips();
             let trip = null;
@@ -1128,7 +1439,8 @@
                     showToast('Could not verify trip right now.', 'error');
                     return;
                 }
-            } else {
+            }
+            if (!trip) {
                 trip = state.localStore[code] || null;
             }
 
@@ -1137,8 +1449,8 @@
                 return;
             }
 
-            const storedEmail = (trip.organizerEmail || '').trim().toLowerCase();
-            if (!storedEmail || storedEmail !== email) {
+            const storedEmail = (trip.organizerEmail || ALLOWED_ORGANIZER_EMAIL).trim().toLowerCase();
+            if (storedEmail !== ALLOWED_ORGANIZER_EMAIL || storedEmail !== email) {
                 showToast('Organizer email does not match this trip code.', 'error');
                 return;
             }
@@ -1163,6 +1475,7 @@
         }
 
         async function enterTripRoom(code, isOrganizerAccess = false) {
+            code = normalizeCode(code);
             if (state.unsubscribe) {
                 state.unsubscribe();
                 state.unsubscribe = null;
@@ -1175,7 +1488,7 @@
                     const ref = getTripRef(code);
                     const snap = await getDoc(ref);
                     if (!snap.exists()) {
-                        showToast(`Trip code "${code}" not found. Double check the code!`, 'error');
+                        showToast(`Trip code "${code}" not found. Ask your organizer for the Invite Link!`, 'error');
                         return;
                     }
 
@@ -1200,6 +1513,12 @@
                         if (docSnap.exists()) {
                             state.tripData = docSnap.data();
                             renderActiveScreen();
+                        } else if (state.tripCode === code) {
+                            // Organizer permanently deleted the trip!
+                            deleteLocalTrip(code);
+                            delete state.localStore[code];
+                            showToast(`Trip "${code}" was deleted by the organizer.`, 'info');
+                            goToEntry();
                         }
                     }, (err) => {
                         console.error("Realtime sync error:", err);
@@ -1213,7 +1532,7 @@
             } else {
                 const trip = state.localStore[code];
                 if (!trip) {
-                    showToast(`Trip code "${code}" not found.`, 'error');
+                    showToast(`Trip code "${code}" not found on this device — ask the organizer to send their Invite Link!`, 'error');
                     return;
                 }
                 state.tripCode = code;
@@ -1920,6 +2239,50 @@
             showToast('Voting reopened!', 'info');
         }
 
+        function openDeleteTripModal() {
+            if (!state.tripData || !isCurrentUserOrganizer()) {
+                showToast('Only the trip organizer can delete this trip.', 'error');
+                return;
+            }
+            document.getElementById('delete-modal-code').textContent = state.tripCode;
+            const modal = document.getElementById('delete-trip-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDeleteTripModal() {
+            const modal = document.getElementById('delete-trip-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmDeleteTrip() {
+            const code = state.tripCode;
+            if (!code || !isCurrentUserOrganizer()) return;
+
+            if (state.unsubscribe) {
+                state.unsubscribe();
+                state.unsubscribe = null;
+            }
+
+            deleteLocalTrip(code);
+            delete state.localStore[code];
+
+            if (useCloud && db && state.userId) {
+                try {
+                    await deleteDoc(getTripRef(code));
+                } catch (err) {
+                    console.error('Error deleting cloud trip:', err);
+                }
+            }
+
+            closeDeleteTripModal();
+            goToEntry();
+            document.getElementById('guest-code-input').value = '';
+            showToast(`Trip deleted permanently — code "${code}" is now free to reuse!`, 'success');
+        }
+
         // --- Screen 3: Post-Voting Final RSVP ---
         async function submitFinalRsvp(choice) {
             if (!state.tripData || !state.userId) return;
@@ -1953,10 +2316,13 @@
             }
 
             const reopenBtn = document.getElementById('organizer-reopen-btn');
+            const deleteSection = document.getElementById('organizer-delete-trip-section');
             if (isCurrentUserOrganizer()) {
                 reopenBtn.classList.remove('hidden');
+                deleteSection.classList.remove('hidden');
             } else {
                 reopenBtn.classList.add('hidden');
+                deleteSection.classList.add('hidden');
             }
 
             const guests = trip.guests || {};
@@ -1997,16 +2363,41 @@
 
         // --- Share & ICS Calendar Export ---
         function copyShareLink() {
-            if (!state.tripCode) return;
-            const url = `${window.location.origin}${window.location.pathname}?code=${state.tripCode}`;
-            const text = `Vote for our trip "${state.tripData?.title}" on FunnyTravelVotezz! Trip Code: ${state.tripCode} — ${url}`;
+            if (!state.tripCode || !state.tripData) return;
+            const trip = state.tripData;
+
+            // Embed trip metadata in URL so friends on any phone/laptop can open it even on static GitHub Pages
+            const metaPayload = encodeBase64Utf8({
+                title: trip.title,
+                createdBy: trip.createdBy,
+                organizerEmail: trip.organizerEmail || '',
+                organizerId: trip.organizerId || '',
+                durationDays: trip.durationDays ?? null,
+                durationNights: trip.durationNights ?? null,
+                startYear: trip.startYear,
+                startMonth: trip.startMonth,
+                status: trip.status || 'voting',
+                finalStartDate: trip.finalStartDate || null,
+                finalEndDate: trip.finalEndDate || null
+            });
+
+            const params = new URLSearchParams();
+            params.set('code', state.tripCode);
+            if (metaPayload) params.set('d', metaPayload);
+            if (activeFirebaseConfigObj) {
+                const cfgPayload = encodeBase64Utf8(activeFirebaseConfigObj);
+                if (cfgPayload) params.set('cfg', cfgPayload);
+            }
+
+            const url = `${window.location.origin}${window.location.pathname}?${params.toString()}`;
+            const text = `Vote for our trip "${trip.title}" on FunnyTravelVotezz! Trip Code: ${state.tripCode} — ${url}`;
             const ta = document.createElement('textarea');
             ta.value = text;
             document.body.appendChild(ta);
             ta.select();
             try {
                 document.execCommand('copy');
-                showToast(`Copied Trip Code "${state.tripCode}" & link!`, 'success');
+                showToast(`Copied Invite Link & Trip Code "${state.tripCode}"!`, 'success');
             } catch (e) {
                 showToast(`Trip Code: ${state.tripCode}`, 'info');
             }
@@ -2098,6 +2489,13 @@
             closeEndVotingModal,
             confirmEndVoting,
             reopenVoting,
+            openDeleteTripModal,
+            closeDeleteTripModal,
+            confirmDeleteTrip,
+            openCloudSyncModal,
+            closeCloudSyncModal,
+            saveCustomFirebaseConfig,
+            clearCustomFirebaseConfig,
             submitFinalRsvp,
             copyShareLink,
             downloadFinalICS
