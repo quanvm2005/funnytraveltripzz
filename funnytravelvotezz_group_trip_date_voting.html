@@ -1,0 +1,2112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FunnyTravelVotezz — Group Trip Date Voting</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Canvas Confetti -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        baby: {
+                            50: '#F0F9FF',
+                            100: '#E0F2FE',
+                            200: '#BAE6FD',
+                            300: '#7DD3FC',
+                            400: '#38BDF8',
+                            500: '#0EA5E9',
+                            600: '#0284C7',
+                            700: '#0369A1',
+                            800: '#075985',
+                            900: '#0C4A6E',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: linear-gradient(160deg, #E0F2FE 0%, #F0F9FF 55%, #BAE6FD 100%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .soft-card {
+            background: rgba(255, 255, 255, 0.94);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(186, 230, 253, 0.85);
+        }
+        .cal-cell {
+            aspect-ratio: 1 / 1;
+            transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .cal-cell:active:not(:disabled) {
+            transform: scale(0.94);
+        }
+        #calendar-grid {
+            touch-action: none;
+        }
+        @media (min-width: 640px) {
+            .cal-cell {
+                aspect-ratio: 1.15 / 1;
+            }
+        }
+
+        /* Festive Christmas Header Animations & Styling */
+        .candy-cane-pill {
+            background: repeating-linear-gradient(
+                -45deg,
+                #EF4444,
+                #EF4444 6px,
+                #FFFFFF 6px,
+                #FFFFFF 12px,
+                #16A34A 12px,
+                #16A34A 18px,
+                #FFFFFF 18px,
+                #FFFFFF 24px
+            );
+            padding: 2px;
+        }
+        @keyframes twinkleBulb {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+        .bulb-1 { animation: twinkleBulb 1.8s infinite ease-in-out; }
+        .bulb-2 { animation: twinkleBulb 1.8s infinite ease-in-out 0.6s; }
+        .bulb-3 { animation: twinkleBulb 1.8s infinite ease-in-out 1.2s; }
+
+        @keyframes floatSnow {
+            0% { transform: translateY(-4px) rotate(0deg); opacity: 0.35; }
+            50% { transform: translateY(3px) rotate(180deg); opacity: 0.95; }
+            100% { transform: translateY(-4px) rotate(360deg); opacity: 0.35; }
+        }
+        .snow-1 { animation: floatSnow 3.2s infinite ease-in-out; }
+        .snow-2 { animation: floatSnow 4.1s infinite ease-in-out 0.9s; }
+        .snow-3 { animation: floatSnow 3.6s infinite ease-in-out 1.7s; }
+
+        @keyframes starGlow {
+            0%, 100% { filter: drop-shadow(0 0 3px rgba(250, 204, 21, 0.95)); transform: scale(1); }
+            50% { filter: drop-shadow(0 0 7px rgba(250, 204, 21, 1)); transform: scale(1.12); }
+        }
+        .star-glow { transform-origin: 16px 5px; animation: starGlow 2.2s infinite ease-in-out; }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-baby-200 selection:text-baby-900">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
+
+    <!-- Festive Christmas Baby Blue Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-baby-200/80 shadow-xs overflow-hidden">
+        <!-- Twinkling Colorful Christmas String Lights Across Top Edge -->
+        <div class="w-full h-3.5 pointer-events-none overflow-hidden" aria-hidden="true">
+            <svg viewBox="0 0 1200 22" preserveAspectRatio="none" class="w-full h-full">
+                <!-- Garland Wire -->
+                <path d="M0,3 Q75,13 150,3 T300,3 T450,3 T600,3 T750,3 T900,3 T1050,3 T1200,3" fill="none" stroke="#15803D" stroke-width="1.8"/>
+                <!-- Bulbs -->
+                <circle cx="75" cy="11" r="4" fill="#EF4444" class="bulb-1"/>
+                <circle cx="150" cy="6" r="4" fill="#FACC15" class="bulb-2"/>
+                <circle cx="225" cy="11" r="4" fill="#0EA5E9" class="bulb-3"/>
+                <circle cx="300" cy="6" r="4" fill="#22C55E" class="bulb-1"/>
+                <circle cx="375" cy="11" r="4" fill="#EF4444" class="bulb-2"/>
+                <circle cx="450" cy="6" r="4" fill="#FACC15" class="bulb-3"/>
+                <circle cx="525" cy="11" r="4" fill="#38BDF8" class="bulb-1"/>
+                <circle cx="600" cy="6" r="4" fill="#22C55E" class="bulb-2"/>
+                <circle cx="675" cy="11" r="4" fill="#EF4444" class="bulb-3"/>
+                <circle cx="750" cy="6" r="4" fill="#FACC15" class="bulb-1"/>
+                <circle cx="825" cy="11" r="4" fill="#0EA5E9" class="bulb-2"/>
+                <circle cx="900" cy="6" r="4" fill="#22C55E" class="bulb-3"/>
+                <circle cx="975" cy="11" r="4" fill="#EF4444" class="bulb-1"/>
+                <circle cx="1050" cy="6" r="4" fill="#FACC15" class="bulb-2"/>
+                <circle cx="1125" cy="11" r="4" fill="#38BDF8" class="bulb-3"/>
+            </svg>
+        </div>
+
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 pt-0.5 flex items-center justify-between gap-2">
+            <!-- Festive Brand Logo & Christmas-Decorated App Name -->
+            <button onclick="app.goToEntry()" class="flex items-center gap-2.5 group focus:outline-none relative">
+                <!-- Plane Icon in Baby Blue & Festive Accent -->
+                <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-baby-400 to-baby-600 flex items-center justify-center text-white shadow-md shadow-baby-500/25 group-hover:scale-105 transition-transform shrink-0">
+                    <i data-lucide="plane" class="w-5 h-5"></i>
+                </div>
+
+                <!-- Candy-Cane Bordered Festive Pill Badge around Brand Name -->
+                <div class="candy-cane-pill rounded-2xl shadow-xs">
+                    <div class="bg-gradient-to-r from-baby-50 via-white to-sky-50 rounded-[14px] px-3 py-1 relative">
+                        <!-- Gentle Animated Snowflakes -->
+                        <svg viewBox="0 0 16 16" class="w-3 h-3 text-sky-400 absolute top-1 right-12 snow-1 pointer-events-none" aria-hidden="true">
+                            <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                        <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-baby-400 absolute bottom-1 right-24 snow-2 pointer-events-none" aria-hidden="true">
+                            <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                        <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-sky-300 absolute top-1.5 left-28 snow-3 pointer-events-none" aria-hidden="true">
+                            <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+
+                        <div class="flex items-center gap-1.5">
+                            <!-- Holly Leaves & Red Berries on Left of Name -->
+                            <svg viewBox="0 0 24 22" class="w-4 h-4 shrink-0 hidden sm:block" aria-hidden="true">
+                                <path d="M11 11 C6 5, 1 7, 3 13 C6 13, 8 15, 11 11 Z" fill="#15803D"/>
+                                <path d="M12 11 C17 5, 22 7, 20 13 C17 13, 15 15, 12 11 Z" fill="#16A34A"/>
+                                <circle cx="11.5" cy="12" r="2.3" fill="#EF4444"/>
+                                <circle cx="9.3" cy="14.5" r="2" fill="#DC2626"/>
+                                <circle cx="13.7" cy="14.5" r="2" fill="#DC2626"/>
+                            </svg>
+
+                            <!-- App Title with Santa Hat on the Letter 'F' -->
+                            <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-baby-900 inline-flex items-baseline leading-none pt-1.5">
+                                <span class="relative inline-block">
+                                    <!-- Santa Hat Perched Directly on 'F' -->
+                                    <svg viewBox="0 0 36 28" class="w-6 h-5 -top-3.5 -left-2 absolute pointer-events-none drop-shadow-xs" aria-hidden="true">
+                                        <!-- Red Santa Hat Cone -->
+                                        <path d="M6 21 C8 9, 20 4, 30 11 C25 14, 21 17, 21 21 Z" fill="#EF4444"/>
+                                        <!-- White Fluffy Trim -->
+                                        <rect x="3" y="19" width="20" height="5.5" rx="2.75" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+                                        <!-- White Pom-Pom -->
+                                        <circle cx="31" cy="11.5" r="3.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+                                    </svg>
+                                    <span>F</span>
+                                </span><span>unnyTravelVotezz</span>
+                            </span>
+
+                            <!-- Decorated Christmas Tree with Glowing Golden North Star -->
+                            <svg viewBox="0 0 32 38" class="w-6 h-7 shrink-0 drop-shadow-xs" aria-label="Christmas Tree">
+                                <!-- Trunk -->
+                                <rect x="13" y="29" width="6" height="6" rx="1" fill="#92400E"/>
+                                <!-- Bottom Tier -->
+                                <polygon points="16,14 3,30 29,30" fill="#15803D"/>
+                                <!-- Middle Tier -->
+                                <polygon points="16,9 5,22 27,22" fill="#16A34A"/>
+                                <!-- Top Tier -->
+                                <polygon points="16,4 8,15 24,15" fill="#22C55E"/>
+                                <!-- Glowing Golden North Star -->
+                                <polygon points="16,0.5 17.6,3.8 21.2,4.3 18.6,6.8 19.2,10.4 16,8.7 12.8,10.4 13.4,6.8 10.8,4.3 14.4,3.8" fill="#FACC15" class="star-glow"/>
+                                <!-- Colorful Ornaments -->
+                                <circle cx="12" cy="19" r="1.6" fill="#EF4444"/>
+                                <circle cx="20" cy="18" r="1.6" fill="#38BDF8"/>
+                                <circle cx="10" cy="26.5" r="1.7" fill="#FACC15"/>
+                                <circle cx="16.5" cy="25" r="1.7" fill="#FB7185"/>
+                                <circle cx="22.5" cy="27" r="1.6" fill="#FFFFFF"/>
+                            </svg>
+                        </div>
+
+                        <div class="flex items-center justify-between gap-2 mt-0.5">
+                            <span class="text-[10px] sm:text-[11px] font-bold text-baby-700 tracking-wide">Holiday Group Trip Scheduler</span>
+                        </div>
+                    </div>
+                </div>
+            </button>
+
+            <!-- Active Guest / Organizer Pill (Visible when inside a trip) -->
+            <div id="header-guest-info" class="hidden items-center gap-2 shrink-0">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-baby-100 border border-baby-200 text-baby-900 text-xs font-bold">
+                    <i data-lucide="user" class="w-3.5 h-3.5 text-baby-600"></i>
+                    <span id="header-guest-name" class="max-w-[110px] truncate">Guest</span>
+                </span>
+                <button onclick="app.goToEntry()" class="px-3 py-1.5 rounded-full bg-white hover:bg-baby-50 border border-baby-200 text-slate-600 text-xs font-semibold transition-all">
+                    Exit
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 relative">
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 1: ULTRA-SIMPLE GUEST ENTRY & ORGANIZER SETUP      -->
+        <!-- ========================================================= -->
+        <section id="entry-view" class="relative max-w-md mx-auto pt-2 sm:pt-6">
+
+            <!-- Guest Join Card (Clean Two-Field Entry) -->
+            <div id="guest-entry-card" class="soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
+                <div class="text-center mb-6">
+                    <div class="w-14 h-14 rounded-3xl bg-baby-100 text-baby-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
+                        <i data-lucide="calendar-heart" class="w-7 h-7"></i>
+                    </div>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Join Your Trip</h1>
+                    <p class="text-sm text-slate-500 mt-1">Enter your name and the trip code to vote on dates</p>
+                </div>
+
+                <form onsubmit="app.handleGuestJoin(event)" class="space-y-4">
+                    <div>
+                        <label for="guest-name-input" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">1. Your Name</label>
+                        <input type="text" id="guest-name-input" required autocomplete="name" placeholder="e.g., Sam"
+                            class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-base font-semibold text-slate-900 placeholder:text-slate-400 transition-all">
+                    </div>
+
+                    <div>
+                        <label for="guest-code-input" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">2. Trip Code</label>
+                        <input type="text" id="guest-code-input" required autocomplete="off" placeholder="e.g., DEMO"
+                            oninput="this.value = this.value.toUpperCase()"
+                            class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-base font-mono font-extrabold uppercase tracking-widest text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:text-slate-400 transition-all">
+                    </div>
+
+                    <button type="submit" id="guest-join-btn"
+                        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-baby-500 to-baby-600 hover:from-baby-600 hover:to-baby-700 text-white font-display font-bold text-base shadow-lg shadow-baby-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2 mt-2">
+                        <span>Next: Open Calendar</span>
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </form>
+
+                <!-- Built-In Demo Trip Shortcut -->
+                <div class="mt-5 pt-4 border-t border-baby-100 text-center">
+                    <button type="button" onclick="app.loadDemoTrip()" class="text-xs font-semibold text-baby-700 hover:text-baby-900 underline decoration-baby-300 underline-offset-4">
+                        Try sample trip code "DEMO" right now
+                    </button>
+                </div>
+            </div>
+
+            <!-- Organizer Action Buttons Bar -->
+            <div id="organizer-switch-bar" class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <button type="button" onclick="app.showEntrySubCard('create')"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/85 hover:bg-white border border-baby-200 text-baby-800 text-xs font-bold shadow-xs transition-all">
+                    <i data-lucide="plus-circle" class="w-4 h-4 text-baby-600"></i>
+                    <span>Create a New Trip</span>
+                </button>
+
+                <button type="button" onclick="app.showEntrySubCard('check')"
+                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/85 hover:bg-white border border-baby-200 text-baby-900 text-xs font-bold shadow-xs transition-all">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-baby-600"></i>
+                    <span>Organizer: Check Results</span>
+                </button>
+            </div>
+
+            <!-- Organizer Create Trip Card -->
+            <div id="organizer-create-card" class="hidden soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 class="font-display font-extrabold text-xl text-slate-900">Create a New Trip</h2>
+                        <p class="text-xs text-slate-500">Set your organizer email & custom trip code</p>
+                    </div>
+                    <button type="button" onclick="app.showEntrySubCard('guest')" class="px-3 py-1.5 rounded-xl bg-baby-50 hover:bg-baby-100 text-baby-700 text-xs font-bold">
+                        Back
+                    </button>
+                </div>
+
+                <form onsubmit="app.handleOrganizerCreate(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Your Name *</label>
+                        <input type="text" id="org-name-input" required placeholder="e.g., Alex"
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Organizer Email *</label>
+                        <input type="email" id="org-email-input" required placeholder="e.g., alex@email.com"
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                        <p class="text-[11px] text-slate-400 mt-1">Used to check live results & end the poll anytime.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Trip Name *</label>
+                        <input type="text" id="org-title-input" required placeholder="e.g., Da Nang Winter Getaway"
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Custom Trip Code *</label>
+                        <input type="text" id="org-code-input" required maxlength="16" placeholder="e.g., XMAS26"
+                            oninput="this.value = this.value.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase()"
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-mono font-extrabold uppercase tracking-wider">
+                        <p class="text-[11px] text-slate-400 mt-1">Letters & numbers only. Friends will enter this code to join.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Starting Month for Calendar *</label>
+                        <input type="month" id="org-month-input" required
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+
+                    <!-- Optional Fixed Trip Duration (Days & Nights) -->
+                    <div class="p-3.5 rounded-2xl bg-baby-50/80 border border-baby-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-baby-900 block">Fixed Trip Length (Optional)</span>
+                                <span class="text-[11px] text-slate-500">Require guests to pick a set block of days</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="org-duration-toggle" onchange="app.toggleDurationInputs(this.checked)" class="sr-only peer">
+                                <div class="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-baby-500"></div>
+                            </label>
+                        </div>
+
+                        <div id="org-duration-fields" class="hidden grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-bold text-baby-800 mb-1">Days *</label>
+                                <input type="number" id="org-days-input" min="1" max="30" value="2" oninput="app.syncNightsFromDays()"
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-baby-300 focus:border-baby-500 outline-none text-sm font-extrabold text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-baby-800 mb-1">Nights *</label>
+                                <input type="number" id="org-nights-input" min="0" max="29" value="1"
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-baby-300 focus:border-baby-500 outline-none text-sm font-extrabold text-slate-900">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-baby-500 to-baby-600 hover:from-baby-600 hover:to-baby-700 text-white font-display font-bold text-sm shadow-lg shadow-baby-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <span>Create Trip & Open Calendar</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Organizer Check Live Poll Results Card -->
+            <div id="organizer-check-card" class="hidden soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 class="font-display font-extrabold text-xl text-slate-900">Organizer Results Check</h2>
+                        <p class="text-xs text-slate-500">Enter your organizer email & trip code to view live results</p>
+                    </div>
+                    <button type="button" onclick="app.showEntrySubCard('guest')" class="px-3 py-1.5 rounded-xl bg-baby-50 hover:bg-baby-100 text-baby-700 text-xs font-bold">
+                        Back
+                    </button>
+                </div>
+
+                <form onsubmit="app.handleOrganizerCheckResults(event)" class="space-y-4">
+                    <div>
+                        <label for="org-check-email" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">Organizer Email *</label>
+                        <input type="email" id="org-check-email" required placeholder="e.g., organizer@funnytravel.com"
+                            class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold text-slate-900 transition-all">
+                    </div>
+
+                    <div>
+                        <label for="org-check-code" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">Trip Code *</label>
+                        <input type="text" id="org-check-code" required placeholder="e.g., DEMO"
+                            oninput="this.value = this.value.toUpperCase()"
+                            class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-mono font-extrabold uppercase tracking-widest text-slate-900 transition-all">
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display font-bold text-sm shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="shield-check" class="w-4 h-4 text-baby-300"></i>
+                        <span>Verify & View Live Poll Results</span>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 2: BINARY CALENDAR VOTING SCREEN (ACTIVE VOTING)   -->
+        <!-- ========================================================= -->
+        <section id="voting-view" class="hidden space-y-5">
+
+            <!-- Trip Header Banner -->
+            <div class="soft-card rounded-3xl p-5 sm:p-6 shadow-md shadow-baby-900/5">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-baby-100 text-baby-800 text-xs font-mono font-extrabold">
+                                CODE: <span id="vote-room-code">---</span>
+                            </span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700 text-xs font-bold">
+                                <span class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+                                Voting Open
+                            </span>
+                            <span id="vote-organizer-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900 text-baby-200 text-xs font-extrabold">
+                                <i data-lucide="crown" class="w-3 h-3 text-amber-300"></i>
+                                <span>Organizer View</span>
+                            </span>
+                            <span id="vote-duration-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold">
+                                <i data-lucide="clock" class="w-3 h-3"></i>
+                                <span id="vote-duration-text">2 Days / 1 Night</span>
+                            </span>
+                        </div>
+                        <h1 id="vote-trip-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Trip Title</h1>
+                        <p id="vote-instruction-subtitle" class="text-xs sm:text-sm text-slate-500 mt-0.5">
+                            Drag across dates (or tap) to mark if you are <strong>Available</strong> or <strong>Not Available</strong>.
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="app.copyShareLink()" class="px-4 py-2.5 rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 font-bold text-xs sm:text-sm transition-all flex items-center gap-1.5">
+                            <i data-lucide="share-2" class="w-4 h-4 text-baby-600"></i>
+                            <span>Copy Invite Link</span>
+                        </button>
+                        <button onclick="app.confirmGuestDoneVoting()" class="px-4 py-2.5 rounded-2xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs sm:text-sm shadow-sm shadow-baby-500/20 transition-all flex items-center gap-1.5">
+                            <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            <span>Finish My Vote</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Calendar + Group Results Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+                <!-- Left 7 Columns: 2-Color Interactive Drag Calendar -->
+                <div class="lg:col-span-7 soft-card rounded-3xl p-4 sm:p-6 shadow-lg shadow-baby-900/5">
+                    
+                    <!-- STRICT 2-COLOR LEGEND & DRAG BRUSH SELECTOR (NO 50/50) -->
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-baby-100">
+                        <div class="flex items-center gap-2">
+                            <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Drag Brush:</span>
+                            <div class="inline-flex p-1 rounded-2xl bg-baby-50 border border-baby-200">
+                                <button type="button" id="brush-available-btn" onclick="app.setBrush('available')"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 bg-baby-500 text-white shadow-xs">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+                                    <span>Available</span>
+                                </button>
+                                <button type="button" id="brush-unavailable-btn" onclick="app.setBrush('unavailable')"
+                                    class="px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 text-slate-600 hover:text-rose-600">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                                    <span>Not Available</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 2-Color Key -->
+                        <div class="flex items-center gap-3 text-xs font-bold">
+                            <span class="flex items-center gap-1.5 text-baby-700">
+                                <span class="w-3.5 h-3.5 rounded-md bg-baby-500 inline-block"></span> Available
+                            </span>
+                            <span class="flex items-center gap-1.5 text-rose-600">
+                                <span class="w-3.5 h-3.5 rounded-md bg-rose-400 inline-block"></span> Not Available
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Month Navigation -->
+                    <div class="flex items-center justify-between mb-4">
+                        <button type="button" onclick="app.changeMonth(-1)" class="p-2.5 rounded-2xl bg-baby-50 hover:bg-baby-100 text-baby-800 transition-all" aria-label="Previous Month">
+                            <i data-lucide="chevron-left" class="w-5 h-5"></i>
+                        </button>
+                        <div class="text-center">
+                            <h2 id="calendar-month-label" class="font-display font-extrabold text-lg sm:text-xl text-slate-900">December 2026</h2>
+                            <button type="button" onclick="app.jumpToToday()" class="text-[11px] font-bold text-baby-600 hover:text-baby-800 underline decoration-baby-300">
+                                Jump to Today
+                            </button>
+                        </div>
+                        <button type="button" onclick="app.changeMonth(1)" class="p-2.5 rounded-2xl bg-baby-50 hover:bg-baby-100 text-baby-800 transition-all" aria-label="Next Month">
+                            <i data-lucide="chevron-right" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Weekday Headers -->
+                    <div class="grid grid-cols-7 gap-1.5 sm:gap-2 text-center mb-2">
+                        <div class="text-[11px] font-extrabold uppercase text-slate-400">Sun</div>
+                        <div class="text-[11px] font-extrabold uppercase text-slate-400">Mon</div>
+                        <div class="text-[11px] font-extrabold uppercase text-slate-400">Tue</div>
+                        <div class="text-[11px] font-extrabold uppercase text-slate-400">Wed</div>
+                        <div class="text-[11px] font-extrabold uppercase text-slate-400">Thu</div>
+                        <div class="text-[11px] font-extrabold uppercase text-slate-400">Fri</div>
+                        <div class="text-[11px] font-extrabold uppercase text-slate-400">Sat</div>
+                    </div>
+
+                    <!-- Calendar Days Grid (Supports Pointer & Touch Dragging) -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 select-none">
+                        <!-- Days injected dynamically -->
+                    </div>
+
+                    <p id="calendar-drag-hint" class="text-[11px] text-slate-400 text-center mt-4">
+                        Press and drag across multiple dates to mark them at once, or tap a single day.
+                    </p>
+                </div>
+
+                <!-- Right 5 Columns: Live Friend Breakdown & Top Chronological Ranges -->
+                <div class="lg:col-span-5 space-y-5">
+                    
+                    <!-- Selected Day Inspector -->
+                    <div class="soft-card rounded-3xl p-5 shadow-md shadow-baby-900/5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-baby-700 mb-2 flex items-center gap-1.5">
+                            <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
+                            <span>Day Breakdown</span>
+                        </h3>
+                        <div id="day-inspector-content">
+                            <p class="text-sm text-slate-500">Tap or drag any date on the calendar to see who is available and who isn't.</p>
+                        </div>
+                    </div>
+
+                    <!-- Best Chronological Dates / Windows Leaderboard -->
+                    <div class="soft-card rounded-3xl p-5 shadow-md shadow-baby-900/5">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 id="leaderboard-heading" class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-baby-500"></i>
+                                <span>Best Chronological Dates</span>
+                            </h3>
+                            <span id="voter-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-baby-100 text-baby-800">0 Friends</span>
+                        </div>
+
+                        <div id="top-dates-list" class="space-y-2">
+                            <!-- Top voted chronological windows/days injected here -->
+                        </div>
+
+                        <!-- Friends List -->
+                        <div class="mt-4 pt-4 border-t border-baby-100">
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Friends in this trip</p>
+                            <div id="voting-friends-pills" class="flex flex-wrap gap-1.5"></div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ORGANIZER-ONLY END VOTING POLL SECTION AT END OF PAGE (Hidden for regular guests) -->
+            <div id="organizer-end-poll-section" class="hidden pt-2 pb-4 flex justify-center">
+                <button type="button" id="organizer-end-poll-btn" onclick="app.openEndVotingModal()"
+                    class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display font-extrabold text-sm sm:text-base shadow-xl shadow-slate-900/20 transition-all flex items-center justify-center gap-2.5">
+                    <i data-lucide="lock" class="w-5 h-5 text-baby-300"></i>
+                    <span>End Voting Poll (Organizer Only)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 2B: GUEST VOTE SUBMITTED / END SCREEN              -->
+        <!-- ========================================================= -->
+        <section id="vote-done-view" class="hidden max-w-2xl mx-auto space-y-6">
+            <div class="soft-card rounded-3xl p-6 sm:p-9 shadow-xl shadow-baby-900/10 text-center">
+                <div class="w-16 h-16 rounded-3xl bg-gradient-to-br from-baby-400 to-baby-600 text-white flex items-center justify-center mx-auto mb-4 shadow-lg shadow-baby-500/25">
+                    <i data-lucide="check-check" class="w-8 h-8"></i>
+                </div>
+
+                <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-baby-100 text-baby-800 text-xs font-mono font-extrabold mb-2">
+                    TRIP CODE: <span id="done-room-code">---</span>
+                </div>
+
+                <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
+                    Thanks, <span id="done-guest-name" class="text-baby-600">Guest</span>! Your Vote is In
+                </h1>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md mx-auto">
+                    Your dates for <strong id="done-trip-title" class="text-slate-700">Trip</strong> have been saved. Once the organizer ends the poll, enter the trip code anytime to see the final locked date!
+                </p>
+
+                <!-- Guest's Selected Dates Summary -->
+                <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                    <div class="p-4 rounded-2xl bg-baby-50/90 border border-baby-200">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-baby-800 mb-2 flex items-center justify-between">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-baby-500"></span> Your Available Days</span>
+                            <span id="done-avail-count" class="px-2 py-0.5 rounded-full bg-white text-baby-800 text-[11px]">0</span>
+                        </h3>
+                        <div id="done-avail-list" class="flex flex-wrap gap-1.5 text-xs font-bold text-baby-900"></div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-rose-700 mb-2 flex items-center justify-between">
+                            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span> Not Available</span>
+                            <span id="done-unavail-count" class="px-2 py-0.5 rounded-full bg-white text-rose-700 text-[11px]">0</span>
+                        </h3>
+                        <div id="done-unavail-list" class="flex flex-wrap gap-1.5 text-xs font-bold text-rose-900"></div>
+                    </div>
+                </div>
+
+                <!-- Live Leading Group Dates Preview -->
+                <div class="mt-5 p-4 rounded-2xl bg-white border border-baby-200 text-left">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                            <i data-lucide="sparkles" class="w-4 h-4 text-baby-500"></i>
+                            <span>Current Top Group Dates</span>
+                        </span>
+                        <span id="done-voter-count" class="text-[11px] font-bold text-baby-700">0 Friends</span>
+                    </div>
+                    <div id="done-top-dates" class="space-y-1.5"></div>
+                </div>
+
+                <!-- Actions -->
+                <div class="mt-6 pt-5 border-t border-baby-100 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                    <button type="button" onclick="app.copyShareLink()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-baby-500/20 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="share-2" class="w-4 h-4"></i>
+                        <span>Copy Invite Link</span>
+                    </button>
+                    <button type="button" onclick="app.editVoteFromDoneScreen()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="pencil" class="w-4 h-4 text-baby-600"></i>
+                        <span>Edit My Vote</span>
+                    </button>
+                    <button type="button" onclick="app.goToEntry()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold text-xs sm:text-sm transition-all">
+                        Back to Home
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- SCREEN 3: POST-VOTING FINAL TRIP & BINARY RSVP SCREEN     -->
+        <!-- ========================================================= -->
+        <section id="final-view" class="hidden max-w-2xl mx-auto space-y-6">
+            
+            <!-- Final Trip Announcement Card -->
+            <div class="soft-card rounded-3xl p-6 sm:p-10 shadow-xl shadow-baby-900/10 text-center relative overflow-hidden">
+                <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-baby-100 border border-baby-300 text-baby-800 text-xs font-extrabold uppercase tracking-wider mb-4">
+                    <i data-lucide="check-circle-2" class="w-4 h-4 text-baby-600"></i>
+                    <span>Voting Ended • Final Trip Locked</span>
+                </div>
+
+                <h1 id="final-trip-title" class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 mb-2">Trip Name</h1>
+                
+                <div class="my-6 p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-baby-100 via-baby-50 to-sky-100 border-2 border-baby-300">
+                    <p class="text-xs font-bold uppercase tracking-wider text-baby-700 mb-1">Official Trip Date(s)</p>
+                    <p id="final-trip-dates" class="font-display font-extrabold text-xl sm:text-3xl text-baby-900">Fri, Dec 18 → Sun, Dec 20, 2026</p>
+                    <p id="final-trip-duration-label" class="hidden text-xs font-extrabold text-baby-700 mt-1.5"></p>
+                </div>
+
+                <!-- Binary Final RSVP for the Guest (Strictly 2 buttons: Available vs Not Available) -->
+                <div class="max-w-md mx-auto">
+                    <p class="text-sm font-bold text-slate-700 mb-3">
+                        <span id="final-rsvp-prompt-name">Guest</span>, can you make it on this final trip?
+                    </p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button type="button" id="final-rsvp-yes-btn" onclick="app.submitFinalRsvp('available')"
+                            class="py-4 px-4 rounded-2xl border-2 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1">
+                            <i data-lucide="check-circle" class="w-6 h-6"></i>
+                            <span>Available</span>
+                        </button>
+                        <button type="button" id="final-rsvp-no-btn" onclick="app.submitFinalRsvp('unavailable')"
+                            class="py-4 px-4 rounded-2xl border-2 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1">
+                            <i data-lucide="x-circle" class="w-6 h-6"></i>
+                            <span>Not Available</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Download Calendar Invite & Organizer-Only Reopen -->
+                <div class="mt-6 pt-5 border-t border-baby-100 flex flex-wrap items-center justify-center gap-3">
+                    <button type="button" onclick="app.downloadFinalICS()" class="px-4 py-2.5 rounded-2xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-baby-500/20 transition-all flex items-center gap-2">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+                        <span>Save to My Calendar (.ics)</span>
+                    </button>
+                    <button type="button" id="organizer-reopen-btn" onclick="app.reopenVoting()" class="hidden px-4 py-2.5 rounded-2xl bg-white hover:bg-baby-50 border border-baby-200 text-slate-600 font-semibold text-xs transition-all">
+                        Reopen Voting (Organizer)
+                    </button>
+                </div>
+            </div>
+
+            <!-- Final RSVP Roster (2 Columns: Available vs Not Available) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div class="soft-card rounded-3xl p-5 border-2 border-baby-300">
+                    <h3 class="font-display font-extrabold text-sm text-baby-800 uppercase tracking-wider mb-3 flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-baby-500"></span> Available</span>
+                        <span id="final-yes-count" class="px-2 py-0.5 rounded-full bg-baby-100 text-baby-800 text-xs">0</span>
+                    </h3>
+                    <div id="final-yes-list" class="space-y-2 text-sm font-semibold text-slate-800"></div>
+                </div>
+
+                <div class="soft-card rounded-3xl p-5 border-2 border-rose-200">
+                    <h3 class="font-display font-extrabold text-sm text-rose-700 uppercase tracking-wider mb-3 flex items-center justify-between">
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-400"></span> Not Available</span>
+                        <span id="final-no-count" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs">0</span>
+                    </h3>
+                    <div id="final-no-list" class="space-y-2 text-sm font-semibold text-slate-700"></div>
+                </div>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: ORGANIZER END VOTING & PICK FINAL TRIP DATE(S)     -->
+    <!-- ========================================================= -->
+    <div id="end-voting-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-7 shadow-2xl border border-baby-200">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="font-display font-extrabold text-xl text-slate-900">End Voting & Lock Final Trip</h3>
+                    <p class="text-xs text-slate-500">Confirm chronological start and end dates for everyone</p>
+                </div>
+                <button onclick="app.closeEndVotingModal()" class="p-2 rounded-xl hover:bg-baby-50 text-slate-400">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="app.confirmEndVoting(event)" class="space-y-4">
+                <!-- Quick Pick from Top Chronological Ranges -->
+                <div id="modal-top-picks-container" class="hidden">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-baby-700 mb-1.5">Top Ranked Date Ranges (Click to fill)</label>
+                    <div id="modal-top-picks" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto"></div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Start Date *</label>
+                        <input type="date" id="final-start-input" required onchange="app.onModalStartDateChange()"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50 border border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">End Date *</label>
+                        <input type="date" id="final-end-input" required
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50 border border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+                </div>
+
+                <div class="flex gap-2.5 pt-2">
+                    <button type="button" onclick="app.closeEndVotingModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-sm shadow-md shadow-baby-500/25">
+                        End Poll & Lock Trip
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Firebase & App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'funnytravelvotezz-app';
+        let db = null;
+        let auth = null;
+        let useCloud = false;
+
+        try {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const fbApp = initializeApp(firebaseConfig);
+                db = getFirestore(fbApp);
+                auth = getAuth(fbApp);
+                useCloud = true;
+            }
+        } catch (e) {
+            console.warn("Running in local storage mode:", e);
+        }
+
+        // --- Helper to get real-time local today key (YYYY-MM-DD) ---
+        function getTodayStr() {
+            const now = new Date();
+            return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+        }
+
+        // --- LocalStorage Persistence Fallback ---
+        const STORAGE_KEY = 'funnytravelvotezz_trips_v2';
+        function loadAllLocalTrips() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            } catch (e) {
+                return {};
+            }
+        }
+        function saveLocalTrip(code, data) {
+            const all = loadAllLocalTrips();
+            all[code] = JSON.parse(JSON.stringify(data));
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+            } catch (e) { /* ignore quota errors */ }
+            return all[code];
+        }
+
+        function createDefaultDemoTrip(userId, guestName = 'Alex') {
+            const now = new Date();
+            const y = now.getFullYear();
+            const m = now.getMonth();
+            const baseDay = Math.min(24, Math.max(14, now.getDate() + 2));
+            const d1 = formatDateKey(y, m, baseDay);
+            const d2 = addDaysToDateStr(d1, 1);
+            const d3 = addDaysToDateStr(d1, 2);
+
+            return {
+                code: 'DEMO',
+                title: 'FunnyTravelVotezz Holiday Ski & Beach Trip 🎄',
+                createdBy: guestName,
+                organizerEmail: 'organizer@funnytravel.com',
+                organizerId: userId,
+                durationDays: 2,
+                durationNights: 1,
+                startYear: y,
+                startMonth: m,
+                status: 'voting',
+                finalStartDate: null,
+                finalEndDate: null,
+                guests: {
+                    'demo-mia': { name: 'Mia', finalRsvp: null, doneVoting: true },
+                    'demo-leo': { name: 'Leo', finalRsvp: null, doneVoting: true },
+                    ...(userId ? { [userId]: { name: guestName, finalRsvp: null, doneVoting: false } } : {})
+                },
+                votes: {
+                    [d1]: { 'demo-mia': 'available', 'demo-leo': 'available' },
+                    [d2]: { 'demo-mia': 'available', 'demo-leo': 'available' },
+                    [d3]: { 'demo-mia': 'unavailable', 'demo-leo': 'available' }
+                }
+            };
+        }
+
+        // --- App State ---
+        const state = {
+            userId: null,
+            guestName: '',
+            verifiedOrganizerCode: null,
+            tripCode: '',
+            tripData: null,
+            unsubscribe: null,
+            brushMode: 'available', // Strictly 'available' or 'unavailable'
+            viewYear: new Date().getFullYear(),
+            viewMonth: new Date().getMonth(), // 0-11
+            todayStr: getTodayStr(),
+            selectedDateStr: null,
+            hasFinishedVoting: false, // Moves guest to Vote Submitted / End Screen when true
+            // Drag selection state
+            isDragging: false,
+            dragStartStr: null,
+            dragCurrentStr: null,
+            dragPreviewDates: new Set(),
+            localStore: loadAllLocalTrips()
+        };
+
+        // Continuously monitor real-world date rollover every 30 seconds
+        setInterval(() => {
+            const latestToday = getTodayStr();
+            if (latestToday !== state.todayStr) {
+                state.todayStr = latestToday;
+                if (state.tripData && state.tripData.status !== 'ended' && !state.hasFinishedVoting) {
+                    renderVotingCalendarScreen();
+                }
+            }
+        }, 30000);
+
+        // --- Toast Helper ---
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toast-container');
+            const el = document.createElement('div');
+            const bg = type === 'error' ? 'bg-rose-600' : type === 'success' ? 'bg-baby-600' : 'bg-slate-900';
+            el.className = `${bg} text-white px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold transition-all duration-300 translate-y-3 opacity-0 pointer-events-auto`;
+            el.textContent = msg;
+            container.appendChild(el);
+            requestAnimationFrame(() => el.classList.remove('translate-y-3', 'opacity-0'));
+            setTimeout(() => {
+                el.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => el.remove(), 300);
+            }, 3200);
+        }
+
+        // --- Auth & Seed Demo Init ---
+        async function initAuth() {
+            const now = new Date();
+            state.todayStr = getTodayStr();
+            state.viewYear = now.getFullYear();
+            state.viewMonth = now.getMonth();
+
+            const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+            const orgMonthEl = document.getElementById('org-month-input');
+            if (orgMonthEl) orgMonthEl.value = ym;
+
+            // Pre-fill trip code if present in URL (?code=XYZ)
+            const params = new URLSearchParams(window.location.search);
+            const urlCode = params.get('code') || params.get('room');
+            if (urlCode) {
+                document.getElementById('guest-code-input').value = urlCode.toUpperCase().trim();
+            }
+
+            if (useCloud && auth) {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                    } else {
+                        await signInAnonymously(auth);
+                    }
+                    state.userId = auth.currentUser?.uid || 'user-' + crypto.randomUUID();
+                } catch (e) {
+                    useCloud = false;
+                    state.userId = getPersistentLocalUserId();
+                }
+            } else {
+                state.userId = getPersistentLocalUserId();
+            }
+
+            // Ensure built-in DEMO trip always exists out-of-the-box
+            state.localStore = loadAllLocalTrips();
+            if (!state.localStore['DEMO']) {
+                state.localStore['DEMO'] = saveLocalTrip('DEMO', createDefaultDemoTrip(state.userId, 'Alex'));
+            }
+            if (useCloud && db && state.userId) {
+                try {
+                    const demoSnap = await getDoc(getTripRef('DEMO'));
+                    if (!demoSnap.exists()) {
+                        await setDoc(getTripRef('DEMO'), createDefaultDemoTrip(state.userId, 'Alex'));
+                    }
+                } catch (e) { /* fallback handled */ }
+            }
+
+            setupGlobalDragListeners();
+        }
+
+        function getPersistentLocalUserId() {
+            try {
+                let id = localStorage.getItem('funnytravelvotezz_uid');
+                if (!id) {
+                    id = 'local-' + Math.random().toString(36).slice(2, 10);
+                    localStorage.setItem('funnytravelvotezz_uid', id);
+                }
+                return id;
+            } catch (e) {
+                return 'local-' + Math.random().toString(36).slice(2, 10);
+            }
+        }
+
+        // --- Organizer Permission Check ---
+        function isCurrentUserOrganizer() {
+            const trip = state.tripData;
+            if (!trip) return false;
+            if (state.verifiedOrganizerCode && state.verifiedOrganizerCode === trip.code) return true;
+            if (trip.organizerId && trip.organizerId === state.userId) return true;
+            return false;
+        }
+
+        // --- Firestore & Local Helpers ---
+        function getTripRef(code) {
+            return doc(db, 'artifacts', appId, 'public', 'data', 'funnytravelvotezz_trips', code);
+        }
+
+        async function saveTrip(code, data) {
+            state.localStore[code] = saveLocalTrip(code, data);
+            if (useCloud && db && state.userId) {
+                await setDoc(getTripRef(code), data);
+            } else {
+                state.tripData = JSON.parse(JSON.stringify(data));
+                renderActiveScreen();
+            }
+        }
+
+        async function updateTrip(code, updates) {
+            if (state.localStore[code]) {
+                state.localStore[code] = saveLocalTrip(code, { ...state.localStore[code], ...updates });
+            }
+            if (useCloud && db && state.userId) {
+                await updateDoc(getTripRef(code), updates);
+            } else {
+                state.tripData = { ...state.tripData, ...updates };
+                renderActiveScreen();
+            }
+        }
+
+        // --- Screen 1: Entry & Organizer Flows ---
+        function showEntrySubCard(mode) {
+            const guestCard = document.getElementById('guest-entry-card');
+            const switchBar = document.getElementById('organizer-switch-bar');
+            const orgCreateCard = document.getElementById('organizer-create-card');
+            const orgCheckCard = document.getElementById('organizer-check-card');
+
+            guestCard.classList.add('hidden');
+            switchBar.classList.add('hidden');
+            orgCreateCard.classList.add('hidden');
+            orgCheckCard.classList.add('hidden');
+
+            if (mode === 'create') {
+                orgCreateCard.classList.remove('hidden');
+            } else if (mode === 'check') {
+                orgCheckCard.classList.remove('hidden');
+            } else {
+                guestCard.classList.remove('hidden');
+                switchBar.classList.remove('hidden');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleDurationInputs(enabled) {
+            const fields = document.getElementById('org-duration-fields');
+            if (enabled) {
+                fields.classList.remove('hidden');
+                fields.classList.add('grid');
+            } else {
+                fields.classList.add('hidden');
+                fields.classList.remove('grid');
+            }
+        }
+
+        function syncNightsFromDays() {
+            const daysVal = parseInt(document.getElementById('org-days-input').value, 10);
+            if (!isNaN(daysVal) && daysVal >= 1) {
+                document.getElementById('org-nights-input').value = Math.max(0, daysVal - 1);
+            }
+        }
+
+        async function handleGuestJoin(e) {
+            e.preventDefault();
+            const name = document.getElementById('guest-name-input').value.trim();
+            const code = document.getElementById('guest-code-input').value.trim().toUpperCase();
+            if (!name || !code) return;
+
+            state.guestName = name;
+            state.verifiedOrganizerCode = null;
+            state.hasFinishedVoting = false;
+            await enterTripRoom(code, false);
+        }
+
+        async function handleOrganizerCreate(e) {
+            e.preventDefault();
+            const orgName = document.getElementById('org-name-input').value.trim();
+            const orgEmail = document.getElementById('org-email-input').value.trim().toLowerCase();
+            const title = document.getElementById('org-title-input').value.trim();
+            const code = document.getElementById('org-code-input').value.trim().toUpperCase();
+            const monthVal = document.getElementById('org-month-input').value;
+            const useDuration = document.getElementById('org-duration-toggle').checked;
+
+            let durationDays = null;
+            let durationNights = null;
+            if (useDuration) {
+                const d = parseInt(document.getElementById('org-days-input').value, 10);
+                const n = parseInt(document.getElementById('org-nights-input').value, 10);
+                if (!isNaN(d) && d >= 1) {
+                    durationDays = d;
+                    durationNights = !isNaN(n) && n >= 0 ? n : Math.max(0, d - 1);
+                }
+            }
+
+            if (!orgName || !orgEmail || !title || !code || !monthVal) return;
+
+            state.localStore = loadAllLocalTrips();
+            if (useCloud && db && state.userId) {
+                const existing = await getDoc(getTripRef(code));
+                if (existing.exists()) {
+                    showToast(`Trip code "${code}" is already taken. Try another!`, 'error');
+                    return;
+                }
+            } else if (state.localStore[code]) {
+                showToast(`Trip code "${code}" already exists!`, 'error');
+                return;
+            }
+
+            state.guestName = orgName;
+            state.verifiedOrganizerCode = code;
+            state.hasFinishedVoting = false;
+            const [yStr, mStr] = monthVal.split('-');
+
+            const newTrip = {
+                code,
+                title,
+                createdBy: orgName,
+                organizerEmail: orgEmail,
+                organizerId: state.userId,
+                durationDays,
+                durationNights,
+                startYear: parseInt(yStr, 10),
+                startMonth: parseInt(mStr, 10) - 1,
+                status: 'voting',
+                finalStartDate: null,
+                finalEndDate: null,
+                guests: {
+                    [state.userId]: { name: orgName, finalRsvp: null, doneVoting: false }
+                },
+                votes: {}
+            };
+
+            await saveTrip(code, newTrip);
+            showToast(`Trip "${code}" created!`, 'success');
+            await enterTripRoom(code, true);
+        }
+
+        async function handleOrganizerCheckResults(e) {
+            e.preventDefault();
+            const email = document.getElementById('org-check-email').value.trim().toLowerCase();
+            const code = document.getElementById('org-check-code').value.trim().toUpperCase();
+            if (!email || !code) return;
+
+            state.localStore = loadAllLocalTrips();
+            let trip = null;
+            if (useCloud && db && state.userId) {
+                try {
+                    const snap = await getDoc(getTripRef(code));
+                    if (snap.exists()) {
+                        trip = snap.data();
+                    }
+                } catch (err) {
+                    console.error(err);
+                    showToast('Could not verify trip right now.', 'error');
+                    return;
+                }
+            } else {
+                trip = state.localStore[code] || null;
+            }
+
+            if (!trip) {
+                showToast(`Trip code "${code}" was not found.`, 'error');
+                return;
+            }
+
+            const storedEmail = (trip.organizerEmail || '').trim().toLowerCase();
+            if (!storedEmail || storedEmail !== email) {
+                showToast('Organizer email does not match this trip code.', 'error');
+                return;
+            }
+
+            state.guestName = trip.createdBy || 'Organizer';
+            state.verifiedOrganizerCode = code;
+            state.hasFinishedVoting = false;
+            showToast('Organizer verified! Opening live poll results.', 'success');
+            await enterTripRoom(code, true);
+        }
+
+        async function loadDemoTrip() {
+            const code = 'DEMO';
+            const enteredName = document.getElementById('guest-name-input').value.trim() || 'Alex';
+            state.guestName = enteredName;
+            state.verifiedOrganizerCode = code;
+            state.hasFinishedVoting = false;
+
+            const demoData = createDefaultDemoTrip(state.userId, enteredName);
+            await saveTrip(code, demoData);
+            await enterTripRoom(code, true);
+        }
+
+        async function enterTripRoom(code, isOrganizerAccess = false) {
+            if (state.unsubscribe) {
+                state.unsubscribe();
+                state.unsubscribe = null;
+            }
+
+            state.localStore = loadAllLocalTrips();
+
+            if (useCloud && db && state.userId) {
+                try {
+                    const ref = getTripRef(code);
+                    const snap = await getDoc(ref);
+                    if (!snap.exists()) {
+                        showToast(`Trip code "${code}" not found. Double check the code!`, 'error');
+                        return;
+                    }
+
+                    state.tripCode = code;
+                    const initialData = snap.data();
+                    state.viewYear = initialData.startYear ?? new Date().getFullYear();
+                    state.viewMonth = initialData.startMonth ?? new Date().getMonth();
+
+                    const guests = initialData.guests || {};
+                    if (!isOrganizerAccess || !guests[state.userId]) {
+                        if (!guests[state.userId] || guests[state.userId].name !== state.guestName) {
+                            guests[state.userId] = {
+                                name: state.guestName,
+                                finalRsvp: guests[state.userId]?.finalRsvp || null,
+                                doneVoting: guests[state.userId]?.doneVoting || false
+                            };
+                            await updateDoc(ref, { guests });
+                        }
+                    }
+
+                    state.unsubscribe = onSnapshot(ref, (docSnap) => {
+                        if (docSnap.exists()) {
+                            state.tripData = docSnap.data();
+                            renderActiveScreen();
+                        }
+                    }, (err) => {
+                        console.error("Realtime sync error:", err);
+                        showToast("Connection issue syncing votes", "error");
+                    });
+
+                } catch (err) {
+                    console.error(err);
+                    showToast("Could not open trip", "error");
+                }
+            } else {
+                const trip = state.localStore[code];
+                if (!trip) {
+                    showToast(`Trip code "${code}" not found.`, 'error');
+                    return;
+                }
+                state.tripCode = code;
+                state.viewYear = trip.startYear ?? new Date().getFullYear();
+                state.viewMonth = trip.startMonth ?? new Date().getMonth();
+                trip.guests = trip.guests || {};
+                trip.guests[state.userId] = {
+                    name: state.guestName,
+                    finalRsvp: trip.guests[state.userId]?.finalRsvp || null,
+                    doneVoting: trip.guests[state.userId]?.doneVoting || false
+                };
+                state.localStore[code] = saveLocalTrip(code, trip);
+                state.tripData = trip;
+                renderActiveScreen();
+            }
+        }
+
+        function goToEntry() {
+            if (state.unsubscribe) {
+                state.unsubscribe();
+                state.unsubscribe = null;
+            }
+            state.tripCode = '';
+            state.tripData = null;
+            state.verifiedOrganizerCode = null;
+            state.hasFinishedVoting = false;
+            document.getElementById('header-guest-info').classList.add('hidden');
+            document.getElementById('header-guest-info').classList.remove('flex');
+            document.getElementById('voting-view').classList.add('hidden');
+            document.getElementById('vote-done-view').classList.add('hidden');
+            document.getElementById('final-view').classList.add('hidden');
+            document.getElementById('entry-view').classList.remove('hidden');
+            showEntrySubCard('guest');
+        }
+
+        // --- Decide Which Screen to Render ---
+        function renderActiveScreen() {
+            const trip = state.tripData;
+            if (!trip) return;
+
+            state.todayStr = getTodayStr();
+            document.getElementById('entry-view').classList.add('hidden');
+            const headerInfo = document.getElementById('header-guest-info');
+            headerInfo.classList.remove('hidden');
+            headerInfo.classList.add('flex');
+            document.getElementById('header-guest-name').textContent = state.guestName;
+
+            if (trip.status === 'ended') {
+                document.getElementById('voting-view').classList.add('hidden');
+                document.getElementById('vote-done-view').classList.add('hidden');
+                document.getElementById('final-view').classList.remove('hidden');
+                renderFinalScreen();
+            } else if (state.hasFinishedVoting) {
+                document.getElementById('voting-view').classList.add('hidden');
+                document.getElementById('final-view').classList.add('hidden');
+                document.getElementById('vote-done-view').classList.remove('hidden');
+                renderVoteDoneScreen();
+            } else {
+                document.getElementById('final-view').classList.add('hidden');
+                document.getElementById('vote-done-view').classList.add('hidden');
+                document.getElementById('voting-view').classList.remove('hidden');
+                renderVotingCalendarScreen();
+            }
+            lucide.createIcons();
+        }
+
+        // --- Continuous Drag-Across-Dates Engine (Pointer + Touch) ---
+        function computeAffectedDates(startStr, currentStr) {
+            const trip = state.tripData;
+            if (!trip || !startStr) return new Set();
+
+            // If Organizer set a fixed trip length (e.g., 2 Days / 1 Night), select contiguous N-day block
+            if (trip.durationDays && trip.durationDays >= 1) {
+                const anchor = currentStr || startStr;
+                const dates = new Set();
+                for (let i = 0; i < trip.durationDays; i++) {
+                    dates.add(addDaysToDateStr(anchor, i));
+                }
+                return dates;
+            }
+
+            // Otherwise flexible range: fill every chronological day from min(start, current) to max(start, current)
+            const endStr = currentStr || startStr;
+            const [minD, maxD] = startStr <= endStr ? [startStr, endStr] : [endStr, startStr];
+            const dates = new Set();
+            let cursor = minD;
+            let safety = 0;
+            while (cursor <= maxD && safety < 90) {
+                dates.add(cursor);
+                cursor = addDaysToDateStr(cursor, 1);
+                safety++;
+            }
+            return dates;
+        }
+
+        function handleCellPointerDown(e, dateStr) {
+            if (!state.tripData || state.tripData.status === 'ended') return;
+            if (e.button !== undefined && e.button !== 0) return; // left click or touch only
+            e.preventDefault();
+
+            state.isDragging = true;
+            state.dragStartStr = dateStr;
+            state.dragCurrentStr = dateStr;
+            state.selectedDateStr = dateStr;
+            state.dragPreviewDates = computeAffectedDates(dateStr, dateStr);
+            updateDragPreviewVisuals();
+        }
+
+        function handleCellPointerMove(dateStr) {
+            if (!state.isDragging || !dateStr || dateStr === state.dragCurrentStr) return;
+            state.dragCurrentStr = dateStr;
+            state.selectedDateStr = dateStr;
+            state.dragPreviewDates = computeAffectedDates(state.dragStartStr, dateStr);
+            updateDragPreviewVisuals();
+        }
+
+        function setupGlobalDragListeners() {
+            const grid = document.getElementById('calendar-grid');
+            if (grid) {
+                grid.addEventListener('touchmove', (e) => {
+                    if (!state.isDragging || !e.touches || !e.touches[0]) return;
+                    e.preventDefault();
+                    const touch = e.touches[0];
+                    const target = document.elementFromPoint(touch.clientX, touch.clientY);
+                    const cell = target ? target.closest('[data-date]') : null;
+                    if (cell) {
+                        handleCellPointerMove(cell.getAttribute('data-date'));
+                    }
+                }, { passive: false });
+            }
+
+            const finishDrag = async () => {
+                if (!state.isDragging) return;
+                const datesToApply = Array.from(state.dragPreviewDates);
+                const isSingleTap = state.dragStartStr === state.dragCurrentStr && (!state.tripData?.durationDays);
+
+                state.isDragging = false;
+                state.dragStartStr = null;
+                state.dragCurrentStr = null;
+                state.dragPreviewDates.clear();
+
+                if (datesToApply.length > 0 && state.tripData && state.tripData.status !== 'ended') {
+                    await applyBrushToDates(datesToApply, isSingleTap);
+                }
+            };
+
+            window.addEventListener('pointerup', finishDrag);
+            window.addEventListener('touchend', finishDrag);
+            window.addEventListener('pointercancel', finishDrag);
+        }
+
+        function updateDragPreviewVisuals() {
+            const cells = document.querySelectorAll('#calendar-grid [data-date]');
+            cells.forEach(cell => {
+                const d = cell.getAttribute('data-date');
+                if (state.dragPreviewDates.has(d)) {
+                    cell.classList.add('ring-4', state.brushMode === 'available' ? 'ring-baby-400' : 'ring-rose-400', 'scale-95', 'z-10');
+                } else {
+                    cell.classList.remove('ring-4', 'ring-baby-400', 'ring-rose-400', 'scale-95', 'z-10');
+                }
+            });
+        }
+
+        async function applyBrushToDates(dateList, allowToggleOffSingle) {
+            const votes = JSON.parse(JSON.stringify(state.tripData.votes || {}));
+            const allAlreadySame = dateList.every(d => votes[d]?.[state.userId] === state.brushMode);
+
+            if ((allowToggleOffSingle || state.tripData.durationDays) && allAlreadySame) {
+                dateList.forEach(d => {
+                    if (votes[d]) {
+                        delete votes[d][state.userId];
+                        if (Object.keys(votes[d]).length === 0) delete votes[d];
+                    }
+                });
+            } else {
+                dateList.forEach(d => {
+                    if (!votes[d]) votes[d] = {};
+                    votes[d][state.userId] = state.brushMode;
+                });
+            }
+
+            await updateTrip(state.tripCode, { votes });
+        }
+
+        // --- Screen 2: Calendar Rendering & Chronological Ranking ---
+        function setBrush(mode) {
+            state.brushMode = mode;
+            const availBtn = document.getElementById('brush-available-btn');
+            const unavailBtn = document.getElementById('brush-unavailable-btn');
+
+            if (mode === 'available') {
+                availBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 bg-baby-500 text-white shadow-xs';
+                unavailBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 text-slate-600 hover:text-rose-600';
+            } else {
+                unavailBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 bg-rose-500 text-white shadow-xs';
+                availBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all flex items-center gap-1.5 text-slate-600 hover:text-baby-700';
+            }
+        }
+
+        function changeMonth(delta) {
+            state.viewMonth += delta;
+            if (state.viewMonth > 11) {
+                state.viewMonth = 0;
+                state.viewYear++;
+            } else if (state.viewMonth < 0) {
+                state.viewMonth = 11;
+                state.viewYear--;
+            }
+            renderVotingCalendarScreen();
+        }
+
+        function jumpToToday() {
+            const now = new Date();
+            state.todayStr = getTodayStr();
+            state.viewYear = now.getFullYear();
+            state.viewMonth = now.getMonth();
+            state.selectedDateStr = state.todayStr;
+            renderVotingCalendarScreen();
+        }
+
+        async function confirmGuestDoneVoting() {
+            if (!state.tripData || !state.userId) return;
+            const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
+            guests[state.userId] = {
+                ...(guests[state.userId] || {}),
+                name: state.guestName,
+                doneVoting: true
+            };
+            state.hasFinishedVoting = true;
+            await updateTrip(state.tripCode, { guests });
+            renderActiveScreen();
+            showToast('Your vote has been submitted!', 'success');
+        }
+
+        function editVoteFromDoneScreen() {
+            state.hasFinishedVoting = false;
+            renderActiveScreen();
+        }
+
+        function renderVoteDoneScreen() {
+            const trip = state.tripData;
+            if (!trip) return;
+
+            document.getElementById('done-room-code').textContent = trip.code;
+            document.getElementById('done-guest-name').textContent = state.guestName;
+            document.getElementById('done-trip-title').textContent = trip.title;
+
+            const votes = trip.votes || {};
+            const myAvail = [];
+            const myUnavail = [];
+
+            Object.keys(votes).sort().forEach(dateStr => {
+                const choice = votes[dateStr]?.[state.userId];
+                if (choice === 'available') myAvail.push(dateStr);
+                else if (choice === 'unavailable') myUnavail.push(dateStr);
+            });
+
+            document.getElementById('done-avail-count').textContent = myAvail.length;
+            document.getElementById('done-unavail-count').textContent = myUnavail.length;
+
+            document.getElementById('done-avail-list').innerHTML = myAvail.length
+                ? myAvail.map(d => `<span class="px-2.5 py-1 rounded-xl bg-white border border-baby-200">${formatShortDate(d)}</span>`).join('')
+                : `<span class="text-slate-400 font-normal">None marked</span>`;
+
+            document.getElementById('done-unavail-list').innerHTML = myUnavail.length
+                ? myUnavail.map(d => `<span class="px-2.5 py-1 rounded-xl bg-white border border-rose-200">${formatShortDate(d)}</span>`).join('')
+                : `<span class="text-slate-400 font-normal">None marked</span>`;
+
+            const guestCount = Object.keys(trip.guests || {}).length;
+            document.getElementById('done-voter-count').textContent = `${guestCount} Friend${guestCount === 1 ? '' : 's'}`;
+
+            const ranked = computeRankedChronologicalOptions();
+            const topEl = document.getElementById('done-top-dates');
+            if (ranked.length === 0) {
+                topEl.innerHTML = `<p class="text-xs text-slate-400">Waiting for friends to mark their available dates.</p>`;
+            } else {
+                topEl.innerHTML = ranked.slice(0, 3).map((item, idx) => `
+                    <div class="px-3 py-2 rounded-xl bg-baby-50/70 border border-baby-200/80 flex items-center justify-between text-xs font-bold">
+                        <span class="text-slate-800">${idx + 1}. ${formatChronologicalSpan(item.startDate, item.endDate)}</span>
+                        <span class="text-baby-700 font-extrabold">${item.avail} Avail</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderVotingCalendarScreen() {
+            const trip = state.tripData;
+            state.todayStr = getTodayStr();
+
+            document.getElementById('vote-trip-title').textContent = trip.title;
+            document.getElementById('vote-room-code').textContent = trip.code;
+
+            // Show/Hide Organizer-only badge & End Voting Poll button at the bottom of the page
+            const orgEndSection = document.getElementById('organizer-end-poll-section');
+            const orgBadge = document.getElementById('vote-organizer-badge');
+            if (isCurrentUserOrganizer()) {
+                orgEndSection.classList.remove('hidden');
+                orgBadge.classList.remove('hidden');
+                orgBadge.classList.add('inline-flex');
+            } else {
+                orgEndSection.classList.add('hidden');
+                orgBadge.classList.add('hidden');
+                orgBadge.classList.remove('inline-flex');
+            }
+
+            // Show Trip Duration Badge & tailored instructions if set by organizer
+            const durBadge = document.getElementById('vote-duration-badge');
+            const durText = document.getElementById('vote-duration-text');
+            const subtitle = document.getElementById('vote-instruction-subtitle');
+            const dragHint = document.getElementById('calendar-drag-hint');
+
+            if (trip.durationDays && trip.durationDays >= 1) {
+                const nights = trip.durationNights ?? Math.max(0, trip.durationDays - 1);
+                const label = `${trip.durationDays} Day${trip.durationDays > 1 ? 's' : ''} / ${nights} Night${nights !== 1 ? 's' : ''}`;
+                durText.textContent = label;
+                durBadge.classList.remove('hidden');
+                subtitle.innerHTML = `Trip length is <strong>${label}</strong> — tap or drag a start date to select a ${trip.durationDays}-day block.`;
+                dragHint.textContent = `Tap or drag to highlight a ${trip.durationDays}-day trip block.`;
+            } else {
+                durBadge.classList.add('hidden');
+                subtitle.innerHTML = `Drag across dates (or tap) to mark if you are <strong>Available</strong> or <strong>Not Available</strong>.`;
+                dragHint.textContent = `Press and drag across multiple dates to mark them at once, or tap a single day.`;
+            }
+
+            const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+            document.getElementById('calendar-month-label').textContent = `${monthNames[state.viewMonth]} ${state.viewYear}`;
+
+            const firstDayIndex = new Date(state.viewYear, state.viewMonth, 1).getDay();
+            const daysInMonth = new Date(state.viewYear, state.viewMonth + 1, 0).getDate();
+            const grid = document.getElementById('calendar-grid');
+            const votes = trip.votes || {};
+            const guests = trip.guests || {};
+
+            let cellsHtml = '';
+            for (let i = 0; i < firstDayIndex; i++) {
+                cellsHtml += `<div class="cal-cell rounded-2xl bg-baby-50/30"></div>`;
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateStr = formatDateKey(state.viewYear, state.viewMonth, day);
+                const isToday = dateStr === state.todayStr;
+                const dayVotes = votes[dateStr] || {};
+                const myVote = dayVotes[state.userId];
+
+                let availCount = 0;
+                let unavailCount = 0;
+                Object.values(dayVotes).forEach(v => {
+                    if (v === 'available') availCount++;
+                    else if (v === 'unavailable') unavailCount++;
+                });
+
+                let cellClasses = 'bg-white hover:bg-baby-50 border-baby-200/80 text-slate-800';
+                let badgeHtml = '';
+
+                if (myVote === 'available') {
+                    cellClasses = 'bg-baby-500 hover:bg-baby-600 border-baby-600 text-white shadow-md shadow-baby-500/20';
+                    badgeHtml = `<span class="text-[10px] font-extrabold leading-none">✓</span>`;
+                } else if (myVote === 'unavailable') {
+                    cellClasses = 'bg-rose-400 hover:bg-rose-500 border-rose-500 text-white shadow-md shadow-rose-400/20';
+                    badgeHtml = `<span class="text-[10px] font-extrabold leading-none">✕</span>`;
+                }
+
+                // Continuous Real-Time Today Highlight
+                const todayBadge = isToday
+                    ? `<span class="px-1.5 py-[1px] rounded-full text-[8px] sm:text-[9px] font-black uppercase tracking-wider leading-tight ${myVote ? 'bg-white text-baby-900' : 'bg-amber-400 text-slate-950'}">TODAY</span>`
+                    : '';
+
+                const todayRing = isToday && !myVote ? 'border-amber-400 bg-amber-50/40' : '';
+                const isSelected = state.selectedDateStr === dateStr;
+                const ringClass = isSelected ? 'ring-2 ring-offset-1 ring-slate-900' : '';
+
+                let groupIndicator = '';
+                if (availCount > 0 || unavailCount > 0) {
+                    groupIndicator = `
+                        <div class="flex items-center justify-center gap-1 mt-0.5 text-[10px] font-extrabold ${myVote ? 'text-white/95' : 'text-slate-500'}">
+                            ${availCount > 0 ? `<span>${availCount}✓</span>` : ''}
+                            ${unavailCount > 0 ? `<span class="${myVote ? 'text-white/80' : 'text-rose-500'}">${unavailCount}✕</span>` : ''}
+                        </div>
+                    `;
+                }
+
+                cellsHtml += `
+                    <button type="button"
+                        data-date="${dateStr}"
+                        onpointerdown="app.handleCellPointerDown(event, '${dateStr}')"
+                        onpointerenter="app.handleCellPointerMove('${dateStr}')"
+                        class="cal-cell rounded-2xl border-2 p-1 flex flex-col items-center justify-center relative ${cellClasses} ${todayRing} ${ringClass}">
+                        ${todayBadge}
+                        <div class="flex items-center gap-0.5">
+                            <span class="font-display font-extrabold text-sm sm:text-base leading-none">${day}</span>
+                            ${badgeHtml}
+                        </div>
+                        ${groupIndicator}
+                    </button>
+                `;
+            }
+
+            grid.innerHTML = cellsHtml;
+            renderDayInspector();
+            renderChronologicalLeaderboard();
+
+            // Update Friends List
+            const guestEntries = Object.entries(guests);
+            document.getElementById('voter-count-badge').textContent = `${guestEntries.length} Friend${guestEntries.length === 1 ? '' : 's'}`;
+            document.getElementById('voting-friends-pills').innerHTML = guestEntries.map(([uid, g]) => `
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 ${uid === state.userId ? 'bg-baby-500 text-white' : 'bg-baby-50 text-baby-900 border border-baby-200'}">
+                    <span>${escapeHtml(g.name)}</span>
+                    ${g.doneVoting ? '<span class="text-[10px]">✓</span>' : ''}
+                </span>
+            `).join('');
+        }
+
+        // --- Chronological Range & Window Calculation (Start Date <= End Date Always) ---
+        function computeRankedChronologicalOptions() {
+            const trip = state.tripData;
+            if (!trip) return [];
+            const votes = trip.votes || {};
+            const allVotedDates = Object.keys(votes).sort();
+            if (allVotedDates.length === 0) return [];
+
+            // Case A: Fixed Trip Duration (e.g., 2 Days / 1 Night) -> Evaluate every contiguous N-day block
+            if (trip.durationDays && trip.durationDays >= 1) {
+                const n = trip.durationDays;
+                const candidateStarts = new Set();
+                allVotedDates.forEach(d => {
+                    for (let offset = 0; offset < n; offset++) {
+                        candidateStarts.add(addDaysToDateStr(d, -offset));
+                    }
+                });
+
+                const windows = [];
+                Array.from(candidateStarts).sort().forEach(startStr => {
+                    const endStr = addDaysToDateStr(startStr, n - 1);
+                    const windowDates = [];
+                    for (let i = 0; i < n; i++) windowDates.push(addDaysToDateStr(startStr, i));
+
+                    const userSet = new Set();
+                    windowDates.forEach(wd => Object.keys(votes[wd] || {}).forEach(uid => userSet.add(uid)));
+
+                    let fullAvailCount = 0;
+                    let anyUnavailCount = 0;
+                    userSet.forEach(uid => {
+                        const isAvailEveryDay = windowDates.every(wd => votes[wd]?.[uid] === 'available');
+                        const isUnavailAnyDay = windowDates.some(wd => votes[wd]?.[uid] === 'unavailable');
+                        if (isAvailEveryDay) fullAvailCount++;
+                        if (isUnavailAnyDay) anyUnavailCount++;
+                    });
+
+                    if (fullAvailCount > 0) {
+                        windows.push({
+                            startDate: startStr,
+                            endDate: endStr,
+                            avail: fullAvailCount,
+                            unavail: anyUnavailCount
+                        });
+                    }
+                });
+
+                return windows.sort((a, b) =>
+                    b.avail - a.avail ||
+                    a.unavail - b.unavail ||
+                    a.startDate.localeCompare(b.startDate)
+                );
+            }
+
+            // Case B: Flexible Trip Length -> Group consecutive days with identical availability into chronological ranges
+            const scoredDays = allVotedDates.map(dStr => {
+                let avail = 0, unavail = 0;
+                Object.values(votes[dStr] || {}).forEach(v => {
+                    if (v === 'available') avail++;
+                    else if (v === 'unavailable') unavail++;
+                });
+                return { dateStr: dStr, avail, unavail };
+            }).filter(d => d.avail > 0);
+
+            if (scoredDays.length === 0) return [];
+
+            const mergedRanges = [];
+            let current = {
+                startDate: scoredDays[0].dateStr,
+                endDate: scoredDays[0].dateStr,
+                avail: scoredDays[0].avail,
+                unavail: scoredDays[0].unavail
+            };
+
+            for (let i = 1; i < scoredDays.length; i++) {
+                const item = scoredDays[i];
+                const expectedNext = addDaysToDateStr(current.endDate, 1);
+                if (item.dateStr === expectedNext && item.avail === current.avail) {
+                    current.endDate = item.dateStr;
+                    current.unavail = Math.max(current.unavail, item.unavail);
+                } else {
+                    mergedRanges.push(current);
+                    current = {
+                        startDate: item.dateStr,
+                        endDate: item.dateStr,
+                        avail: item.avail,
+                        unavail: item.unavail
+                    };
+                }
+            }
+            mergedRanges.push(current);
+
+            return mergedRanges.sort((a, b) =>
+                b.avail - a.avail ||
+                a.unavail - b.unavail ||
+                a.startDate.localeCompare(b.startDate)
+            );
+        }
+
+        function formatChronologicalSpan(startStr, endStr) {
+            if (!startStr) return '';
+            const safeEnd = !endStr || endStr < startStr ? startStr : endStr;
+            if (startStr === safeEnd) {
+                return formatPrettyDate(startStr);
+            }
+            return `${formatShortDate(startStr)} → ${formatPrettyDate(safeEnd)}`;
+        }
+
+        function renderChronologicalLeaderboard() {
+            const ranked = computeRankedChronologicalOptions();
+            const topListEl = document.getElementById('top-dates-list');
+
+            if (ranked.length === 0) {
+                topListEl.innerHTML = `<p class="text-xs text-slate-400">No available dates marked yet. Drag across dates on the calendar!</p>`;
+                return;
+            }
+
+            topListEl.innerHTML = ranked.slice(0, 5).map((item, idx) => `
+                <button type="button" onclick="app.inspectDate('${item.startDate}')"
+                    class="w-full p-2.5 rounded-2xl bg-baby-50/70 hover:bg-baby-100 border border-baby-200/80 flex items-center justify-between gap-2 text-left transition-all">
+                    <div class="flex items-center gap-2 min-w-0">
+                        <span class="w-5 h-5 shrink-0 rounded-lg ${idx === 0 ? 'bg-baby-500 text-white' : 'bg-white text-baby-800'} text-[11px] font-extrabold flex items-center justify-center">${idx + 1}</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 truncate">${formatChronologicalSpan(item.startDate, item.endDate)}</span>
+                    </div>
+                    <div class="flex items-center gap-2 text-xs font-extrabold shrink-0">
+                        <span class="text-baby-700">${item.avail} Avail</span>
+                        ${item.unavail > 0 ? `<span class="text-rose-500">${item.unavail} No</span>` : ''}
+                    </div>
+                </button>
+            `).join('');
+        }
+
+        function inspectDate(dateStr) {
+            state.selectedDateStr = dateStr;
+            const [y, m] = dateStr.split('-').map(Number);
+            state.viewYear = y;
+            state.viewMonth = m - 1;
+            renderVotingCalendarScreen();
+        }
+
+        function renderDayInspector() {
+            const container = document.getElementById('day-inspector-content');
+            if (!state.selectedDateStr || !state.tripData) {
+                container.innerHTML = `<p class="text-xs sm:text-sm text-slate-500">Tap or drag any date on the calendar to see who is available and who isn't.</p>`;
+                return;
+            }
+
+            const dayVotes = (state.tripData.votes || {})[state.selectedDateStr] || {};
+            const guests = state.tripData.guests || {};
+            const availNames = [];
+            const unavailNames = [];
+
+            Object.entries(dayVotes).forEach(([uid, status]) => {
+                const name = guests[uid]?.name || 'Friend';
+                if (status === 'available') availNames.push(name);
+                else if (status === 'unavailable') unavailNames.push(name);
+            });
+
+            container.innerHTML = `
+                <p class="font-display font-extrabold text-base text-slate-900 mb-2">${formatPrettyDate(state.selectedDateStr)}</p>
+                <div class="space-y-1.5 text-xs">
+                    <div class="p-2 rounded-xl bg-baby-50 border border-baby-200">
+                        <span class="font-extrabold text-baby-800">Available (${availNames.length}):</span>
+                        <span class="text-slate-700 font-medium">${availNames.length ? availNames.map(escapeHtml).join(', ') : 'None yet'}</span>
+                    </div>
+                    <div class="p-2 rounded-xl bg-rose-50 border border-rose-200">
+                        <span class="font-extrabold text-rose-700">Not Available (${unavailNames.length}):</span>
+                        <span class="text-slate-700 font-medium">${unavailNames.length ? unavailNames.map(escapeHtml).join(', ') : 'None'}</span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Organizer-Only End Voting Modal & Final Trip State ---
+        function openEndVotingModal() {
+            if (!state.tripData) return;
+            if (!isCurrentUserOrganizer()) {
+                showToast('Only the trip organizer can end the voting poll.', 'error');
+                return;
+            }
+
+            const ranked = computeRankedChronologicalOptions();
+            const picksContainer = document.getElementById('modal-top-picks-container');
+            const picksList = document.getElementById('modal-top-picks');
+
+            if (ranked.length > 0) {
+                picksContainer.classList.remove('hidden');
+                picksList.innerHTML = ranked.slice(0, 4).map(r => `
+                    <button type="button" onclick="app.prefillFinalRange('${r.startDate}', '${r.endDate}')"
+                        class="w-full px-3 py-2 rounded-xl bg-baby-50 hover:bg-baby-100 border border-baby-300 text-baby-900 text-xs font-bold flex items-center justify-between">
+                        <span>${formatChronologicalSpan(r.startDate, r.endDate)}</span>
+                        <span class="text-baby-700 font-extrabold">${r.avail} Available</span>
+                    </button>
+                `).join('');
+                prefillFinalRange(ranked[0].startDate, ranked[0].endDate);
+            } else {
+                picksContainer.classList.add('hidden');
+                const today = getTodayStr();
+                const defaultEnd = state.tripData.durationDays
+                    ? addDaysToDateStr(today, state.tripData.durationDays - 1)
+                    : today;
+                prefillFinalRange(today, defaultEnd);
+            }
+
+            const modal = document.getElementById('end-voting-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function prefillFinalRange(startStr, endStr) {
+            const safeEnd = !endStr || endStr < startStr ? startStr : endStr;
+            const startInput = document.getElementById('final-start-input');
+            const endInput = document.getElementById('final-end-input');
+            startInput.value = startStr;
+            endInput.min = startStr;
+            endInput.value = safeEnd;
+        }
+
+        function onModalStartDateChange() {
+            const startInput = document.getElementById('final-start-input');
+            const endInput = document.getElementById('final-end-input');
+            const startVal = startInput.value;
+            if (!startVal) return;
+
+            endInput.min = startVal;
+            if (state.tripData?.durationDays && state.tripData.durationDays >= 1) {
+                endInput.value = addDaysToDateStr(startVal, state.tripData.durationDays - 1);
+            } else if (!endInput.value || endInput.value < startVal) {
+                endInput.value = startVal;
+            }
+        }
+
+        function closeEndVotingModal() {
+            const modal = document.getElementById('end-voting-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmEndVoting(e) {
+            e.preventDefault();
+            if (!isCurrentUserOrganizer()) {
+                showToast('Only the organizer can end the poll.', 'error');
+                return;
+            }
+
+            const start = document.getElementById('final-start-input').value;
+            let end = document.getElementById('final-end-input').value || start;
+            if (!start || !state.tripData) return;
+
+            if (end < start) {
+                showToast('End date must be on or after the start date.', 'error');
+                return;
+            }
+
+            const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
+            const votes = state.tripData.votes || {};
+            const finalRangeDates = [];
+            let cur = start;
+            let guard = 0;
+            while (cur <= end && guard < 60) {
+                finalRangeDates.push(cur);
+                cur = addDaysToDateStr(cur, 1);
+                guard++;
+            }
+
+            Object.keys(guests).forEach(uid => {
+                if (!guests[uid].finalRsvp && finalRangeDates.length > 0) {
+                    const allAvail = finalRangeDates.every(d => votes[d]?.[uid] === 'available');
+                    const anyUnavail = finalRangeDates.some(d => votes[d]?.[uid] === 'unavailable');
+                    if (allAvail) guests[uid].finalRsvp = 'available';
+                    else if (anyUnavail) guests[uid].finalRsvp = 'unavailable';
+                }
+            });
+
+            await updateTrip(state.tripCode, {
+                status: 'ended',
+                finalStartDate: start,
+                finalEndDate: end,
+                guests
+            });
+
+            closeEndVotingModal();
+            if (typeof confetti === 'function') {
+                confetti({ particleCount: 80, spread: 65, origin: { y: 0.6 } });
+            }
+            showToast('Voting ended! Final trip dates are now live.', 'success');
+        }
+
+        async function reopenVoting() {
+            if (!state.tripData || !isCurrentUserOrganizer()) return;
+            await updateTrip(state.tripCode, { status: 'voting' });
+            showToast('Voting reopened!', 'info');
+        }
+
+        // --- Screen 3: Post-Voting Final RSVP ---
+        async function submitFinalRsvp(choice) {
+            if (!state.tripData || !state.userId) return;
+            const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
+            guests[state.userId] = {
+                ...(guests[state.userId] || {}),
+                name: state.guestName,
+                finalRsvp: choice
+            };
+            await updateTrip(state.tripCode, { guests });
+            showToast(choice === 'available' ? 'Marked as Available! 🎉' : 'Marked as Not Available', choice === 'available' ? 'success' : 'info');
+        }
+
+        function renderFinalScreen() {
+            const trip = state.tripData;
+            document.getElementById('final-trip-title').textContent = trip.title;
+            document.getElementById('final-rsvp-prompt-name').textContent = state.guestName;
+
+            const safeEnd = !trip.finalEndDate || trip.finalEndDate < trip.finalStartDate
+                ? trip.finalStartDate
+                : trip.finalEndDate;
+            document.getElementById('final-trip-dates').textContent = formatChronologicalSpan(trip.finalStartDate, safeEnd);
+
+            const durEl = document.getElementById('final-trip-duration-label');
+            if (trip.durationDays && trip.durationDays >= 1) {
+                const nights = trip.durationNights ?? Math.max(0, trip.durationDays - 1);
+                durEl.textContent = `${trip.durationDays} Day${trip.durationDays > 1 ? 's' : ''} / ${nights} Night${nights !== 1 ? 's' : ''}`;
+                durEl.classList.remove('hidden');
+            } else {
+                durEl.classList.add('hidden');
+            }
+
+            const reopenBtn = document.getElementById('organizer-reopen-btn');
+            if (isCurrentUserOrganizer()) {
+                reopenBtn.classList.remove('hidden');
+            } else {
+                reopenBtn.classList.add('hidden');
+            }
+
+            const guests = trip.guests || {};
+            const myRsvp = guests[state.userId]?.finalRsvp;
+
+            const yesBtn = document.getElementById('final-rsvp-yes-btn');
+            const noBtn = document.getElementById('final-rsvp-no-btn');
+
+            if (myRsvp === 'available') {
+                yesBtn.className = 'py-4 px-4 rounded-2xl border-2 border-baby-600 bg-baby-500 text-white shadow-lg shadow-baby-500/25 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1 scale-[1.02]';
+                noBtn.className = 'py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-rose-50 text-slate-600 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
+            } else if (myRsvp === 'unavailable') {
+                noBtn.className = 'py-4 px-4 rounded-2xl border-2 border-rose-500 bg-rose-500 text-white shadow-lg shadow-rose-500/25 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1 scale-[1.02]';
+                yesBtn.className = 'py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-baby-50 text-slate-600 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
+            } else {
+                yesBtn.className = 'py-4 px-4 rounded-2xl border-2 border-baby-300 bg-baby-50 hover:bg-baby-100 text-baby-900 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
+                noBtn.className = 'py-4 px-4 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-800 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
+            }
+
+            const availList = [];
+            const unavailList = [];
+            Object.values(guests).forEach(g => {
+                if (g.finalRsvp === 'available') availList.push(g.name);
+                else if (g.finalRsvp === 'unavailable') unavailList.push(g.name);
+            });
+
+            document.getElementById('final-yes-count').textContent = availList.length;
+            document.getElementById('final-no-count').textContent = unavailList.length;
+
+            document.getElementById('final-yes-list').innerHTML = availList.length
+                ? availList.map(n => `<div class="px-3 py-2 rounded-xl bg-baby-50 border border-baby-200 flex items-center gap-2"><span class="text-baby-600">✓</span><span>${escapeHtml(n)}</span></div>`).join('')
+                : `<p class="text-xs text-slate-400 font-normal">No one confirmed yet</p>`;
+
+            document.getElementById('final-no-list').innerHTML = unavailList.length
+                ? unavailList.map(n => `<div class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center gap-2"><span class="text-rose-500">✕</span><span>${escapeHtml(n)}</span></div>`).join('')
+                : `<p class="text-xs text-slate-400 font-normal">None</p>`;
+        }
+
+        // --- Share & ICS Calendar Export ---
+        function copyShareLink() {
+            if (!state.tripCode) return;
+            const url = `${window.location.origin}${window.location.pathname}?code=${state.tripCode}`;
+            const text = `Vote for our trip "${state.tripData?.title}" on FunnyTravelVotezz! Trip Code: ${state.tripCode} — ${url}`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copied Trip Code "${state.tripCode}" & link!`, 'success');
+            } catch (e) {
+                showToast(`Trip Code: ${state.tripCode}`, 'info');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function downloadFinalICS() {
+            const trip = state.tripData;
+            if (!trip || !trip.finalStartDate) return;
+            const startClean = trip.finalStartDate.replace(/-/g, '');
+            const safeEnd = !trip.finalEndDate || trip.finalEndDate < trip.finalStartDate ? trip.finalStartDate : trip.finalEndDate;
+            const endExclusive = addDaysToDateStr(safeEnd, 1).replace(/-/g, '');
+
+            const ics = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//FunnyTravelVotezz//Trip//EN',
+                'BEGIN:VEVENT',
+                `UID:${trip.code}@funnytravelvotezz`,
+                `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
+                `DTSTART;VALUE=DATE:${startClean}`,
+                `DTEND;VALUE=DATE:${endExclusive}`,
+                `SUMMARY:${trip.title}`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${trip.code.toLowerCase()}_trip.ics`;
+            link.click();
+            URL.revokeObjectURL(link.href);
+            showToast('Calendar invite downloaded!', 'success');
+        }
+
+        // --- Date & Formatting Utilities ---
+        function formatDateKey(year, monthZeroIndexed, day) {
+            return `${year}-${String(monthZeroIndexed + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        function addDaysToDateStr(dateStr, deltaDays) {
+            const [y, m, d] = dateStr.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+            return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+        }
+
+        function formatShortDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+        }
+
+        function formatPrettyDate(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr + 'T00:00:00');
+            return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // --- Public API ---
+        window.app = {
+            goToEntry,
+            showEntrySubCard,
+            toggleDurationInputs,
+            syncNightsFromDays,
+            handleGuestJoin,
+            handleOrganizerCreate,
+            handleOrganizerCheckResults,
+            loadDemoTrip,
+            setBrush,
+            changeMonth,
+            jumpToToday,
+            handleCellPointerDown,
+            handleCellPointerMove,
+            confirmGuestDoneVoting,
+            editVoteFromDoneScreen,
+            inspectDate,
+            openEndVotingModal,
+            prefillFinalRange,
+            onModalStartDateChange,
+            closeEndVotingModal,
+            confirmEndVoting,
+            reopenVoting,
+            submitFinalRsvp,
+            copyShareLink,
+            downloadFinalICS
+        };
+
+        window.addEventListener('DOMContentLoaded', () => {
+            lucide.createIcons();
+            initAuth();
+        });
+    </script>
+</body>
+</html>
