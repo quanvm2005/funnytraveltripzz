@@ -51,28 +51,9 @@
         .soft-card {
             background: rgba(255, 255, 255, 0.94);
             backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(186, 230, 253, 0.85);
+            border: 1.5px solid rgba(186, 230, 253, 0.9);
         }
-        .cal-cell {
-            aspect-ratio: 1 / 1;
-            transition: transform 0.1s ease, background-color 0.12s ease, border-color 0.12s ease;
-            user-select: none;
-            -webkit-user-select: none;
-        }
-        .cal-cell:active:not(:disabled) {
-            transform: scale(0.94);
-        }
-        #calendar-grid {
-            touch-action: none;
-        }
-        @media (min-width: 640px) {
-            .cal-cell {
-                aspect-ratio: 1.15 / 1;
-            }
-        }
-
-        /* Festive Christmas Header Animations & Styling */
+        /* Festive Christmas & New Year Header Animations & Styling */
         .candy-cane-pill {
             background: repeating-linear-gradient(
                 -45deg,
@@ -82,6 +63,20 @@
                 #FFFFFF 12px,
                 #16A34A 12px,
                 #16A34A 18px,
+                #FFFFFF 18px,
+                #FFFFFF 24px
+            );
+            padding: 2px;
+        }
+        .new-year-pill {
+            background: repeating-linear-gradient(
+                -45deg,
+                #F59E0B,
+                #F59E0B 6px,
+                #FEF08A 6px,
+                #FEF08A 12px,
+                #0EA5E9 12px,
+                #0EA5E9 18px,
                 #FFFFFF 18px,
                 #FFFFFF 24px
             );
@@ -104,22 +99,45 @@
         .snow-2 { animation: floatSnow 4.1s infinite ease-in-out 0.9s; }
         .snow-3 { animation: floatSnow 3.6s infinite ease-in-out 1.7s; }
 
+        @keyframes fireworkBurst {
+            0%, 100% { transform: scale(0.88) rotate(0deg); opacity: 0.55; }
+            50% { transform: scale(1.18) rotate(18deg); opacity: 1; }
+        }
+        .fw-1 { animation: fireworkBurst 2.4s infinite ease-in-out; }
+        .fw-2 { animation: fireworkBurst 2.9s infinite ease-in-out 0.8s; }
+        .fw-3 { animation: fireworkBurst 2.6s infinite ease-in-out 1.5s; }
+
         @keyframes starGlow {
             0%, 100% { filter: drop-shadow(0 0 3px rgba(250, 204, 21, 0.95)); transform: scale(1); }
             50% { filter: drop-shadow(0 0 7px rgba(250, 204, 21, 1)); transform: scale(1.12); }
         }
         .star-glow { transform-origin: 16px 5px; animation: starGlow 2.2s infinite ease-in-out; }
+
+        @keyframes gentleFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-7px) rotate(2deg); }
+        }
+        @keyframes gentleSway {
+            0%, 100% { transform: rotate(-2deg); }
+            50% { transform: rotate(2.5deg); }
+        }
+        .theme-float-1 { animation: gentleFloat 6s ease-in-out infinite; }
+        .theme-float-2 { animation: gentleFloat 7.5s ease-in-out infinite 1.4s; }
+        .theme-sway { transform-origin: bottom center; animation: gentleSway 6.5s ease-in-out infinite; }
     </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-baby-200 selection:text-baby-900">
+<body class="text-slate-800 antialiased selection:bg-baby-200 selection:text-baby-900 relative overflow-x-hidden">
+
+    <!-- Dynamic Low-Opacity Scenic Trip Backdrop (Blends seamlessly with bright white/baby-blue theme) -->
+    <div id="trip-theme-backdrop" class="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-opacity duration-700 opacity-0" aria-hidden="true"></div>
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
-    <!-- Festive Christmas Baby Blue Header -->
+    <!-- Festive Seasonal Baby Blue Header (Auto-switches from Christmas to Happy New Year 2027 after Dec 25) -->
     <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-baby-200/80 shadow-xs overflow-hidden">
-        <!-- Twinkling Colorful Christmas String Lights Across Top Edge -->
-        <div class="w-full h-3.5 pointer-events-none overflow-hidden" aria-hidden="true">
+        <!-- Twinkling String Lights Across Top Edge -->
+        <div id="header-string-lights" class="w-full h-3.5 pointer-events-none overflow-hidden" aria-hidden="true">
             <svg viewBox="0 0 1200 22" preserveAspectRatio="none" class="w-full h-full">
                 <!-- Garland Wire -->
                 <path d="M0,3 Q75,13 150,3 T300,3 T450,3 T600,3 T750,3 T900,3 T1050,3 T1200,3" fill="none" stroke="#15803D" stroke-width="1.8"/>
@@ -143,72 +161,71 @@
         </div>
 
         <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 pt-0.5 flex items-center justify-between gap-2">
-            <!-- Festive Brand Logo & Christmas-Decorated App Name -->
+            <!-- Festive Brand Logo & Seasonally-Decorated App Name -->
             <button onclick="app.goToEntry()" class="flex items-center gap-2.5 group focus:outline-none relative">
                 <!-- Plane Icon in Baby Blue & Festive Accent -->
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-baby-400 to-baby-600 flex items-center justify-center text-white shadow-md shadow-baby-500/25 group-hover:scale-105 transition-transform shrink-0">
                     <i data-lucide="plane" class="w-5 h-5"></i>
                 </div>
 
-                <!-- Candy-Cane Bordered Festive Pill Badge around Brand Name -->
-                <div class="candy-cane-pill rounded-2xl shadow-xs">
-                    <div class="bg-gradient-to-r from-baby-50 via-white to-sky-50 rounded-[14px] px-3 py-1 relative">
-                        <!-- Gentle Animated Snowflakes -->
-                        <svg viewBox="0 0 16 16" class="w-3 h-3 text-sky-400 absolute top-1 right-12 snow-1 pointer-events-none" aria-hidden="true">
-                            <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                        </svg>
-                        <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-baby-400 absolute bottom-1 right-24 snow-2 pointer-events-none" aria-hidden="true">
-                            <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                        </svg>
-                        <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-sky-300 absolute top-1.5 left-28 snow-3 pointer-events-none" aria-hidden="true">
-                            <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
-                        </svg>
-
-                        <div class="flex items-center gap-1.5">
-                            <!-- Holly Leaves & Red Berries on Left of Name -->
-                            <svg viewBox="0 0 24 22" class="w-4 h-4 shrink-0 hidden sm:block" aria-hidden="true">
-                                <path d="M11 11 C6 5, 1 7, 3 13 C6 13, 8 15, 11 11 Z" fill="#15803D"/>
-                                <path d="M12 11 C17 5, 22 7, 20 13 C17 13, 15 15, 12 11 Z" fill="#16A34A"/>
-                                <circle cx="11.5" cy="12" r="2.3" fill="#EF4444"/>
-                                <circle cx="9.3" cy="14.5" r="2" fill="#DC2626"/>
-                                <circle cx="13.7" cy="14.5" r="2" fill="#DC2626"/>
+                <!-- Bordered Festive Pill Badge around Brand Name -->
+                <div id="brand-festive-pill" class="candy-cane-pill rounded-2xl shadow-xs">
+                    <div id="brand-festive-inner" class="bg-gradient-to-r from-baby-50 via-white to-sky-50 rounded-[14px] px-3 py-1 relative">
+                        <!-- Seasonal Floating Particles (Snowflakes for Christmas / Sparkles & Confetti for New Year 2027) -->
+                        <div id="brand-seasonal-particles" aria-hidden="true">
+                            <svg viewBox="0 0 16 16" class="w-3 h-3 text-sky-400 absolute top-1 right-12 snow-1 pointer-events-none">
+                                <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
                             </svg>
+                            <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-baby-400 absolute bottom-1 right-24 snow-2 pointer-events-none">
+                                <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            </svg>
+                            <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-sky-300 absolute top-1.5 left-28 snow-3 pointer-events-none">
+                                <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                            </svg>
+                        </div>
 
-                            <!-- App Title with Santa Hat on the Letter 'F' -->
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <!-- Left Seasonal Emblem (Holly for Christmas / Firework Starburst for New Year 2027) -->
+                            <div id="brand-left-emblem" class="shrink-0 hidden sm:block" aria-hidden="true">
+                                <svg viewBox="0 0 24 22" class="w-4 h-4">
+                                    <path d="M11 11 C6 5, 1 7, 3 13 C6 13, 8 15, 11 11 Z" fill="#15803D"/>
+                                    <path d="M12 11 C17 5, 22 7, 20 13 C17 13, 15 15, 12 11 Z" fill="#16A34A"/>
+                                    <circle cx="11.5" cy="12" r="2.3" fill="#EF4444"/>
+                                    <circle cx="9.3" cy="14.5" r="2" fill="#DC2626"/>
+                                    <circle cx="13.7" cy="14.5" r="2" fill="#DC2626"/>
+                                </svg>
+                            </div>
+
+                            <!-- App Title (Never changed) with Seasonal Hat/Crown on the Letter 'F' -->
                             <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-baby-900 inline-flex items-baseline leading-none pt-1.5">
                                 <span class="relative inline-block">
-                                    <!-- Santa Hat Perched Directly on 'F' -->
-                                    <svg viewBox="0 0 36 28" class="w-6 h-5 -top-3.5 -left-2 absolute pointer-events-none drop-shadow-xs" aria-hidden="true">
-                                        <!-- Red Santa Hat Cone -->
-                                        <path d="M6 21 C8 9, 20 4, 30 11 C25 14, 21 17, 21 21 Z" fill="#EF4444"/>
-                                        <!-- White Fluffy Trim -->
-                                        <rect x="3" y="19" width="20" height="5.5" rx="2.75" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-                                        <!-- White Pom-Pom -->
-                                        <circle cx="31" cy="11.5" r="3.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
-                                    </svg>
+                                    <!-- Top-of-'F' Decoration (Santa Hat <= Dec 25 / Golden Party Hat > Dec 25) -->
+                                    <span id="brand-f-topper" aria-hidden="true">
+                                        <svg viewBox="0 0 36 28" class="w-6 h-5 -top-3.5 -left-2 absolute pointer-events-none drop-shadow-xs">
+                                            <path d="M6 21 C8 9, 20 4, 30 11 C25 14, 21 17, 21 21 Z" fill="#EF4444"/>
+                                            <rect x="3" y="19" width="20" height="5.5" rx="2.75" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+                                            <circle cx="31" cy="11.5" r="3.5" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="0.9"/>
+                                        </svg>
+                                    </span>
                                     <span>F</span>
                                 </span><span>unnyTravelVotezz</span>
                             </span>
 
-                            <!-- Decorated Christmas Tree with Glowing Golden North Star -->
-                            <svg viewBox="0 0 32 38" class="w-6 h-7 shrink-0 drop-shadow-xs" aria-label="Christmas Tree">
-                                <!-- Trunk -->
-                                <rect x="13" y="29" width="6" height="6" rx="1" fill="#92400E"/>
-                                <!-- Bottom Tier -->
-                                <polygon points="16,14 3,30 29,30" fill="#15803D"/>
-                                <!-- Middle Tier -->
-                                <polygon points="16,9 5,22 27,22" fill="#16A34A"/>
-                                <!-- Top Tier -->
-                                <polygon points="16,4 8,15 24,15" fill="#22C55E"/>
-                                <!-- Glowing Golden North Star -->
-                                <polygon points="16,0.5 17.6,3.8 21.2,4.3 18.6,6.8 19.2,10.4 16,8.7 12.8,10.4 13.4,6.8 10.8,4.3 14.4,3.8" fill="#FACC15" class="star-glow"/>
-                                <!-- Colorful Ornaments -->
-                                <circle cx="12" cy="19" r="1.6" fill="#EF4444"/>
-                                <circle cx="20" cy="18" r="1.6" fill="#38BDF8"/>
-                                <circle cx="10" cy="26.5" r="1.7" fill="#FACC15"/>
-                                <circle cx="16.5" cy="25" r="1.7" fill="#FB7185"/>
-                                <circle cx="22.5" cy="27" r="1.6" fill="#FFFFFF"/>
-                            </svg>
+                            <!-- Right Seasonal Emblem (Christmas Tree <= Dec 25 / Fireworks + Happy New Year 2027 > Dec 25) -->
+                            <div id="brand-right-emblem" class="inline-flex items-center gap-1.5 shrink-0">
+                                <svg viewBox="0 0 32 38" class="w-6 h-7 shrink-0 drop-shadow-xs" aria-label="Christmas Tree">
+                                    <rect x="13" y="29" width="6" height="6" rx="1" fill="#92400E"/>
+                                    <polygon points="16,14 3,30 29,30" fill="#15803D"/>
+                                    <polygon points="16,9 5,22 27,22" fill="#16A34A"/>
+                                    <polygon points="16,4 8,15 24,15" fill="#22C55E"/>
+                                    <polygon points="16,0.5 17.6,3.8 21.2,4.3 18.6,6.8 19.2,10.4 16,8.7 12.8,10.4 13.4,6.8 10.8,4.3 14.4,3.8" fill="#FACC15" class="star-glow"/>
+                                    <circle cx="12" cy="19" r="1.6" fill="#EF4444"/>
+                                    <circle cx="20" cy="18" r="1.6" fill="#38BDF8"/>
+                                    <circle cx="10" cy="26.5" r="1.7" fill="#FACC15"/>
+                                    <circle cx="16.5" cy="25" r="1.7" fill="#FB7185"/>
+                                    <circle cx="22.5" cy="27" r="1.6" fill="#FFFFFF"/>
+                                </svg>
+                            </div>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-1 mt-0.5">
@@ -241,7 +258,7 @@
     </header>
 
     <!-- MAIN CONTENT -->
-    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 relative">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 relative z-10">
 
         <!-- ========================================================= -->
         <!-- SCREEN 1: ULTRA-SIMPLE GUEST ENTRY & ORGANIZER SETUP      -->
@@ -353,6 +370,20 @@
                             class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
                     </div>
 
+                    <div>
+                        <label for="org-trip-type-input" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">What is your type of trip? <span class="text-slate-400 font-semibold normal-case">(Optional)</span></label>
+                        <select id="org-trip-type-input"
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold text-slate-900">
+                            <option value="">✨ None / Skip (Classic Sky Theme)</option>
+                            <option value="Leisure & Beach">🏖️ Leisure & Beach</option>
+                            <option value="Adventure & Active">🏔️ Adventure & Active</option>
+                            <option value="Cultural & Heritage">🏛️ Cultural & Heritage</option>
+                            <option value="Food & Culinary">🍜 Food & Culinary</option>
+                            <option value="Wellness & Eco">🌿 Wellness & Eco</option>
+                        </select>
+                        <p class="text-[11px] text-slate-400 mt-1">Adds a subtle themed backdrop & elements on the voting screen.</p>
+                    </div>
+
                     <!-- Optional Fixed Trip Duration (Days & Nights) -->
                     <div class="p-3.5 rounded-2xl bg-baby-50/80 border border-baby-200 space-y-3">
                         <div class="flex items-center justify-between">
@@ -443,6 +474,10 @@
                             <span id="vote-organizer-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-900 text-baby-200 text-xs font-extrabold">
                                 <i data-lucide="crown" class="w-3 h-3 text-amber-300"></i>
                                 <span>Organizer View</span>
+                            </span>
+                            <span id="vote-type-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-extrabold">
+                                <i data-lucide="compass" class="w-3 h-3 text-teal-600"></i>
+                                <span id="vote-type-text">Leisure & Beach</span>
                             </span>
                             <span id="vote-duration-badge" class="hidden inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold">
                                 <i data-lucide="clock" class="w-3 h-3"></i>
@@ -666,6 +701,13 @@
                 <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-baby-100 border border-baby-300 text-baby-800 text-xs font-extrabold uppercase tracking-wider mb-4">
                     <i data-lucide="check-circle-2" class="w-4 h-4 text-baby-600"></i>
                     <span>Voting Ended • Final Trip Locked</span>
+                </div>
+
+                <div id="final-trip-type-pill" class="hidden mb-2">
+                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs font-extrabold">
+                        <i data-lucide="compass" class="w-3.5 h-3.5 text-teal-600"></i>
+                        <span id="final-trip-type-text">Leisure & Beach</span>
+                    </span>
                 </div>
 
                 <h1 id="final-trip-title" class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 mb-2">Trip Name</h1>
@@ -977,6 +1019,111 @@
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
 
+        // --- Seasonal Header Decorator: Automatically switches from Christmas to Happy New Year 2027 after Dec 25 ---
+        function applySeasonalHeaderTheme() {
+            const now = new Date();
+            const month = now.getMonth(); // 0 = Jan, 11 = Dec
+            const day = now.getDate();
+            // After 25th of December (Dec 26-31, and Jan 1-31 for New Year celebration)
+            const isNewYear2027Season = (month === 11 && day > 25) || (month === 0);
+
+            const lightsEl = document.getElementById('header-string-lights');
+            const pillEl = document.getElementById('brand-festive-pill');
+            const innerEl = document.getElementById('brand-festive-inner');
+            const particlesEl = document.getElementById('brand-seasonal-particles');
+            const leftEmblemEl = document.getElementById('brand-left-emblem');
+            const fTopperEl = document.getElementById('brand-f-topper');
+            const rightEmblemEl = document.getElementById('brand-right-emblem');
+
+            if (!pillEl || !isNewYear2027Season) return;
+
+            // 1. Golden & Sky-Blue New Year Festive Border
+            pillEl.className = 'new-year-pill rounded-2xl shadow-xs';
+            if (innerEl) {
+                innerEl.className = 'bg-gradient-to-r from-amber-50/90 via-white to-sky-50 rounded-[14px] px-3 py-1 relative';
+            }
+
+            // 2. Golden & Cyan Celebration String Lights
+            if (lightsEl) {
+                lightsEl.innerHTML = `
+                    <svg viewBox="0 0 1200 22" preserveAspectRatio="none" class="w-full h-full">
+                        <path d="M0,3 Q75,13 150,3 T300,3 T450,3 T600,3 T750,3 T900,3 T1050,3 T1200,3" fill="none" stroke="#D97706" stroke-width="1.8"/>
+                        <circle cx="75" cy="11" r="4" fill="#FACC15" class="bulb-1"/>
+                        <circle cx="150" cy="6" r="4" fill="#38BDF8" class="bulb-2"/>
+                        <circle cx="225" cy="11" r="4" fill="#F59E0B" class="bulb-3"/>
+                        <circle cx="300" cy="6" r="4" fill="#EC4899" class="bulb-1"/>
+                        <circle cx="375" cy="11" r="4" fill="#FACC15" class="bulb-2"/>
+                        <circle cx="450" cy="6" r="4" fill="#0EA5E9" class="bulb-3"/>
+                        <circle cx="525" cy="11" r="4" fill="#F59E0B" class="bulb-1"/>
+                        <circle cx="600" cy="6" r="4" fill="#A855F7" class="bulb-2"/>
+                        <circle cx="675" cy="11" r="4" fill="#FACC15" class="bulb-3"/>
+                        <circle cx="750" cy="6" r="4" fill="#38BDF8" class="bulb-1"/>
+                        <circle cx="825" cy="11" r="4" fill="#F59E0B" class="bulb-2"/>
+                        <circle cx="900" cy="6" r="4" fill="#EC4899" class="bulb-3"/>
+                        <circle cx="975" cy="11" r="4" fill="#FACC15" class="bulb-1"/>
+                        <circle cx="1050" cy="6" r="4" fill="#0EA5E9" class="bulb-2"/>
+                        <circle cx="1125" cy="11" r="4" fill="#F59E0B" class="bulb-3"/>
+                    </svg>
+                `;
+            }
+
+            // 3. Floating Golden Sparkles & Confetti Stars
+            if (particlesEl) {
+                particlesEl.innerHTML = `
+                    <svg viewBox="0 0 16 16" class="w-3 h-3 text-amber-400 absolute top-1 right-14 fw-1 pointer-events-none">
+                        <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" fill="currentColor"/>
+                    </svg>
+                    <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-sky-400 absolute bottom-1 right-28 fw-2 pointer-events-none">
+                        <path d="M8 0 L9.8 6.2 L16 8 L9.8 9.8 L8 16 L6.2 9.8 L0 8 L6.2 6.2 Z" fill="currentColor"/>
+                    </svg>
+                    <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-pink-400 absolute top-1.5 left-28 fw-3 pointer-events-none">
+                        <circle cx="8" cy="8" r="3.5" fill="currentColor"/>
+                    </svg>
+                `;
+            }
+
+            // 4. Left Firework Starburst Emblem
+            if (leftEmblemEl) {
+                leftEmblemEl.innerHTML = `
+                    <svg viewBox="0 0 24 24" class="w-4 h-4 fw-1">
+                        <g stroke="#F59E0B" stroke-width="2" stroke-linecap="round">
+                            <line x1="12" y1="2" x2="12" y2="6"/>
+                            <line x1="12" y1="18" x2="12" y2="22"/>
+                            <line x1="2" y1="12" x2="6" y2="12"/>
+                            <line x1="18" y1="12" x2="22" y2="12"/>
+                            <line x1="5" y1="5" x2="8" y2="8"/>
+                            <line x1="16" y1="16" x2="19" y2="19"/>
+                            <line x1="19" y1="5" x2="16" y2="8"/>
+                            <line x1="8" y1="16" x2="5" y2="19"/>
+                        </g>
+                        <circle cx="12" cy="12" r="2.6" fill="#0EA5E9"/>
+                    </svg>
+                `;
+            }
+
+            // 5. Festive Golden Party Hat / Crown Perched on 'F'
+            if (fTopperEl) {
+                fTopperEl.innerHTML = `
+                    <svg viewBox="0 0 36 28" class="w-6 h-5 -top-3.5 -left-2 absolute pointer-events-none drop-shadow-xs">
+                        <polygon points="7,22 15,5 23,22" fill="#F59E0B" stroke="#D97706" stroke-width="0.8"/>
+                        <line x1="10" y1="17" x2="20" y2="15" stroke="#FEF08A" stroke-width="2"/>
+                        <line x1="12" y1="12" x2="18" y2="11" stroke="#38BDF8" stroke-width="2"/>
+                        <circle cx="15" cy="4" r="3" fill="#FACC15" class="star-glow"/>
+                    </svg>
+                `;
+            }
+
+            // 6. Right Fireworks + "Happy New Year 2027" Celebration Badge
+            if (rightEmblemEl) {
+                rightEmblemEl.innerHTML = `
+                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border border-amber-500/50 text-slate-900 font-display font-black text-[9px] sm:text-[10px] tracking-tight shadow-xs">
+                        <span>🎆</span>
+                        <span>Happy New Year 2027</span>
+                    </span>
+                `;
+            }
+        }
+
         // --- App State ---
         const STORAGE_KEY = 'funnytravelvotezz_trips_v1';
         const nowInit = new Date();
@@ -1057,6 +1204,7 @@
             return {
                 code: 'DEMO',
                 title: 'Winter Cabin & Hot Springs Trip',
+                tripType: 'Wellness & Eco',
                 createdBy: guestName,
                 organizerEmail: ALLOWED_ORGANIZER_EMAIL,
                 organizerId: userId,
@@ -1093,6 +1241,7 @@
                 const latestToday = getTodayStr();
                 if (latestToday !== state.todayStr) {
                     state.todayStr = latestToday;
+                    applySeasonalHeaderTheme();
                     if (state.tripData && state.tripData.status !== 'ended' && !state.hasFinishedVoting) {
                         renderVotingCalendarScreen();
                     }
@@ -1135,6 +1284,7 @@
                     const hydratedTrip = {
                         code: urlCode,
                         title: importedMeta.title,
+                        tripType: importedMeta.tripType || existingLocal?.tripType || '',
                         createdBy: importedMeta.createdBy || 'Organizer',
                         organizerEmail: importedMeta.organizerEmail || '',
                         organizerId: importedMeta.organizerId || '',
@@ -1267,6 +1417,15 @@
             return false;
         }
 
+        // Resolves the canonical participant key: if acting as the verified organizer,
+        // reuse the original organizerId so checking from multiple devices/sessions never duplicates you.
+        function getEffectiveActorId(tripObj = state.tripData) {
+            if (tripObj && state.verifiedOrganizerCode && state.verifiedOrganizerCode === tripObj.code && tripObj.organizerId) {
+                return tripObj.organizerId;
+            }
+            return state.userId;
+        }
+
         // --- Firestore & Local Helpers ---
         function getTripRef(code) {
             return doc(db, 'artifacts', appId, 'public', 'data', 'funnytravelvotezz_trips', code);
@@ -1352,6 +1511,7 @@
             const orgName = document.getElementById('org-name-input').value.trim();
             const orgEmail = document.getElementById('org-email-input').value.trim().toLowerCase();
             const title = document.getElementById('org-title-input').value.trim();
+            const tripType = document.getElementById('org-trip-type-input').value || '';
             const code = normalizeCode(document.getElementById('org-code-input').value);
             const monthVal = document.getElementById('org-month-input').value;
             const useDuration = document.getElementById('org-duration-toggle').checked;
@@ -1394,6 +1554,7 @@
             const newTrip = {
                 code,
                 title,
+                tripType,
                 createdBy: orgName,
                 organizerEmail: ALLOWED_ORGANIZER_EMAIL,
                 organizerId: state.userId,
@@ -1498,7 +1659,20 @@
                     state.viewMonth = initialData.startMonth ?? new Date().getMonth();
 
                     const guests = initialData.guests || {};
-                    if (!isOrganizerAccess || !guests[state.userId]) {
+                    if (isOrganizerAccess) {
+                        // Never create a duplicate guest record when the organizer checks poll results;
+                        // only ensure the single original organizerId entry exists.
+                        const orgKey = initialData.organizerId || state.userId;
+                        if (!guests[orgKey]) {
+                            guests[orgKey] = {
+                                name: initialData.createdBy || state.guestName,
+                                finalRsvp: null,
+                                doneVoting: false
+                            };
+                            await updateDoc(ref, { guests });
+                        }
+                    } else {
+                        // Guests can join freely without restriction (supports multiple friends with similar names)
                         if (!guests[state.userId] || guests[state.userId].name !== state.guestName) {
                             guests[state.userId] = {
                                 name: state.guestName,
@@ -1539,11 +1713,22 @@
                 state.viewYear = trip.startYear ?? new Date().getFullYear();
                 state.viewMonth = trip.startMonth ?? new Date().getMonth();
                 trip.guests = trip.guests || {};
-                trip.guests[state.userId] = {
-                    name: state.guestName,
-                    finalRsvp: trip.guests[state.userId]?.finalRsvp || null,
-                    doneVoting: trip.guests[state.userId]?.doneVoting || false
-                };
+                if (isOrganizerAccess) {
+                    const orgKey = trip.organizerId || state.userId;
+                    if (!trip.guests[orgKey]) {
+                        trip.guests[orgKey] = {
+                            name: trip.createdBy || state.guestName,
+                            finalRsvp: null,
+                            doneVoting: false
+                        };
+                    }
+                } else {
+                    trip.guests[state.userId] = {
+                        name: state.guestName,
+                        finalRsvp: trip.guests[state.userId]?.finalRsvp || null,
+                        doneVoting: trip.guests[state.userId]?.doneVoting || false
+                    };
+                }
                 state.localStore[code] = saveLocalTrip(code, trip);
                 state.tripData = trip;
                 renderActiveScreen();
@@ -1559,6 +1744,7 @@
             state.tripData = null;
             state.verifiedOrganizerCode = null;
             state.hasFinishedVoting = false;
+            renderTripThemeBackdrop('');
             document.getElementById('header-guest-info').classList.add('hidden');
             document.getElementById('header-guest-info').classList.remove('flex');
             document.getElementById('voting-view').classList.add('hidden');
@@ -1568,12 +1754,185 @@
             showEntrySubCard('guest');
         }
 
+        // --- Low-Opacity Scenic Theme Backdrop Renderer ---
+        function renderTripThemeBackdrop(tripType) {
+            const container = document.getElementById('trip-theme-backdrop');
+            if (!container) return;
+
+            if (!tripType) {
+                container.classList.add('opacity-0');
+                container.classList.remove('opacity-100');
+                container.innerHTML = '';
+                return;
+            }
+
+            let svgScene = '';
+
+            if (tripType === 'Leisure & Beach') {
+                svgScene = `
+                <div class="w-full h-full relative" style="background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(240,249,255,0.52) 55%, rgba(224,242,254,0.42) 100%);">
+                    <!-- Warm Summer Sun & Soft Halo (Top Right) -->
+                    <svg viewBox="0 0 260 260" class="w-64 h-64 sm:w-80 sm:h-80 absolute -top-10 -right-10 opacity-[0.22] theme-float-1">
+                        <circle cx="150" cy="110" r="95" fill="#FDE68A"/>
+                        <circle cx="150" cy="110" r="64" fill="#FACC15"/>
+                        <g stroke="#F59E0B" stroke-width="4" stroke-linecap="round" opacity="0.7">
+                            <line x1="150" y1="15" x2="150" y2="32"/>
+                            <line x1="65" y1="62" x2="80" y2="71"/>
+                            <line x1="55" y1="110" x2="72" y2="110"/>
+                            <line x1="72" y1="162" x2="87" y2="153"/>
+                            <line x1="110" y1="195" x2="119" y2="180"/>
+                        </g>
+                    </svg>
+
+                    <!-- Gentle Seagulls & Summer Cloud (Top Left) -->
+                    <svg viewBox="0 0 320 140" class="w-64 sm:w-80 absolute top-16 left-4 sm:left-12 opacity-[0.20] theme-float-2">
+                        <path d="M45 62 Q65 44 85 56 Q105 40 128 54 Q146 54 148 68 Q148 80 132 80 L48 80 Q32 80 34 68 Q36 60 45 62 Z" fill="#FFFFFF"/>
+                        <path d="M180 42 Q192 32 202 42 Q212 32 224 42" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round"/>
+                        <path d="M235 64 Q244 56 252 64 Q260 56 269 64" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+
+                    <!-- Palm Tree Silhouette (Bottom Left) -->
+                    <svg viewBox="0 0 260 320" class="w-56 sm:w-72 absolute bottom-12 -left-6 opacity-[0.17] theme-sway">
+                        <path d="M55 320 Q72 200 105 110" fill="none" stroke="#0369A1" stroke-width="11" stroke-linecap="round"/>
+                        <path d="M105 110 Q55 85 18 115 Q58 102 105 110 Z" fill="#0D9488"/>
+                        <path d="M105 110 Q65 55 24 68 Q68 74 105 110 Z" fill="#14B8A6"/>
+                        <path d="M105 110 Q125 50 175 62 Q135 72 105 110 Z" fill="#0D9488"/>
+                        <path d="M105 110 Q155 82 195 112 Q150 102 105 110 Z" fill="#14B8A6"/>
+                        <path d="M105 110 Q105 45 128 24 Q118 65 105 110 Z" fill="#0F766E"/>
+                    </svg>
+
+                    <!-- Beach Umbrella & Seashell Accent (Bottom Right) -->
+                    <svg viewBox="0 0 220 200" class="w-48 sm:w-64 absolute bottom-14 right-2 sm:right-10 opacity-[0.18] theme-float-1">
+                        <line x1="125" y1="68" x2="105" y2="178" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M62 82 Q128 22 184 96 Q152 84 125 88 Q95 80 62 82 Z" fill="#38BDF8"/>
+                        <path d="M95 83 Q128 32 152 86 Q125 84 95 83 Z" fill="#FBBF24"/>
+                        <!-- Seashell -->
+                        <path d="M46 168 C34 152, 46 136, 58 136 C70 136, 82 152, 70 168 Z" fill="#FDBA74"/>
+                    </svg>
+
+                    <!-- Layered Ocean Waves & Sandy Shoreline (Bottom Full Width) -->
+                    <svg viewBox="0 0 1440 240" preserveAspectRatio="none" class="w-full h-40 sm:h-52 absolute bottom-0 left-0 opacity-[0.26]">
+                        <path d="M0,95 C320,145 580,55 920,105 C1180,140 1320,85 1440,95 L1440,240 L0,240 Z" fill="#38BDF8"/>
+                        <path d="M0,135 C280,95 640,175 980,125 C1200,95 1340,140 1440,130 L1440,240 L0,240 Z" fill="#7DD3FC"/>
+                        <path d="M0,178 C360,155 760,205 1140,172 C1300,160 1390,175 1440,178 L1440,240 L0,240 Z" fill="#FDE68A"/>
+                    </svg>
+                </div>`;
+            } else if (tripType === 'Adventure & Active') {
+                svgScene = `
+                <div class="w-full h-full relative" style="background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(240,249,255,0.55) 60%, rgba(224,242,254,0.45) 100%);">
+                    <!-- Minimalist Compass Rose (Top Right) -->
+                    <svg viewBox="0 0 200 200" class="w-48 h-48 sm:w-60 sm:h-60 absolute top-12 right-4 sm:right-12 opacity-[0.16] theme-float-1">
+                        <circle cx="100" cy="100" r="76" fill="none" stroke="#0369A1" stroke-width="2.5" stroke-dasharray="6 6"/>
+                        <circle cx="100" cy="100" r="56" fill="none" stroke="#0284C7" stroke-width="1.8"/>
+                        <polygon points="100,24 112,88 176,100 112,112 100,176 88,112 24,100 88,88" fill="#0EA5E9"/>
+                        <polygon points="100,24 112,88 100,100" fill="#0369A1"/>
+                    </svg>
+
+                    <!-- Drifting Alpine Clouds (Top Left) -->
+                    <svg viewBox="0 0 300 120" class="w-60 sm:w-72 absolute top-16 left-6 opacity-[0.22] theme-float-2">
+                        <path d="M40 72 Q62 48 92 60 Q118 42 146 62 Q168 62 170 78 Q170 92 150 92 L45 92 Q26 92 28 78 Q30 70 40 72 Z" fill="#FFFFFF"/>
+                        <path d="M185 45 Q200 30 220 38 Q236 26 254 40 Q268 40 270 52 Q270 62 256 62 L188 62 Q175 62 177 52 Z" fill="#FFFFFF"/>
+                    </svg>
+
+                    <!-- Layered Snow-Capped Mountain Range, Trail & Pine Forest (Bottom) -->
+                    <svg viewBox="0 0 1440 360" preserveAspectRatio="none" class="w-full h-56 sm:h-72 absolute bottom-0 left-0 opacity-[0.22]">
+                        <!-- Distant Peaks -->
+                        <polygon points="0,360 190,115 390,360" fill="#7DD3FC"/>
+                        <polygon points="260,360 520,75 790,360" fill="#38BDF8"/>
+                        <polygon points="660,360 940,105 1220,360" fill="#7DD3FC"/>
+                        <polygon points="1040,360 1280,130 1440,310 1440,360" fill="#0EA5E9"/>
+                        <!-- Snow Caps -->
+                        <polygon points="520,75 468,145 502,135 524,152 548,134 574,146" fill="#FFFFFF"/>
+                        <polygon points="940,105 894,165 924,156 944,170 966,155 988,166" fill="#FFFFFF"/>
+                        <!-- Foreground Ridge & Winding Hiking Trail -->
+                        <path d="M0,255 Q360,210 740,265 T1440,240 L1440,360 L0,360 Z" fill="#0284C7"/>
+                        <path d="M515,245 Q560,275 495,305 T545,360" fill="none" stroke="#FDE68A" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
+                        <!-- Pine Silhouettes -->
+                        <g fill="#0F766E">
+                            <polygon points="110,235 92,285 128,285"/><polygon points="110,215 95,258 125,258"/>
+                            <polygon points="155,245 140,290 170,290"/><polygon points="155,228 142,265 168,265"/>
+                            <polygon points="1290,230 1272,282 1308,282"/><polygon points="1290,210 1275,255 1305,255"/>
+                            <polygon points="1340,242 1324,288 1356,288"/>
+                        </g>
+                    </svg>
+                </div>`;
+            } else if (tripType === 'Cultural & Heritage') {
+                svgScene = `
+                <div class="w-full h-full relative" style="background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(240,249,255,0.55) 100%);">
+                    <!-- Hanging Heritage Lanterns (Top Left & Right) -->
+                    <svg viewBox="0 0 180 220" class="w-40 sm:w-52 absolute top-8 left-4 sm:left-10 opacity-[0.18] theme-sway">
+                        <line x1="65" y1="0" x2="65" y2="48" stroke="#0369A1" stroke-width="2.5"/>
+                        <ellipse cx="65" cy="82" rx="28" ry="34" fill="#F59E0B"/>
+                        <rect x="51" y="45" width="28" height="7" rx="3" fill="#0369A1"/>
+                        <rect x="51" y="113" width="28" height="7" rx="3" fill="#0369A1"/>
+                        <line x1="65" y1="120" x2="65" y2="148" stroke="#F59E0B" stroke-width="2.5"/>
+                    </svg>
+                    <!-- Classical Archways & Pagoda Roofline (Bottom) -->
+                    <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-56 absolute bottom-0 left-0 opacity-[0.18]">
+                        <path d="M120,260 L120,165 A55,55 0 0,1 230,165 L230,260 Z" fill="#0284C7"/>
+                        <path d="M270,260 L270,165 A55,55 0 0,1 380,165 L380,260 Z" fill="#38BDF8"/>
+                        <path d="M980,145 Q1130,115 1280,145 L1255,165 L1005,165 Z" fill="#0369A1"/>
+                        <rect x="1030" y="165" width="18" height="95" fill="#0284C7"/>
+                        <rect x="1121" y="165" width="18" height="95" fill="#0284C7"/>
+                        <rect x="1212" y="165" width="18" height="95" fill="#0284C7"/>
+                        <rect x="0" y="235" width="1440" height="25" fill="#7DD3FC"/>
+                    </svg>
+                </div>`;
+            } else if (tripType === 'Food & Culinary') {
+                svgScene = `
+                <div class="w-full h-full relative" style="background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(240,249,255,0.55) 100%);">
+                    <!-- Steaming Bowl & Chopsticks (Bottom Left) -->
+                    <svg viewBox="0 0 220 220" class="w-48 sm:w-60 absolute bottom-10 left-4 sm:left-12 opacity-[0.18] theme-float-1">
+                        <path d="M40 120 Q110 120 180 120 Q170 185 110 185 Q50 185 40 120 Z" fill="#0EA5E9"/>
+                        <rect x="78" y="183" width="64" height="10" rx="4" fill="#0369A1"/>
+                        <line x1="35" y1="95" x2="185" y2="80" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+                        <line x1="35" y1="106" x2="185" y2="96" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
+                        <path d="M85 68 Q78 50 88 35" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+                        <path d="M115 64 Q108 46 118 30" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <!-- Citrus Slice & Sparkles (Top Right) -->
+                    <svg viewBox="0 0 200 200" class="w-44 sm:w-56 absolute top-14 right-6 sm:right-14 opacity-[0.18] theme-float-2">
+                        <circle cx="105" cy="95" r="58" fill="#FACC15"/>
+                        <circle cx="105" cy="95" r="48" fill="#FEF9C3"/>
+                        <circle cx="105" cy="95" r="42" fill="#FDE047"/>
+                        <line x1="105" y1="53" x2="105" y2="137" stroke="#FEF9C3" stroke-width="3"/>
+                        <line x1="63" y1="95" x2="147" y2="95" stroke="#FEF9C3" stroke-width="3"/>
+                    </svg>
+                </div>`;
+            } else if (tripType === 'Wellness & Eco') {
+                svgScene = `
+                <div class="w-full h-full relative" style="background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(240,249,255,0.52) 100%);">
+                    <!-- Botanical Leaves (Bottom Left) -->
+                    <svg viewBox="0 0 240 240" class="w-52 sm:w-64 absolute bottom-8 left-2 sm:left-10 opacity-[0.18] theme-sway">
+                        <path d="M40 220 Q95 140 165 55" fill="none" stroke="#0D9488" stroke-width="5" stroke-linecap="round"/>
+                        <ellipse cx="95" cy="145" rx="34" ry="16" transform="rotate(-35 95 145)" fill="#14B8A6"/>
+                        <ellipse cx="132" cy="105" rx="32" ry="15" transform="rotate(-35 132 105)" fill="#2DD4BF"/>
+                        <ellipse cx="118" cy="162" rx="34" ry="16" transform="rotate(25 118 162)" fill="#0D9488"/>
+                        <ellipse cx="152" cy="122" rx="30" ry="14" transform="rotate(25 152 122)" fill="#14B8A6"/>
+                    </svg>
+                    <!-- Lotus & Zen Ripples (Bottom Right) -->
+                    <svg viewBox="0 0 240 200" class="w-48 sm:w-60 absolute bottom-10 right-4 sm:right-12 opacity-[0.18] theme-float-1">
+                        <path d="M120 65 C102 95, 102 125, 120 140 C138 125, 138 95, 120 65 Z" fill="#38BDF8"/>
+                        <path d="M92 85 C82 110, 92 132, 115 140 C112 115, 105 98, 92 85 Z" fill="#7DD3FC"/>
+                        <path d="M148 85 C158 110, 148 132, 125 140 C128 115, 135 98, 148 85 Z" fill="#7DD3FC"/>
+                        <ellipse cx="120" cy="154" rx="75" ry="12" fill="none" stroke="#0EA5E9" stroke-width="2.5"/>
+                        <ellipse cx="120" cy="154" rx="48" ry="7" fill="none" stroke="#38BDF8" stroke-width="2"/>
+                    </svg>
+                </div>`;
+            }
+
+            container.innerHTML = svgScene;
+            container.classList.remove('opacity-0');
+            container.classList.add('opacity-100');
+        }
+
         // --- Decide Which Screen to Render ---
         function renderActiveScreen() {
             const trip = state.tripData;
             if (!trip) return;
 
             state.todayStr = getTodayStr();
+            renderTripThemeBackdrop(trip.tripType || '');
             document.getElementById('entry-view').classList.add('hidden');
             const headerInfo = document.getElementById('header-guest-info');
             headerInfo.classList.remove('hidden');
@@ -1697,20 +2056,21 @@
         }
 
         async function applyBrushToDates(dateList, allowToggleOffSingle) {
+            const actorId = getEffectiveActorId();
             const votes = JSON.parse(JSON.stringify(state.tripData.votes || {}));
-            const allAlreadySame = dateList.every(d => votes[d]?.[state.userId] === state.brushMode);
+            const allAlreadySame = dateList.every(d => votes[d]?.[actorId] === state.brushMode);
 
             if ((allowToggleOffSingle || state.tripData.durationDays) && allAlreadySame) {
                 dateList.forEach(d => {
                     if (votes[d]) {
-                        delete votes[d][state.userId];
+                        delete votes[d][actorId];
                         if (Object.keys(votes[d]).length === 0) delete votes[d];
                     }
                 });
             } else {
                 dateList.forEach(d => {
                     if (!votes[d]) votes[d] = {};
-                    votes[d][state.userId] = state.brushMode;
+                    votes[d][actorId] = state.brushMode;
                 });
             }
 
@@ -1755,9 +2115,10 @@
 
         async function confirmGuestDoneVoting() {
             if (!state.tripData || !state.userId) return;
+            const actorId = getEffectiveActorId();
             const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
-            guests[state.userId] = {
-                ...(guests[state.userId] || {}),
+            guests[actorId] = {
+                ...(guests[actorId] || {}),
                 name: state.guestName,
                 doneVoting: true
             };
@@ -1775,6 +2136,7 @@
         function renderVoteDoneScreen() {
             const trip = state.tripData;
             if (!trip) return;
+            const actorId = getEffectiveActorId(trip);
 
             document.getElementById('done-room-code').textContent = trip.code;
             document.getElementById('done-guest-name').textContent = state.guestName;
@@ -1785,7 +2147,7 @@
             const myUnavail = [];
 
             Object.keys(votes).sort().forEach(dateStr => {
-                const choice = votes[dateStr]?.[state.userId];
+                const choice = votes[dateStr]?.[actorId];
                 if (choice === 'available') myAvail.push(dateStr);
                 else if (choice === 'unavailable') myUnavail.push(dateStr);
             });
@@ -1820,6 +2182,7 @@
 
         function renderVotingCalendarScreen() {
             const trip = state.tripData;
+            const actorId = getEffectiveActorId(trip);
             state.todayStr = getTodayStr();
 
             document.getElementById('vote-trip-title').textContent = trip.title;
@@ -1836,6 +2199,18 @@
                 orgEndSection.classList.add('hidden');
                 orgBadge.classList.add('hidden');
                 orgBadge.classList.remove('inline-flex');
+            }
+
+            // Show Trip Type Badge if set
+            const typeBadge = document.getElementById('vote-type-badge');
+            const typeText = document.getElementById('vote-type-text');
+            if (trip.tripType) {
+                typeText.textContent = trip.tripType;
+                typeBadge.classList.remove('hidden');
+                typeBadge.classList.add('inline-flex');
+            } else {
+                typeBadge.classList.add('hidden');
+                typeBadge.classList.remove('inline-flex');
             }
 
             // Show Trip Duration Badge & tailored instructions if set by organizer
@@ -1875,7 +2250,7 @@
                 const dateStr = formatDateKey(state.viewYear, state.viewMonth, day);
                 const isToday = dateStr === state.todayStr;
                 const dayVotes = votes[dateStr] || {};
-                const myVote = dayVotes[state.userId];
+                const myVote = dayVotes[actorId];
 
                 let availCount = 0;
                 let unavailCount = 0;
@@ -1938,7 +2313,7 @@
             const guestEntries = Object.entries(guests);
             document.getElementById('voter-count-badge').textContent = `${guestEntries.length} Friend${guestEntries.length === 1 ? '' : 's'}`;
             document.getElementById('voting-friends-pills').innerHTML = guestEntries.map(([uid, g]) => `
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 ${uid === state.userId ? 'bg-baby-500 text-white' : 'bg-baby-50 text-baby-900 border border-baby-200'}">
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 ${uid === actorId ? 'bg-baby-500 text-white' : 'bg-baby-50 text-baby-900 border border-baby-200'}">
                     <span>${escapeHtml(g.name)}</span>
                     ${g.doneVoting ? '<span class="text-[10px]">✓</span>' : ''}
                 </span>
@@ -2286,9 +2661,10 @@
         // --- Screen 3: Post-Voting Final RSVP ---
         async function submitFinalRsvp(choice) {
             if (!state.tripData || !state.userId) return;
+            const actorId = getEffectiveActorId();
             const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
-            guests[state.userId] = {
-                ...(guests[state.userId] || {}),
+            guests[actorId] = {
+                ...(guests[actorId] || {}),
                 name: state.guestName,
                 finalRsvp: choice
             };
@@ -2298,8 +2674,18 @@
 
         function renderFinalScreen() {
             const trip = state.tripData;
+            const actorId = getEffectiveActorId(trip);
             document.getElementById('final-trip-title').textContent = trip.title;
             document.getElementById('final-rsvp-prompt-name').textContent = state.guestName;
+
+            const finalTypePill = document.getElementById('final-trip-type-pill');
+            const finalTypeText = document.getElementById('final-trip-type-text');
+            if (trip.tripType) {
+                finalTypeText.textContent = trip.tripType;
+                finalTypePill.classList.remove('hidden');
+            } else {
+                finalTypePill.classList.add('hidden');
+            }
 
             const safeEnd = !trip.finalEndDate || trip.finalEndDate < trip.finalStartDate
                 ? trip.finalStartDate
@@ -2326,7 +2712,7 @@
             }
 
             const guests = trip.guests || {};
-            const myRsvp = guests[state.userId]?.finalRsvp;
+            const myRsvp = guests[actorId]?.finalRsvp;
 
             const yesBtn = document.getElementById('final-rsvp-yes-btn');
             const noBtn = document.getElementById('final-rsvp-no-btn');
@@ -2369,6 +2755,7 @@
             // Embed trip metadata in URL so friends on any phone/laptop can open it even on static GitHub Pages
             const metaPayload = encodeBase64Utf8({
                 title: trip.title,
+                tripType: trip.tripType || '',
                 createdBy: trip.createdBy,
                 organizerEmail: trip.organizerEmail || '',
                 organizerId: trip.organizerId || '',
@@ -2503,6 +2890,7 @@
 
         window.addEventListener('DOMContentLoaded', () => {
             lucide.createIcons();
+            applySeasonalHeaderTheme();
             initAuth();
         });
     </script>
