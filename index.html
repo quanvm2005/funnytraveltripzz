@@ -124,6 +124,14 @@
         .theme-float-1 { animation: gentleFloat 6s ease-in-out infinite; }
         .theme-float-2 { animation: gentleFloat 7.5s ease-in-out infinite 1.4s; }
         .theme-sway { transform-origin: bottom center; animation: gentleSway 6.5s ease-in-out infinite; }
+
+        /* Calendar Cell Sizing & Smooth Transitions */
+        .cal-cell {
+            aspect-ratio: 1 / 1;
+            min-height: 44px;
+            touch-action: none;
+            transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-baby-200 selection:text-baby-900 relative overflow-x-hidden">
@@ -605,8 +613,12 @@
 
                         <!-- Friends List -->
                         <div class="mt-4 pt-4 border-t border-baby-100">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Friends in this trip</p>
+                            <div class="flex items-center justify-between mb-2">
+                                <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Friends in this trip <span class="font-medium normal-case text-baby-600">(tap a name to view dates)</span></p>
+                            </div>
                             <div id="voting-friends-pills" class="flex flex-wrap gap-1.5"></div>
+                            <!-- Selected Friend Vote Breakdown Panel -->
+                            <div id="friend-vote-inspector" class="hidden mt-3 p-3.5 rounded-2xl bg-baby-50/90 border border-baby-200 transition-all"></div>
                         </div>
                     </div>
 
@@ -637,10 +649,10 @@
                 </div>
 
                 <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
-                    Thanks, <span id="done-guest-name" class="text-baby-600">Guest</span>! Your Vote is In
+                    Thanks, <span id="done-guest-name" class="text-baby-600">Guest</span>! Welcome to the FunnyTravelGangzz 🎉✈️🌍✨
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md mx-auto">
-                    Your dates for <strong id="done-trip-title" class="text-slate-700">Trip</strong> have been saved. Once the organizer ends the poll, enter the trip code anytime to see the final locked date!
+                    Your dates for <strong id="done-trip-title" class="text-slate-700">Trip</strong> are locked into the squad's radar! Once the organizer finalizes the trip, enter the trip code anytime to view the official dates.
                 </p>
 
                 <!-- Guest's Selected Dates Summary -->
@@ -1139,6 +1151,8 @@
             viewMonth: nowInit.getMonth(),
             todayStr: getTodayStr(),
             selectedDateStr: null,
+            selectedFriendId: null,
+            celebratedDoneScreen: false,
             isDragging: false,
             dragStartStr: null,
             dragCurrentStr: null,
@@ -1146,6 +1160,28 @@
             unsubscribe: null,
             localStore: {}
         };
+
+        // --- Safe In-Memory + LocalStorage Wrapper (Prevents Sandbox SecurityError) ---
+        const memoryStorageFallback = {};
+        function safeGetStorage(key) {
+            try {
+                return window.localStorage.getItem(key);
+            } catch (e) {
+                return Object.prototype.hasOwnProperty.call(memoryStorageFallback, key) ? memoryStorageFallback[key] : null;
+            }
+        }
+        function safeSetStorage(key, val) {
+            memoryStorageFallback[key] = val;
+            try {
+                window.localStorage.setItem(key, val);
+            } catch (e) { /* sandboxed iframe fallback active */ }
+        }
+        function safeRemoveStorage(key) {
+            delete memoryStorageFallback[key];
+            try {
+                window.localStorage.removeItem(key);
+            } catch (e) { /* sandboxed iframe fallback active */ }
+        }
 
         // --- Toast Notifications ---
         function showToast(message, type = 'info') {
@@ -1170,7 +1206,7 @@
         // --- Local Storage Helpers ---
         function loadAllLocalTrips() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
+                const raw = safeGetStorage(STORAGE_KEY);
                 return raw ? JSON.parse(raw) : {};
             } catch (e) {
                 return {};
@@ -1181,7 +1217,7 @@
             const all = loadAllLocalTrips();
             all[code] = JSON.parse(JSON.stringify(data));
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+                safeSetStorage(STORAGE_KEY, JSON.stringify(all));
             } catch (e) { /* ignore quota errors */ }
             return all[code];
         }
@@ -1189,7 +1225,7 @@
             const all = loadAllLocalTrips();
             delete all[code];
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+                safeSetStorage(STORAGE_KEY, JSON.stringify(all));
             } catch (e) { /* ignore */ }
         }
 
@@ -1397,10 +1433,10 @@
 
         function getPersistentLocalUserId() {
             try {
-                let id = localStorage.getItem('funnytravelvotezz_uid');
+                let id = safeGetStorage('funnytravelvotezz_uid');
                 if (!id) {
                     id = 'local-' + Math.random().toString(36).slice(2, 10);
-                    localStorage.setItem('funnytravelvotezz_uid', id);
+                    safeSetStorage('funnytravelvotezz_uid', id);
                 }
                 return id;
             } catch (e) {
@@ -1744,6 +1780,8 @@
             state.tripData = null;
             state.verifiedOrganizerCode = null;
             state.hasFinishedVoting = false;
+            state.selectedFriendId = null;
+            state.celebratedDoneScreen = false;
             renderTripThemeBackdrop('');
             document.getElementById('header-guest-info').classList.add('hidden');
             document.getElementById('header-guest-info').classList.remove('flex');
@@ -1940,6 +1978,7 @@
             document.getElementById('header-guest-name').textContent = state.guestName;
 
             if (trip.status === 'ended') {
+                state.celebratedDoneScreen = false;
                 document.getElementById('voting-view').classList.add('hidden');
                 document.getElementById('vote-done-view').classList.add('hidden');
                 document.getElementById('final-view').classList.remove('hidden');
@@ -1949,13 +1988,63 @@
                 document.getElementById('final-view').classList.add('hidden');
                 document.getElementById('vote-done-view').classList.remove('hidden');
                 renderVoteDoneScreen();
+                if (!state.celebratedDoneScreen) {
+                    state.celebratedDoneScreen = true;
+                    launchGangzzConfetti();
+                }
             } else {
+                state.celebratedDoneScreen = false;
                 document.getElementById('final-view').classList.add('hidden');
                 document.getElementById('vote-done-view').classList.add('hidden');
                 document.getElementById('voting-view').classList.remove('hidden');
                 renderVotingCalendarScreen();
             }
-            lucide.createIcons();
+            if (window.lucide) {
+                lucide.createIcons();
+            }
+        }
+
+        // --- 3-Second Everywhere Confetti Celebration for FunnyTravelGangzz ---
+        function launchGangzzConfetti() {
+            if (typeof confetti !== 'function') return;
+            const duration = 3000;
+            const end = Date.now() + duration;
+            const colors = ['#0EA5E9', '#38BDF8', '#FACC15', '#FB7185', '#34D399', '#A855F7'];
+
+            // Initial big burst from left, right, and top center
+            confetti({ particleCount: 55, angle: 60, spread: 70, origin: { x: 0, y: 0.65 }, colors });
+            confetti({ particleCount: 55, angle: 120, spread: 70, origin: { x: 1, y: 0.65 }, colors });
+            confetti({ particleCount: 65, spread: 100, origin: { x: 0.5, y: 0.2 }, colors });
+
+            // Continuous multi-angle bursts for 3 seconds
+            const interval = setInterval(() => {
+                if (Date.now() >= end) {
+                    clearInterval(interval);
+                    return;
+                }
+                confetti({
+                    particleCount: 16,
+                    angle: 55,
+                    spread: 65,
+                    origin: { x: 0, y: Math.random() * 0.5 + 0.3 },
+                    colors
+                });
+                confetti({
+                    particleCount: 16,
+                    angle: 125,
+                    spread: 65,
+                    origin: { x: 1, y: Math.random() * 0.5 + 0.3 },
+                    colors
+                });
+                confetti({
+                    particleCount: 14,
+                    spread: 360,
+                    startVelocity: 25,
+                    ticks: 60,
+                    origin: { x: Math.random() * 0.7 + 0.15, y: Math.random() * 0.4 + 0.1 },
+                    colors
+                });
+            }, 220);
         }
 
         // --- Continuous Drag-Across-Dates Engine (Pointer + Touch) ---
@@ -2130,6 +2219,7 @@
 
         function editVoteFromDoneScreen() {
             state.hasFinishedVoting = false;
+            state.celebratedDoneScreen = false;
             renderActiveScreen();
         }
 
@@ -2309,15 +2399,88 @@
             renderDayInspector();
             renderChronologicalLeaderboard();
 
-            // Update Friends List
+            // Update Friends List (Clickable pills to inspect each friend's selected dates)
             const guestEntries = Object.entries(guests);
+            if (state.selectedFriendId && !guests[state.selectedFriendId]) {
+                state.selectedFriendId = null;
+            }
             document.getElementById('voter-count-badge').textContent = `${guestEntries.length} Friend${guestEntries.length === 1 ? '' : 's'}`;
-            document.getElementById('voting-friends-pills').innerHTML = guestEntries.map(([uid, g]) => `
-                <span class="px-2.5 py-1 rounded-full text-xs font-bold inline-flex items-center gap-1 ${uid === actorId ? 'bg-baby-500 text-white' : 'bg-baby-50 text-baby-900 border border-baby-200'}">
-                    <span>${escapeHtml(g.name)}</span>
-                    ${g.doneVoting ? '<span class="text-[10px]">✓</span>' : ''}
-                </span>
-            `).join('');
+            document.getElementById('voting-friends-pills').innerHTML = guestEntries.map(([uid, g]) => {
+                const isSelected = state.selectedFriendId === uid;
+                const isSelf = uid === actorId;
+                const baseStyle = isSelf
+                    ? 'bg-baby-500 text-white border-baby-600'
+                    : 'bg-baby-50 hover:bg-baby-100 text-baby-900 border-baby-200';
+                const activeRing = isSelected ? 'ring-2 ring-offset-1 ring-slate-900 scale-[1.03]' : '';
+                return `
+                    <button type="button" onclick="app.selectFriendToInspect('${uid}')"
+                        class="px-2.5 py-1 rounded-full border text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-all active:scale-95 ${baseStyle} ${activeRing}">
+                        <span>${escapeHtml(g.name)}</span>
+                        ${g.doneVoting ? '<span class="text-[10px]">✓</span>' : ''}
+                    </button>
+                `;
+            }).join('');
+
+            renderFriendVoteInspector();
+        }
+
+        function selectFriendToInspect(friendId) {
+            state.selectedFriendId = state.selectedFriendId === friendId ? null : friendId;
+            renderVotingCalendarScreen();
+        }
+
+        function renderFriendVoteInspector() {
+            const panel = document.getElementById('friend-vote-inspector');
+            if (!panel) return;
+            const trip = state.tripData;
+            if (!trip || !state.selectedFriendId || !trip.guests?.[state.selectedFriendId]) {
+                panel.classList.add('hidden');
+                panel.innerHTML = '';
+                return;
+            }
+
+            const friendId = state.selectedFriendId;
+            const friendName = trip.guests[friendId].name || 'Friend';
+            const votes = trip.votes || {};
+            const availDates = [];
+            const unavailDates = [];
+
+            Object.keys(votes).sort().forEach(dateStr => {
+                const choice = votes[dateStr]?.[friendId];
+                if (choice === 'available') availDates.push(dateStr);
+                else if (choice === 'unavailable') unavailDates.push(dateStr);
+            });
+
+            panel.classList.remove('hidden');
+            panel.innerHTML = `
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="w-2 h-2 rounded-full bg-baby-500 shrink-0"></span>
+                        <p class="font-display font-extrabold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(friendName)}'s Selected Dates</p>
+                    </div>
+                    <button type="button" onclick="app.selectFriendToInspect('${friendId}')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-baby-100 border border-baby-200 text-[11px] font-bold text-slate-500 hover:text-slate-800 transition-colors">
+                        Close
+                    </button>
+                </div>
+                <div class="space-y-2 text-xs">
+                    <div>
+                        <p class="text-[11px] font-extrabold text-baby-800 mb-1">Available (${availDates.length})</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${availDates.length
+                                ? availDates.map(d => `<button type="button" onclick="app.inspectDate('${d}')" class="px-2 py-1 rounded-xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-[11px] shadow-2xs transition-colors">${formatShortDate(d)}</button>`).join('')
+                                : `<span class="text-slate-400 text-[11px]">No available dates marked yet</span>`}
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-[11px] font-extrabold text-rose-700 mb-1">Not Available (${unavailDates.length})</p>
+                        <div class="flex flex-wrap gap-1.5">
+                            ${unavailDates.length
+                                ? unavailDates.map(d => `<button type="button" onclick="app.inspectDate('${d}')" class="px-2 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-900 font-bold text-[11px] transition-colors">${formatShortDate(d)}</button>`).join('')
+                                : `<span class="text-slate-400 text-[11px]">None marked</span>`}
+                        </div>
+                    </div>
+                </div>
+            `;
         }
 
         // --- Chronological Range & Window Calculation (Start Date <= End Date Always) ---
@@ -2870,6 +3033,7 @@
             confirmGuestDoneVoting,
             editVoteFromDoneScreen,
             inspectDate,
+            selectFriendToInspect,
             openEndVotingModal,
             prefillFinalRange,
             onModalStartDateChange,
@@ -2889,7 +3053,9 @@
         };
 
         window.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
+            if (window.lucide) {
+                lucide.createIcons();
+            }
             applySeasonalHeaderTheme();
             initAuth();
         });
