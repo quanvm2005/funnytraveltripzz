@@ -14,8 +14,6 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
-    <!-- jsPDF for auto-converting trip plans & links to downloadable PDF -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -138,20 +136,18 @@
 </head>
 <body class="text-slate-800 antialiased selection:bg-baby-200 selection:text-baby-900 relative overflow-x-hidden">
 
-    <!-- Dynamic Low-Opacity Scenic Trip Backdrop (Blends seamlessly with bright white/baby-blue theme) -->
+    <!-- Dynamic Low-Opacity Scenic Trip Backdrop -->
     <div id="trip-theme-backdrop" class="fixed inset-0 pointer-events-none z-0 overflow-hidden transition-opacity duration-700 opacity-0" aria-hidden="true"></div>
 
     <!-- Toast Notification Container -->
     <div id="toast-container" class="fixed bottom-5 right-5 left-5 sm:left-auto z-50 flex flex-col items-center sm:items-end gap-2 pointer-events-none"></div>
 
-    <!-- Festive Seasonal Baby Blue Header (Auto-switches from Christmas to Happy New Year 2027 after Dec 25) -->
-    <header id="app-main-header" class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-baby-200/80 shadow-xs overflow-hidden">
+    <!-- Festive Seasonal Baby Blue Header -->
+    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-baby-200/80 shadow-xs overflow-hidden">
         <!-- Twinkling String Lights Across Top Edge -->
         <div id="header-string-lights" class="w-full h-3.5 pointer-events-none overflow-hidden" aria-hidden="true">
             <svg viewBox="0 0 1200 22" preserveAspectRatio="none" class="w-full h-full">
-                <!-- Garland Wire -->
                 <path d="M0,3 Q75,13 150,3 T300,3 T450,3 T600,3 T750,3 T900,3 T1050,3 T1200,3" fill="none" stroke="#15803D" stroke-width="1.8"/>
-                <!-- Bulbs -->
                 <circle cx="75" cy="11" r="4" fill="#EF4444" class="bulb-1"/>
                 <circle cx="150" cy="6" r="4" fill="#FACC15" class="bulb-2"/>
                 <circle cx="225" cy="11" r="4" fill="#0EA5E9" class="bulb-3"/>
@@ -173,15 +169,12 @@
         <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 pt-0.5 flex items-center justify-between gap-2">
             <!-- Festive Brand Logo & Seasonally-Decorated App Name -->
             <button onclick="app.goToEntry()" class="flex items-center gap-2.5 group focus:outline-none relative">
-                <!-- Plane Icon in Baby Blue & Festive Accent -->
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-baby-400 to-baby-600 flex items-center justify-center text-white shadow-md shadow-baby-500/25 group-hover:scale-105 transition-transform shrink-0">
                     <i data-lucide="plane" class="w-5 h-5"></i>
                 </div>
 
-                <!-- Bordered Festive Pill Badge around Brand Name -->
                 <div id="brand-festive-pill" class="candy-cane-pill rounded-2xl shadow-xs">
                     <div id="brand-festive-inner" class="bg-gradient-to-r from-baby-50 via-white to-sky-50 rounded-[14px] px-3 py-1 relative">
-                        <!-- Seasonal Floating Particles (Snowflakes for Christmas / Sparkles & Confetti for New Year 2027) -->
                         <div id="brand-seasonal-particles" aria-hidden="true">
                             <svg viewBox="0 0 16 16" class="w-3 h-3 text-sky-400 absolute top-1 right-12 snow-1 pointer-events-none">
                                 <path d="M8 1v14M1 8h14M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
@@ -195,7 +188,6 @@
                         </div>
 
                         <div class="flex items-center gap-1.5 flex-wrap">
-                            <!-- Left Seasonal Emblem (Holly for Christmas / Firework Starburst for New Year 2027) -->
                             <div id="brand-left-emblem" class="shrink-0 hidden sm:block" aria-hidden="true">
                                 <svg viewBox="0 0 24 22" class="w-4 h-4">
                                     <path d="M11 11 C6 5, 1 7, 3 13 C6 13, 8 15, 11 11 Z" fill="#15803D"/>
@@ -206,10 +198,9 @@
                                 </svg>
                             </div>
 
-                            <!-- App Title with Seasonal Hat/Crown on 'F' & Christmas Tree behind/above final 'z' -->
-                            <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-baby-900 inline-flex items-baseline leading-none pt-2 pr-3">
+                            <!-- App Title with Santa Hat on 'F' and Christmas Tree behind & slightly above final 'z' -->
+                            <span class="font-display font-extrabold text-base sm:text-xl tracking-tight text-baby-900 inline-flex items-baseline leading-none pt-1.5 pr-3">
                                 <span class="relative inline-block">
-                                    <!-- Top-of-'F' Decoration (Santa Hat <= Dec 25 / Golden Party Hat > Dec 25) -->
                                     <span id="brand-f-topper" aria-hidden="true">
                                         <svg viewBox="0 0 36 28" class="w-6 h-5 -top-3.5 -left-2 absolute pointer-events-none drop-shadow-xs">
                                             <path d="M6 21 C8 9, 20 4, 30 11 C25 14, 21 17, 21 21 Z" fill="#EF4444"/>
@@ -219,9 +210,8 @@
                                     </span>
                                     <span>F</span>
                                 </span><span>unnyTravelVotez</span><span class="relative inline-block">
-                                    <!-- Behind & Above Final 'z' Seasonal Emblem (Christmas Tree <= Dec 25) -->
-                                    <span id="brand-right-emblem" class="absolute -top-3 -right-3.5 z-0 pointer-events-none" aria-label="Christmas Tree">
-                                        <svg viewBox="0 0 32 38" class="w-5 h-6 sm:w-6 sm:h-7 drop-shadow-xs">
+                                    <span id="brand-right-emblem" aria-hidden="true">
+                                        <svg viewBox="0 0 32 38" class="w-6 h-7 -top-4 -right-3 absolute pointer-events-none drop-shadow-xs z-0" aria-label="Christmas Tree">
                                             <rect x="13" y="29" width="6" height="6" rx="1" fill="#92400E"/>
                                             <polygon points="16,14 3,30 29,30" fill="#15803D"/>
                                             <polygon points="16,9 5,22 27,22" fill="#16A34A"/>
@@ -237,9 +227,6 @@
                                     <span class="relative z-10">z</span>
                                 </span>
                             </span>
-
-                            <!-- New Year 2027 Badge Slot (Populated automatically after Dec 25) -->
-                            <span id="brand-newyear-slot" class="inline-flex items-center"></span>
                         </div>
 
                         <div class="flex flex-wrap items-center gap-1 mt-0.5">
@@ -258,7 +245,7 @@
                 </div>
             </button>
 
-            <!-- Active Guest / Organizer Pill (Visible when inside a trip) -->
+            <!-- Active Guest / Organizer Pill -->
             <div id="header-guest-info" class="hidden items-center gap-2 shrink-0">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-baby-100 border border-baby-200 text-baby-900 text-xs font-bold">
                     <i data-lucide="user" class="w-3.5 h-3.5 text-baby-600"></i>
@@ -279,14 +266,14 @@
         <!-- ========================================================= -->
         <section id="entry-view" class="relative max-w-md mx-auto pt-2 sm:pt-6">
 
-            <!-- Guest Join Card (Clean Two-Field Entry) -->
+            <!-- Guest Join Card -->
             <div id="guest-entry-card" class="soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
                 <div class="text-center mb-6">
                     <div class="w-14 h-14 rounded-3xl bg-baby-100 text-baby-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
                         <i data-lucide="calendar-heart" class="w-7 h-7"></i>
                     </div>
-                    <h1 id="entry-card-title" class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Join Your Trip</h1>
-                    <p id="entry-card-subtitle" class="text-sm text-slate-500 mt-1">Enter your name and the trip code to vote on dates</p>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Join Your Trip</h1>
+                    <p class="text-sm text-slate-500 mt-1">Enter your name and the trip code to vote on dates</p>
                 </div>
 
                 <form onsubmit="app.handleGuestJoin(event)" class="space-y-4">
@@ -398,7 +385,7 @@
                         <p class="text-[11px] text-slate-400 mt-1">Adds a subtle themed backdrop & elements on the voting screen.</p>
                     </div>
 
-                    <!-- Optional Fixed Trip Duration (Days & Nights) -->
+                    <!-- Optional Fixed Trip Duration -->
                     <div class="p-3.5 rounded-2xl bg-baby-50/80 border border-baby-200 space-y-3">
                         <div class="flex items-center justify-between">
                             <div>
@@ -522,8 +509,6 @@
 
                 <!-- Left 7 Columns: 2-Color Interactive Drag Calendar -->
                 <div class="lg:col-span-7 soft-card rounded-3xl p-4 sm:p-6 shadow-lg shadow-baby-900/5">
-                    
-                    <!-- STRICT 2-COLOR LEGEND & DRAG BRUSH SELECTOR (NO 50/50) -->
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-baby-100">
                         <div class="flex items-center gap-2">
                             <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Drag Brush:</span>
@@ -541,7 +526,6 @@
                             </div>
                         </div>
 
-                        <!-- 2-Color Key -->
                         <div class="flex items-center gap-3 text-xs font-bold">
                             <span class="flex items-center gap-1.5 text-baby-700">
                                 <span class="w-3.5 h-3.5 rounded-md bg-baby-500 inline-block"></span> Available
@@ -579,10 +563,8 @@
                         <div class="text-[11px] font-extrabold uppercase text-slate-400">Sat</div>
                     </div>
 
-                    <!-- Calendar Days Grid (Supports Pointer & Touch Dragging) -->
-                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 select-none">
-                        <!-- Days injected dynamically -->
-                    </div>
+                    <!-- Calendar Days Grid -->
+                    <div id="calendar-grid" class="grid grid-cols-7 gap-1.5 sm:gap-2 select-none"></div>
 
                     <p id="calendar-drag-hint" class="text-[11px] text-slate-400 text-center mt-4">
                         Press and drag across multiple dates to mark them at once, or tap a single day.
@@ -591,8 +573,6 @@
 
                 <!-- Right 5 Columns: Live Friend Breakdown & Top Chronological Ranges -->
                 <div class="lg:col-span-5 space-y-5">
-                    
-                    <!-- Selected Day Inspector -->
                     <div class="soft-card rounded-3xl p-5 shadow-md shadow-baby-900/5">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-baby-700 mb-2 flex items-center gap-1.5">
                             <i data-lucide="mouse-pointer-click" class="w-4 h-4"></i>
@@ -603,7 +583,6 @@
                         </div>
                     </div>
 
-                    <!-- Best Chronological Dates / Windows Leaderboard -->
                     <div class="soft-card rounded-3xl p-5 shadow-md shadow-baby-900/5">
                         <div class="flex items-center justify-between mb-3">
                             <h3 id="leaderboard-heading" class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
@@ -613,9 +592,7 @@
                             <span id="voter-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-baby-100 text-baby-800">0 Friends</span>
                         </div>
 
-                        <div id="top-dates-list" class="space-y-2">
-                            <!-- Top voted chronological windows/days injected here -->
-                        </div>
+                        <div id="top-dates-list" class="space-y-2"></div>
 
                         <!-- Friends List -->
                         <div class="mt-4 pt-4 border-t border-baby-100">
@@ -623,23 +600,21 @@
                                 <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Friends in this trip <span class="font-medium normal-case text-baby-600">(tap a name to view dates)</span></p>
                             </div>
                             <div id="voting-friends-pills" class="flex flex-wrap gap-1.5"></div>
-                            <!-- Selected Friend Vote Breakdown Panel -->
                             <div id="friend-vote-inspector" class="hidden mt-3 p-3.5 rounded-2xl bg-baby-50/90 border border-baby-200 transition-all"></div>
                         </div>
                     </div>
-
                 </div>
             </div>
 
-            <!-- ORGANIZER-ONLY END VOTING POLL SECTION AT END OF PAGE (Hidden for regular guests) -->
+            <!-- ORGANIZER-ONLY ACTIONS AT END OF PAGE -->
             <div id="organizer-end-poll-section" class="hidden pt-2 pb-4 flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button type="button" id="organizer-finalize-self-btn" onclick="app.openFinalizeYourselfModal()"
-                    class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-gradient-to-r from-baby-500 to-baby-600 hover:from-baby-600 hover:to-baby-700 text-white font-display font-extrabold text-sm sm:text-base shadow-xl shadow-baby-500/25 transition-all flex items-center justify-center gap-2.5">
-                    <i data-lucide="calendar-check-2" class="w-5 h-5 text-white"></i>
+                <button type="button" onclick="app.openSelfFinalizeModal()"
+                    class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-gradient-to-r from-baby-500 to-sky-600 hover:from-baby-600 hover:to-sky-700 text-white font-display font-extrabold text-sm sm:text-base shadow-xl shadow-baby-500/25 transition-all flex items-center justify-center gap-2.5">
+                    <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
                     <span>Finalize the Trip Yourself</span>
                 </button>
                 <button type="button" id="organizer-end-poll-btn" onclick="app.openEndVotingModal()"
-                    class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display font-extrabold text-sm sm:text-base shadow-xl shadow-slate-900/20 transition-all flex items-center justify-center gap-2.5">
+                    class="w-full sm:w-auto px-7 py-4 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display font-extrabold text-sm sm:text-base shadow-xl shadow-slate-900/20 transition-all flex items-center justify-center gap-2.5">
                     <i data-lucide="lock" class="w-5 h-5 text-baby-300"></i>
                     <span>End Voting Poll (Organizer Only)</span>
                 </button>
@@ -647,7 +622,7 @@
         </section>
 
         <!-- ========================================================= -->
-        <!-- SCREEN 2B: GUEST VOTE SUBMITTED / END SCREEN              -->
+        <!-- SCREEN 2B: GUEST VOTE SUBMITTED / CELEBRATION SCREEN      -->
         <!-- ========================================================= -->
         <section id="vote-done-view" class="hidden max-w-2xl mx-auto space-y-6">
             <div class="soft-card rounded-3xl p-6 sm:p-9 shadow-xl shadow-baby-900/10 text-center">
@@ -662,12 +637,12 @@
                 <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">
                     Thanks, <span id="done-guest-name" class="text-baby-600">Guest</span>! Welcome to the FunnyTravelGangzz 🎉✈️🌍✨
                 </h1>
-                <p class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md mx-auto">
-                    Your dates for <strong id="done-trip-title" class="text-slate-700">Trip</strong> are locked into the squad's radar! Once the organizer finalizes the trip, enter the trip code anytime to view the official dates.
+                <p id="done-subtitle-text" class="text-xs sm:text-sm text-slate-500 mt-1.5 max-w-md mx-auto">
+                    Your dates for <strong id="done-trip-title" class="text-slate-700">Trip</strong> are locked into the squad's radar!
                 </p>
 
-                <!-- Guest's Selected Dates Summary -->
-                <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+                <!-- Calendar Vote Summary (shown for regular calendar voting) -->
+                <div id="done-calendar-summary" class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
                     <div class="p-4 rounded-2xl bg-baby-50/90 border border-baby-200">
                         <h3 class="text-xs font-extrabold uppercase tracking-wider text-baby-800 mb-2 flex items-center justify-between">
                             <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-baby-500"></span> Your Available Days</span>
@@ -685,12 +660,19 @@
                     </div>
                 </div>
 
+                <!-- Finalized Schedule Vote Summary (shown after finishing a finalized 2-option or single trip vote) -->
+                <div id="done-final-summary" class="hidden mt-6 p-4 rounded-2xl bg-baby-50/90 border border-baby-200 text-left space-y-2">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-baby-800">Your Finalized Vote</p>
+                    <p id="done-final-choice-badge" class="font-display font-extrabold text-base text-slate-900">—</p>
+                    <p id="done-final-choice-dates" class="text-xs font-semibold text-baby-700"></p>
+                </div>
+
                 <!-- Live Leading Group Dates Preview -->
                 <div class="mt-5 p-4 rounded-2xl bg-white border border-baby-200 text-left">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
                             <i data-lucide="sparkles" class="w-4 h-4 text-baby-500"></i>
-                            <span>Current Top Group Dates</span>
+                            <span id="done-top-heading">Current Top Group Dates</span>
                         </span>
                         <span id="done-voter-count" class="text-[11px] font-bold text-baby-700">0 Friends</span>
                     </div>
@@ -718,12 +700,12 @@
         <!-- SCREEN 3: POST-VOTING FINAL TRIP & BINARY RSVP SCREEN     -->
         <!-- ========================================================= -->
         <section id="final-view" class="hidden max-w-2xl mx-auto space-y-6">
-            
+
             <!-- Final Trip Announcement Card -->
             <div class="soft-card rounded-3xl p-6 sm:p-10 shadow-xl shadow-baby-900/10 text-center relative overflow-hidden">
                 <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-baby-100 border border-baby-300 text-baby-800 text-xs font-extrabold uppercase tracking-wider mb-4">
                     <i data-lucide="check-circle-2" class="w-4 h-4 text-baby-600"></i>
-                    <span>Voting Ended • Final Trip Locked</span>
+                    <span id="final-status-pill-text">Voting Ended • Final Trip Locked</span>
                 </div>
 
                 <div id="final-trip-type-pill" class="hidden mb-2">
@@ -734,63 +716,62 @@
                 </div>
 
                 <h1 id="final-trip-title" class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900 mb-2">Trip Name</h1>
-                
-                <!-- Single Final Schedule Display -->
+
+                <!-- Single Final Date Display -->
                 <div id="final-single-dates-box" class="my-6 p-5 sm:p-6 rounded-3xl bg-gradient-to-br from-baby-100 via-baby-50 to-sky-100 border-2 border-baby-300">
                     <p class="text-xs font-bold uppercase tracking-wider text-baby-700 mb-1">Official Trip Date(s)</p>
-                    <p id="final-trip-dates" class="font-display font-extrabold text-xl sm:text-3xl text-baby-900">Fri, Dec 18 → Sun, Dec 20, 2026</p>
+                    <p id="final-trip-dates" class="font-display font-extrabold text-xl sm:text-3xl text-baby-900">—</p>
                     <p id="final-trip-duration-label" class="hidden text-xs font-extrabold text-baby-700 mt-1.5"></p>
                 </div>
 
-                <!-- Compare 2 Schedules Display (Option A vs Option B) -->
+                <!-- Compare 2 Schedules Display (Option A vs Option B) — Direct Multi-Select Click-to-Vote Cards -->
                 <div id="final-compare-dates-box" class="hidden my-6 space-y-2.5 text-left">
-                    <p class="text-xs font-bold uppercase tracking-wider text-baby-700 text-center">Choose Your Preferred Schedule</p>
+                    <p class="text-xs font-bold uppercase tracking-wider text-baby-700 text-center">
+                        <span id="final-compare-prompt-name">Guest</span>, tap Option A, Option B, or both
+                    </p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        <div class="p-4 rounded-3xl bg-gradient-to-br from-baby-100 via-baby-50 to-sky-100 border-2 border-baby-300 text-center">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-baby-600 text-white text-[10px] font-extrabold uppercase tracking-wider mb-1">Option A</span>
-                            <p id="final-opt-a-dates" class="font-display font-extrabold text-base sm:text-lg text-baby-900">—</p>
-                            <p id="final-opt-a-duration" class="text-[11px] font-bold text-baby-700 mt-0.5"></p>
-                        </div>
-                        <div class="p-4 rounded-3xl bg-gradient-to-br from-indigo-100 via-indigo-50 to-sky-100 border-2 border-indigo-300 text-center">
-                            <span class="inline-block px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider mb-1">Option B</span>
-                            <p id="final-opt-b-dates" class="font-display font-extrabold text-base sm:text-lg text-indigo-950">—</p>
-                            <p id="final-opt-b-duration" class="text-[11px] font-bold text-indigo-700 mt-0.5"></p>
-                        </div>
+                        <button type="button" id="final-opt-a-btn" onclick="app.submitFinalRsvp('optionA')"
+                            class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-baby-100 via-baby-50 to-sky-100 border-2 border-baby-300 hover:border-baby-500 text-center transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center justify-center gap-1 shadow-xs">
+                            <span id="final-opt-a-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-baby-600 text-white text-[10px] font-extrabold uppercase tracking-wider mb-0.5">Option A</span>
+                            <p id="final-opt-a-dates" class="font-display font-extrabold text-base sm:text-lg text-baby-900 leading-snug">—</p>
+                            <p id="final-opt-a-duration" class="text-[11px] font-bold text-baby-700"></p>
+                            <span id="final-opt-a-votes-pill" class="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 text-baby-800 text-[10px] font-extrabold border border-baby-200">0 votes</span>
+                        </button>
+                        <button type="button" id="final-opt-b-btn" onclick="app.submitFinalRsvp('optionB')"
+                            class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-100 via-indigo-50 to-sky-100 border-2 border-indigo-300 hover:border-indigo-500 text-center transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center justify-center gap-1 shadow-xs">
+                            <span id="final-opt-b-badge" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider mb-0.5">Option B</span>
+                            <p id="final-opt-b-dates" class="font-display font-extrabold text-base sm:text-lg text-indigo-950 leading-snug">—</p>
+                            <p id="final-opt-b-duration" class="text-[11px] font-bold text-indigo-700"></p>
+                            <span id="final-opt-b-votes-pill" class="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 text-indigo-800 text-[10px] font-extrabold border border-indigo-200">0 votes</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Optional Published Trip Plan (PDF Viewer & Download) -->
-                <div id="final-trip-plan-card" class="hidden my-5 p-4 sm:p-5 rounded-3xl bg-white border-2 border-baby-200 text-left shadow-xs">
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-start gap-3 min-w-0">
-                            <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
-                                <i data-lucide="file-text" class="w-5 h-5"></i>
-                            </div>
-                            <div class="min-w-0">
-                                <p class="text-[11px] font-extrabold uppercase tracking-wider text-baby-700">Trip Plan (PDF)</p>
-                                <p id="final-plan-name" class="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">Trip Plan.pdf</p>
-                                <p id="final-plan-meta" class="text-[11px] text-slate-500 truncate">Ready to view and download before you vote</p>
-                            </div>
+                <!-- Optional Trip Plan PDF Viewer & Download Card -->
+                <div id="final-plan-pdf-box" class="hidden my-5 p-4 rounded-2xl bg-white border border-baby-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-left shadow-xs">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+                            <i data-lucide="file-text" class="w-5 h-5"></i>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2 shrink-0">
-                            <button type="button" onclick="app.toggleFinalPlanPreview()"
-                                class="px-3.5 py-2 rounded-xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 font-bold text-xs transition-all flex items-center gap-1.5">
-                                <i data-lucide="eye" class="w-3.5 h-3.5 text-baby-600"></i>
-                                <span id="final-plan-preview-btn-text">View PDF</span>
-                            </button>
-                            <button type="button" onclick="app.downloadFinalPlanPdf()"
-                                class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow-sm shadow-rose-600/20 transition-all flex items-center gap-1.5">
-                                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                                <span>Download PDF</span>
-                            </button>
+                        <div class="min-w-0">
+                            <p class="text-[10px] font-extrabold uppercase tracking-wider text-baby-700">Trip Plan (PDF)</p>
+                            <p id="final-plan-filename" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Trip_Plan.pdf</p>
+                            <p id="final-plan-source-note" class="text-[10px] text-slate-400 truncate"></p>
                         </div>
                     </div>
-                    <div id="final-plan-preview-wrapper" class="hidden mt-4 pt-3 border-t border-baby-100">
-                        <div id="final-plan-preview-container" class="w-full h-80 sm:h-96 rounded-2xl overflow-hidden border border-baby-200 bg-slate-50"></div>
+                    <div class="flex items-center gap-2 shrink-0 w-full sm:w-auto">
+                        <button type="button" onclick="app.openTripPlanViewer()" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-all">
+                            <i data-lucide="eye" class="w-3.5 h-3.5 text-baby-600"></i>
+                            <span>View PDF</span>
+                        </button>
+                        <button type="button" onclick="app.downloadTripPlanPdf()" class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-xs transition-all">
+                            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                            <span>Download PDF</span>
+                        </button>
                     </div>
                 </div>
 
-                <!-- Binary Final RSVP for the Guest (Strictly 2 buttons: Yes / No) -->
+                <!-- Single Schedule Voting Controls (Yes / No) -->
                 <div id="final-single-rsvp-controls" class="max-w-md mx-auto">
                     <p class="text-sm font-bold text-slate-700 mb-3">
                         <span id="final-rsvp-prompt-name">Guest</span>, can you make it on this final trip?
@@ -804,44 +785,38 @@
                         <button type="button" id="final-rsvp-no-btn" onclick="app.submitFinalRsvp('unavailable')"
                             class="py-4 px-4 rounded-2xl border-2 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1">
                             <i data-lucide="x-circle" class="w-6 h-6"></i>
-                            <span>No, Can't Make It</span>
+                            <span>No, Can't Go</span>
                         </button>
                     </div>
                 </div>
 
-                <!-- Compare 2 Schedules Voting Controls (Option A / Option B / Can't Make Either) -->
-                <div id="final-compare-rsvp-controls" class="hidden max-w-lg mx-auto">
-                    <p class="text-sm font-bold text-slate-700 mb-3">
-                        <span id="final-compare-prompt-name">Guest</span>, which schedule works for you?
-                    </p>
-                    <div class="grid grid-cols-3 gap-2.5">
-                        <button type="button" id="final-rsvp-optA-btn" onclick="app.submitFinalRsvp('optionA')"
-                            class="py-3.5 px-2.5 rounded-2xl border-2 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1">
-                            <i data-lucide="calendar-check" class="w-5 h-5"></i>
-                            <span>Option A</span>
-                        </button>
-                        <button type="button" id="final-rsvp-optB-btn" onclick="app.submitFinalRsvp('optionB')"
-                            class="py-3.5 px-2.5 rounded-2xl border-2 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1">
-                            <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
-                            <span>Option B</span>
-                        </button>
-                        <button type="button" id="final-rsvp-neither-btn" onclick="app.submitFinalRsvp('unavailable')"
-                            class="py-3.5 px-2.5 rounded-2xl border-2 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1">
-                            <i data-lucide="x-circle" class="w-5 h-5"></i>
-                            <span>Can't Go</span>
-                        </button>
-                    </div>
+                <!-- Compare 2 Schedules Voting Controls (Only "Can't Go" kept; Option A & B are clickable above) -->
+                <div id="final-compare-rsvp-controls" class="hidden max-w-xs mx-auto">
+                    <button type="button" id="final-rsvp-neither-btn" onclick="app.submitFinalRsvp('unavailable')"
+                        class="w-full py-3 px-4 rounded-2xl border-2 font-display font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                        <span>Can't Go</span>
+                    </button>
+                </div>
+
+                <!-- Finish Vote Button (moves to FunnyTravelGangzz celebration screen) -->
+                <div id="final-finish-vote-container" class="hidden mt-4 max-w-xs mx-auto">
+                    <button type="button" onclick="app.finishFinalizedVote()"
+                        class="w-full py-3 px-5 rounded-2xl bg-baby-500 hover:bg-baby-600 text-white font-display font-extrabold text-xs sm:text-sm shadow-md shadow-baby-500/20 transition-all flex items-center justify-center gap-2">
+                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                        <span>Finish My Vote</span>
+                    </button>
                 </div>
 
                 <!-- Download Calendar Invite, Direct Final Link & Organizer-Only Reopen -->
-                <div class="mt-6 pt-5 border-t border-baby-100 flex flex-wrap items-center justify-center gap-3">
-                    <button type="button" onclick="app.copyFinalizedLink()" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-md transition-all flex items-center gap-2">
-                        <i data-lucide="link" class="w-4 h-4 text-baby-300"></i>
-                        <span>Copy Finalized Link</span>
-                    </button>
-                    <button type="button" id="final-download-ics-btn" onclick="app.downloadFinalICS()" class="px-4 py-2.5 rounded-2xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-baby-500/20 transition-all flex items-center gap-2">
+                <div class="mt-6 pt-5 border-t border-baby-100 flex flex-wrap items-center justify-center gap-2.5">
+                    <button type="button" id="final-ics-btn" onclick="app.downloadFinalICS()" class="px-4 py-2.5 rounded-2xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-xs sm:text-sm shadow-md shadow-baby-500/20 transition-all flex items-center gap-2">
                         <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                         <span>Save to My Calendar (.ics)</span>
+                    </button>
+                    <button type="button" onclick="app.copyFinalizedLink()" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2">
+                        <i data-lucide="link-2" class="w-4 h-4 text-baby-300"></i>
+                        <span>Copy Finalized Link</span>
                     </button>
                     <button type="button" id="organizer-reopen-btn" onclick="app.reopenVoting()" class="hidden px-4 py-2.5 rounded-2xl bg-white hover:bg-baby-50 border border-baby-200 text-slate-600 font-semibold text-xs transition-all">
                         Reopen Voting (Organizer)
@@ -851,19 +826,27 @@
                 <!-- ORGANIZER-ONLY PERMANENT DELETE BUTTON AFTER VOTING ENDS -->
                 <div id="organizer-delete-trip-section" class="hidden mt-5 pt-4 border-t border-rose-100 flex flex-col items-center gap-1.5">
                     <button type="button" onclick="app.openDeleteTripModal()"
+                        class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 font-bold text-xs sm:text-sm transition-all flex items-center gap-2">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        <span>Delete Trip Permanently</span>
+                    </button>
+                    <p class="text-[11px] text-slate-400">Deletes all votes and frees up this trip code for reuse.</p>
+                </div>
+            </div>
+
             <!-- Final RSVP Roster (2 Columns for Single Mode / 3 Columns for Compare Mode) -->
             <div id="final-roster-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div class="soft-card rounded-3xl p-5 border-2 border-baby-300">
                     <h3 class="font-display font-extrabold text-sm text-baby-800 uppercase tracking-wider mb-3 flex items-center justify-between">
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-baby-500"></span> <span id="final-yes-heading">Available</span></span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-baby-500"></span> <span id="final-roster-yes-label">Available</span></span>
                         <span id="final-yes-count" class="px-2 py-0.5 rounded-full bg-baby-100 text-baby-800 text-xs">0</span>
                     </h3>
                     <div id="final-yes-list" class="space-y-2 text-sm font-semibold text-slate-800"></div>
                 </div>
 
-                <div id="final-optB-roster-card" class="hidden soft-card rounded-3xl p-5 border-2 border-indigo-300">
+                <div id="final-optB-roster-card" class="hidden soft-card rounded-3xl p-5 border-2 border-indigo-200">
                     <h3 class="font-display font-extrabold text-sm text-indigo-800 uppercase tracking-wider mb-3 flex items-center justify-between">
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500"></span> Option B</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-indigo-500"></span> <span>Option B</span></span>
                         <span id="final-optB-count" class="px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 text-xs">0</span>
                     </h3>
                     <div id="final-optB-list" class="space-y-2 text-sm font-semibold text-slate-800"></div>
@@ -871,7 +854,7 @@
 
                 <div class="soft-card rounded-3xl p-5 border-2 border-rose-200">
                     <h3 class="font-display font-extrabold text-sm text-rose-700 uppercase tracking-wider mb-3 flex items-center justify-between">
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-400"></span> Not Available</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-400"></span> <span id="final-roster-no-label">Not Available</span></span>
                         <span id="final-no-count" class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-xs">0</span>
                     </h3>
                     <div id="final-no-list" class="space-y-2 text-sm font-semibold text-slate-700"></div>
@@ -898,7 +881,6 @@
             </div>
 
             <form onsubmit="app.confirmEndVoting(event)" class="space-y-4">
-                <!-- Quick Pick from Top Chronological Ranges -->
                 <div id="modal-top-picks-container" class="hidden">
                     <label class="block text-xs font-bold uppercase tracking-wider text-baby-700 mb-1.5">Top Ranked Date Ranges (Click to fill)</label>
                     <div id="modal-top-picks" class="flex flex-col gap-1.5 max-h-40 overflow-y-auto"></div>
@@ -930,121 +912,132 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL: FINALIZE THE TRIP YOURSELF (DATE + PLAN TO PDF)    -->
+    <!-- MODAL: FINALIZE THE TRIP YOURSELF (SINGLE OR 2 OPTIONS)   -->
     <!-- ========================================================= -->
-    <div id="finalize-yourself-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div id="self-finalize-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-baby-200 max-h-[92vh] overflow-y-auto">
             <div class="flex items-center justify-between mb-4">
                 <div>
                     <h3 class="font-display font-extrabold text-xl text-slate-900">Finalize the Trip Yourself</h3>
-                    <p class="text-xs text-slate-500">Pick the date, duration & optional plan — everyone votes Yes or No</p>
+                    <p class="text-xs text-slate-500">Set one final schedule or let everyone vote between 2 schedules</p>
                 </div>
-                <button type="button" onclick="app.closeFinalizeYourselfModal()" class="p-2 rounded-xl hover:bg-baby-50 text-slate-400">
+                <button type="button" onclick="app.closeSelfFinalizeModal()" class="p-2 rounded-xl hover:bg-baby-50 text-slate-400">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
 
-            <form onsubmit="app.confirmFinalizeYourself(event)" class="space-y-4">
-                <!-- Mode Toggle: 1 Final Date vs Compare 2 Schedules -->
+            <form onsubmit="app.confirmSelfFinalize(event)" class="space-y-4">
+                <!-- Mode Switcher -->
                 <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-baby-50 border border-baby-200">
-                    <button type="button" id="self-mode-single-btn" onclick="app.setSelfFinalizeMode('single')"
+                    <button type="button" id="sf-mode-single-btn" onclick="app.setSelfFinalizeMode('single')"
                         class="py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-baby-500 text-white shadow-xs">
-                        1 Final Date (Yes / No)
+                        1 Final Schedule (Yes/No)
                     </button>
-                    <button type="button" id="self-mode-compare-btn" onclick="app.setSelfFinalizeMode('compare')"
-                        class="py-2 px-3 rounded-xl text-xs font-extrabold transition-all text-slate-600 hover:text-baby-900">
+                    <button type="button" id="sf-mode-compare-btn" onclick="app.setSelfFinalizeMode('compare')"
+                        class="py-2 px-3 rounded-xl text-xs font-extrabold transition-all text-slate-600 hover:text-baby-800">
                         Compare 2 Schedules
                     </button>
                 </div>
 
-                <!-- Days & Nights (Used by both modes) -->
+                <!-- Days & Nights -->
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label for="self-final-days" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Days *</label>
-                        <input type="number" id="self-final-days" min="1" max="60" value="3" required oninput="app.onSelfDaysInput()"
-                            class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50/70 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-extrabold text-slate-900">
+                        <label class="block text-xs font-bold text-baby-800 mb-1">Days *</label>
+                        <input type="number" id="sf-days-input" min="1" max="30" value="2" required oninput="app.updateSelfFinalizePreview(true)"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50 border border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-extrabold">
                     </div>
                     <div>
-                        <label for="self-final-nights" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Nights *</label>
-                        <input type="number" id="self-final-nights" min="0" max="59" value="2" required oninput="app.updateSelfFinalizePreview()"
-                            class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50/70 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-extrabold text-slate-900">
+                        <label class="block text-xs font-bold text-baby-800 mb-1">Nights *</label>
+                        <input type="number" id="sf-nights-input" min="0" max="29" value="1" required oninput="app.updateSelfFinalizePreview(false)"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50 border border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-extrabold">
                     </div>
                 </div>
 
-                <!-- Quick-Fill Top Voted Dates (Shown in Compare Mode when poll votes exist) -->
-                <div id="self-compare-quick-picks" class="hidden">
-                    <button type="button" onclick="app.fillTopTwoVotedSchedules()"
-                        class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 text-xs font-extrabold flex items-center justify-center gap-1.5 transition-all">
-                        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
-                        <span>Auto-Fill Top 2 Most Voted Start Dates</span>
+                <!-- Single Start Date Section -->
+                <div id="sf-single-fields" class="space-y-2.5">
+                    <div>
+                        <label class="block text-xs font-bold text-baby-800 mb-1">Start Date *</label>
+                        <input type="date" id="sf-start-input" oninput="app.updateSelfFinalizePreview(false)"
+                            class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50 border border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+                    <div class="p-3 rounded-2xl bg-baby-50/80 border border-baby-200 text-xs font-bold text-baby-900">
+                        Preview: <span id="sf-single-preview">Pick a start date</span>
+                    </div>
+                </div>
+
+                <!-- Compare 2 Schedules Section -->
+                <div id="sf-compare-fields" class="hidden space-y-3">
+                    <button type="button" onclick="app.prefillTopTwoSchedules()"
+                        class="w-full py-2 px-3 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-900 text-xs font-extrabold transition-all">
+                        ✨ Auto-Fill Top 2 Most Voted Start Dates
                     </button>
-                </div>
 
-                <!-- Start Date (Option A / Single) -->
-                <div>
-                    <label for="self-final-start" id="self-final-start-label" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Start Date *</label>
-                    <input type="date" id="self-final-start" required onchange="app.updateSelfFinalizePreview()"
-                        class="w-full px-3.5 py-2.5 rounded-2xl bg-baby-50/70 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
-                </div>
-
-                <!-- Start Date Option B (Only in Compare 2 Schedules Mode) -->
-                <div id="self-final-start-b-wrap" class="hidden">
-                    <label for="self-final-start-b" class="block text-xs font-bold uppercase tracking-wider text-indigo-800 mb-1">Option B Start Date *</label>
-                    <input type="date" id="self-final-start-b" onchange="app.updateSelfFinalizePreview()"
-                        class="w-full px-3.5 py-2.5 rounded-2xl bg-indigo-50/60 border-2 border-indigo-200 focus:bg-white focus:border-indigo-500 outline-none text-sm font-semibold">
-                </div>
-
-                <!-- Auto-calculated Start → End Preview -->
-                <div class="p-3.5 rounded-2xl bg-baby-50 border border-baby-200 space-y-1.5">
-                    <div class="flex items-center justify-between gap-2">
-                        <div>
-                            <p id="self-preview-a-label" class="text-[10px] font-extrabold uppercase tracking-wider text-baby-700">Trip Dates Preview</p>
-                            <p id="self-final-range-preview" class="font-display font-extrabold text-sm text-baby-900">Select a start date</p>
-                        </div>
-                        <span id="self-final-duration-preview" class="px-2.5 py-1 rounded-full bg-white border border-baby-200 text-[11px] font-extrabold text-baby-800 shrink-0">3 Days / 2 Nights</span>
+                    <div class="p-3 rounded-2xl bg-baby-50/70 border border-baby-200 space-y-1.5">
+                        <label class="block text-xs font-extrabold text-baby-800">Option A Start Date *</label>
+                        <input type="date" id="sf-opt-a-start" oninput="app.updateSelfFinalizePreview(false)"
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-baby-200 focus:border-baby-500 outline-none text-sm font-semibold">
+                        <p id="sf-opt-a-preview" class="text-[11px] font-bold text-baby-700"></p>
                     </div>
-                    <div id="self-preview-b-row" class="hidden pt-1.5 border-t border-baby-200/80">
-                        <p class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-700">Option B Preview</p>
-                        <p id="self-final-range-b-preview" class="font-display font-extrabold text-sm text-indigo-950">Select Option B start date</p>
+
+                    <div class="p-3 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5">
+                        <label class="block text-xs font-extrabold text-indigo-800">Option B Start Date *</label>
+                        <input type="date" id="sf-opt-b-start" oninput="app.updateSelfFinalizePreview(false)"
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-indigo-200 focus:border-indigo-500 outline-none text-sm font-semibold">
+                        <p id="sf-opt-b-preview" class="text-[11px] font-bold text-indigo-700"></p>
                     </div>
                 </div>
 
-                <!-- Optional Trip Plan Attachment (File or Google Sheets / URL Link) -->
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                <!-- Optional Trip Plan Attachment (Google Sheets/Docs URL or File) -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <p class="text-xs font-extrabold uppercase tracking-wider text-slate-700">Attach Trip Plan <span class="text-slate-400 font-semibold normal-case">(Optional)</span></p>
                     <div>
-                        <p class="text-xs font-extrabold uppercase tracking-wider text-slate-800">Trip Plan <span class="text-slate-400 font-semibold normal-case">(Optional — auto-converted to PDF)</span></p>
-                        <p class="text-[11px] text-slate-500">Attach a file (PDF, CSV, TXT, Image) or paste a link (e.g., Google Sheets).</p>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Paste Google Sheets / Docs / PDF Link</label>
+                        <input type="url" id="sf-plan-link-input" placeholder="https://docs.google.com/spreadsheets/d/..."
+                            class="w-full px-3 py-2 rounded-xl bg-white border border-slate-200 focus:border-baby-500 outline-none text-xs font-medium">
+                        <p class="text-[10px] text-slate-400 mt-0.5">Google Sheets & Docs links are automatically converted to PDF download links.</p>
                     </div>
-
                     <div>
-                        <label for="self-plan-link" class="block text-[11px] font-bold text-slate-600 mb-1">Paste Link (Google Sheets / Docs / URL)</label>
-                        <input type="url" id="self-plan-link" placeholder="https://docs.google.com/spreadsheets/d/..."
-                            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-200 focus:border-baby-500 outline-none text-xs font-medium text-slate-800">
-                    </div>
-
-                    <div class="flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        <span class="flex-1 h-px bg-slate-200"></span>
-                        <span>OR</span>
-                        <span class="flex-1 h-px bg-slate-200"></span>
-                    </div>
-
-                    <div>
-                        <label for="self-plan-file" class="block text-[11px] font-bold text-slate-600 mb-1">Attach File</label>
-                        <input type="file" id="self-plan-file" accept=".pdf,.csv,.txt,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg"
-                            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-baby-100 file:text-baby-900 hover:file:bg-baby-200 cursor-pointer">
-                        <p id="self-plan-file-note" class="text-[10px] text-slate-400 mt-1">PDF, TXT, CSV & images are converted/embedded directly for instant viewing.</p>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Or Upload a PDF / File</label>
+                        <input type="file" id="sf-plan-file-input" accept=".pdf,.png,.jpg,.jpeg,.txt"
+                            class="w-full text-xs text-slate-600 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-baby-100 file:text-baby-800 hover:file:bg-baby-200">
                     </div>
                 </div>
 
                 <div class="flex gap-2.5 pt-2">
-                    <button type="button" onclick="app.closeFinalizeYourselfModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
+                    <button type="button" onclick="app.closeSelfFinalizeModal()" class="flex-1 py-3 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">
                         Cancel
                     </button>
-                    <button type="submit" id="self-finalize-submit-btn" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-baby-500 to-baby-600 hover:from-baby-600 hover:to-baby-700 text-white font-bold text-sm shadow-md shadow-baby-500/25">
-                        Publish & Lock Trip
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-gradient-to-r from-baby-500 to-sky-600 hover:from-baby-600 hover:to-sky-700 text-white font-bold text-sm shadow-md shadow-baby-500/25">
+                        Publish Final Trip
                     </button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ========================================================= -->
+    <!-- MODAL: TRIP PLAN PDF VIEWER                               -->
+    <!-- ========================================================= -->
+    <div id="trip-plan-viewer-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+        <div class="bg-white rounded-3xl max-w-4xl w-full h-[85vh] flex flex-col shadow-2xl border border-baby-200 overflow-hidden">
+            <div class="px-5 py-3.5 border-b border-baby-100 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                    <h3 id="pdf-viewer-title" class="font-display font-extrabold text-sm sm:text-base text-slate-900 truncate">Trip Plan (PDF)</h3>
+                    <p id="pdf-viewer-subtitle" class="text-[11px] text-slate-400 truncate"></p>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="app.downloadTripPlanPdf()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                        <span>Download</span>
+                    </button>
+                    <button type="button" onclick="app.closeTripPlanViewer()" class="p-2 rounded-xl hover:bg-baby-50 text-slate-500">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="flex-1 bg-slate-100 relative">
+                <iframe id="pdf-viewer-iframe" src="about:blank" class="w-full h-full border-0"></iframe>
+            </div>
         </div>
     </div>
 
@@ -1080,7 +1073,7 @@
     </div>
 
     <!-- ========================================================= -->
-    <!-- MODAL: LIVE CLOUD SYNC SETUP (FOR GITHUB PAGES HOSTING)   -->
+    <!-- MODAL: LIVE CLOUD SYNC SETUP                              -->
     <!-- ========================================================= -->
     <div id="cloud-sync-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
         <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-baby-200 max-h-[90vh] overflow-y-auto">
@@ -1146,7 +1139,7 @@
         let useCloud = false;
         let activeFirebaseConfigObj = null;
 
-        // --- Safe In-Memory + LocalStorage Wrapper (Prevents Sandbox SecurityError) ---
+        // --- Safe Storage Wrapper (Prevents Sandbox SecurityError) ---
         const memoryStorageFallback = {};
         function safeGetStorage(key) {
             try {
@@ -1207,11 +1200,7 @@
                         configObj = JSON.parse(__firebase_config);
                     } else {
                         const saved = safeGetStorage(CUSTOM_FB_KEY);
-                        if (saved) {
-                            configObj = JSON.parse(saved);
-                        } else {
-                            configObj = DEFAULT_FIREBASE_CONFIG;
-                        }
+                        configObj = saved ? JSON.parse(saved) : DEFAULT_FIREBASE_CONFIG;
                     }
                 }
 
@@ -1249,16 +1238,15 @@
             }
         }
 
-        // --- Helper to get real-time local today key (YYYY-MM-DD) ---
         function getTodayStr() {
             const now = new Date();
             return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
         }
 
-        // --- Seasonal Header Decorator: Automatically switches from Christmas to Happy New Year 2027 after Dec 25 ---
+        // --- Seasonal Header Decorator ---
         function applySeasonalHeaderTheme() {
             const now = new Date();
-            const month = now.getMonth(); // 0 = Jan, 11 = Dec
+            const month = now.getMonth();
             const day = now.getDate();
             const isNewYear2027Season = (month === 11 && day > 25) || (month === 0);
 
@@ -1269,7 +1257,6 @@
             const leftEmblemEl = document.getElementById('brand-left-emblem');
             const fTopperEl = document.getElementById('brand-f-topper');
             const rightEmblemEl = document.getElementById('brand-right-emblem');
-            const newYearSlotEl = document.getElementById('brand-newyear-slot');
 
             if (!pillEl || !isNewYear2027Season) return;
 
@@ -1277,7 +1264,6 @@
             if (innerEl) {
                 innerEl.className = 'bg-gradient-to-r from-amber-50/90 via-white to-sky-50 rounded-[14px] px-3 py-1 relative';
             }
-
             if (lightsEl) {
                 lightsEl.innerHTML = `
                     <svg viewBox="0 0 1200 22" preserveAspectRatio="none" class="w-full h-full">
@@ -1297,10 +1283,8 @@
                         <circle cx="975" cy="11" r="4" fill="#FACC15" class="bulb-1"/>
                         <circle cx="1050" cy="6" r="4" fill="#0EA5E9" class="bulb-2"/>
                         <circle cx="1125" cy="11" r="4" fill="#F59E0B" class="bulb-3"/>
-                    </svg>
-                `;
+                    </svg>`;
             }
-
             if (particlesEl) {
                 particlesEl.innerHTML = `
                     <svg viewBox="0 0 16 16" class="w-3 h-3 text-amber-400 absolute top-1 right-14 fw-1 pointer-events-none">
@@ -1311,28 +1295,20 @@
                     </svg>
                     <svg viewBox="0 0 16 16" class="w-2.5 h-2.5 text-pink-400 absolute top-1.5 left-28 fw-3 pointer-events-none">
                         <circle cx="8" cy="8" r="3.5" fill="currentColor"/>
-                    </svg>
-                `;
+                    </svg>`;
             }
-
             if (leftEmblemEl) {
                 leftEmblemEl.innerHTML = `
                     <svg viewBox="0 0 24 24" class="w-4 h-4 fw-1">
                         <g stroke="#F59E0B" stroke-width="2" stroke-linecap="round">
-                            <line x1="12" y1="2" x2="12" y2="6"/>
-                            <line x1="12" y1="18" x2="12" y2="22"/>
-                            <line x1="2" y1="12" x2="6" y2="12"/>
-                            <line x1="18" y1="12" x2="22" y2="12"/>
-                            <line x1="5" y1="5" x2="8" y2="8"/>
-                            <line x1="16" y1="16" x2="19" y2="19"/>
-                            <line x1="19" y1="5" x2="16" y2="8"/>
-                            <line x1="8" y1="16" x2="5" y2="19"/>
+                            <line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/>
+                            <line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/>
+                            <line x1="5" y1="5" x2="8" y2="8"/><line x1="16" y1="16" x2="19" y2="19"/>
+                            <line x1="19" y1="5" x2="16" y2="8"/><line x1="8" y1="16" x2="5" y2="19"/>
                         </g>
                         <circle cx="12" cy="12" r="2.6" fill="#0EA5E9"/>
-                    </svg>
-                `;
+                    </svg>`;
             }
-
             if (fTopperEl) {
                 fTopperEl.innerHTML = `
                     <svg viewBox="0 0 36 28" class="w-6 h-5 -top-3.5 -left-2 absolute pointer-events-none drop-shadow-xs">
@@ -1340,21 +1316,10 @@
                         <line x1="10" y1="17" x2="20" y2="15" stroke="#FEF08A" stroke-width="2"/>
                         <line x1="12" y1="12" x2="18" y2="11" stroke="#38BDF8" stroke-width="2"/>
                         <circle cx="15" cy="4" r="3" fill="#FACC15" class="star-glow"/>
-                    </svg>
-                `;
+                    </svg>`;
             }
-
             if (rightEmblemEl) {
-                rightEmblemEl.innerHTML = '';
-            }
-
-            if (newYearSlotEl) {
-                newYearSlotEl.innerHTML = `
-                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border border-amber-500/50 text-slate-900 font-display font-black text-[9px] sm:text-[10px] tracking-tight shadow-xs">
-                        <span>🎆</span>
-                        <span>Happy New Year 2027</span>
-                    </span>
-                `;
+                rightEmblemEl.innerHTML = `<span class="text-sm absolute -top-3 -right-3 pointer-events-none">🎆</span>`;
             }
         }
 
@@ -1368,6 +1333,8 @@
             tripData: null,
             verifiedOrganizerCode: null,
             hasFinishedVoting: false,
+            directFinalMode: false,
+            selfFinalizeMode: 'single',
             brushMode: 'available',
             viewYear: nowInit.getFullYear(),
             viewMonth: nowInit.getMonth(),
@@ -1379,7 +1346,6 @@
             dragStartStr: null,
             dragCurrentStr: null,
             dragPreviewDates: new Set(),
-            selfFinalizeMode: 'single',
             unsubscribe: null,
             localStore: {}
         };
@@ -1404,7 +1370,6 @@
             }, 3200);
         }
 
-        // --- Local Storage Helpers ---
         function loadAllLocalTrips() {
             try {
                 const raw = safeGetStorage(STORAGE_KEY);
@@ -1447,8 +1412,12 @@
                 startYear: y,
                 startMonth: m,
                 status: 'voting',
+                finalMode: 'single',
                 finalStartDate: null,
                 finalEndDate: null,
+                optionA: null,
+                optionB: null,
+                tripPlan: null,
                 guests: {
                     [userId]: { name: guestName, finalRsvp: null, doneVoting: false },
                     'demo-friend-1': { name: 'Maya', finalRsvp: null, doneVoting: true },
@@ -1483,19 +1452,15 @@
 
             const params = new URLSearchParams(window.location.search);
             const urlCode = normalizeCode(params.get('code') || params.get('room'));
-            const urlView = params.get('view');
             const urlDataPayload = params.get('d');
+            state.directFinalMode = params.get('final') === '1';
 
             if (urlCode) {
                 document.getElementById('guest-code-input').value = urlCode;
             }
-            if (urlView === 'final') {
-                const titleEl = document.getElementById('entry-card-title');
-                const subEl = document.getElementById('entry-card-subtitle');
-                const btnTextEl = document.getElementById('guest-join-btn-text');
-                if (titleEl) titleEl.textContent = 'Final Trip RSVP';
-                if (subEl) subEl.textContent = 'Enter your name to open the finalized trip & vote directly';
-                if (btnTextEl) btnTextEl.textContent = 'Open Final Trip & Vote';
+            if (state.directFinalMode) {
+                const btnText = document.getElementById('guest-join-btn-text');
+                if (btnText) btnText.textContent = 'Next: View Final Trip & Vote';
             }
 
             if (useCloud && auth) {
@@ -1533,10 +1498,12 @@
                         startYear: importedMeta.startYear ?? now.getFullYear(),
                         startMonth: importedMeta.startMonth ?? now.getMonth(),
                         status: importedMeta.status || existingLocal?.status || 'voting',
+                        finalMode: importedMeta.finalMode || existingLocal?.finalMode || 'single',
                         finalStartDate: importedMeta.finalStartDate ?? existingLocal?.finalStartDate ?? null,
                         finalEndDate: importedMeta.finalEndDate ?? existingLocal?.finalEndDate ?? null,
-                        finalMode: importedMeta.finalMode || existingLocal?.finalMode || 'single',
-                        finalOptions: importedMeta.finalOptions || existingLocal?.finalOptions || null,
+                        optionA: importedMeta.optionA ?? existingLocal?.optionA ?? null,
+                        optionB: importedMeta.optionB ?? existingLocal?.optionB ?? null,
+                        tripPlan: importedMeta.tripPlan ?? existingLocal?.tripPlan ?? null,
                         guests: existingLocal?.guests || {},
                         votes: existingLocal?.votes || {}
                     };
@@ -1641,7 +1608,6 @@
             return id;
         }
 
-        // --- Organizer Permission Check ---
         function isCurrentUserOrganizer() {
             const trip = state.tripData;
             if (!trip) return false;
@@ -1657,7 +1623,6 @@
             return state.userId;
         }
 
-        // --- Firestore & Local Helpers ---
         function getTripRef(code) {
             return doc(db, 'artifacts', appId, 'public', 'data', 'funnytravelvotezz_trips', code);
         }
@@ -1665,7 +1630,12 @@
         async function saveTrip(code, data) {
             state.localStore[code] = saveLocalTrip(code, data);
             if (useCloud && db && state.userId) {
-                await setDoc(getTripRef(code), data);
+                try {
+                    await setDoc(getTripRef(code), data);
+                } catch (e) {
+                    state.tripData = JSON.parse(JSON.stringify(data));
+                    renderActiveScreen();
+                }
             } else {
                 state.tripData = JSON.parse(JSON.stringify(data));
                 renderActiveScreen();
@@ -1677,7 +1647,12 @@
                 state.localStore[code] = saveLocalTrip(code, { ...state.localStore[code], ...updates });
             }
             if (useCloud && db && state.userId) {
-                await updateDoc(getTripRef(code), updates);
+                try {
+                    await updateDoc(getTripRef(code), updates);
+                } catch (e) {
+                    state.tripData = { ...state.tripData, ...updates };
+                    renderActiveScreen();
+                }
             } else {
                 state.tripData = { ...state.tripData, ...updates };
                 renderActiveScreen();
@@ -1696,11 +1671,9 @@
             orgCreateCard.classList.add('hidden');
             orgCheckCard.classList.add('hidden');
 
-            if (mode === 'create') {
-                orgCreateCard.classList.remove('hidden');
-            } else if (mode === 'check') {
-                orgCheckCard.classList.remove('hidden');
-            } else {
+            if (mode === 'create') orgCreateCard.classList.remove('hidden');
+            else if (mode === 'check') orgCheckCard.classList.remove('hidden');
+            else {
                 guestCard.classList.remove('hidden');
                 switchBar.classList.remove('hidden');
             }
@@ -1767,11 +1740,13 @@
 
             state.localStore = loadAllLocalTrips();
             if (useCloud && db && state.userId) {
-                const existing = await getDoc(getTripRef(code));
-                if (existing.exists()) {
-                    showToast(`Trip code "${code}" is already taken. Try another!`, 'error');
-                    return;
-                }
+                try {
+                    const existing = await getDoc(getTripRef(code));
+                    if (existing.exists()) {
+                        showToast(`Trip code "${code}" is already taken. Try another!`, 'error');
+                        return;
+                    }
+                } catch (_) {}
             } else if (state.localStore[code]) {
                 showToast(`Trip code "${code}" already exists!`, 'error');
                 return;
@@ -1794,8 +1769,12 @@
                 startYear: parseInt(yStr, 10),
                 startMonth: parseInt(mStr, 10) - 1,
                 status: 'voting',
+                finalMode: 'single',
                 finalStartDate: null,
                 finalEndDate: null,
+                optionA: null,
+                optionB: null,
+                tripPlan: null,
                 guests: {
                     [state.userId]: { name: orgName, finalRsvp: null, doneVoting: false }
                 },
@@ -1823,18 +1802,12 @@
             if (useCloud && db && state.userId) {
                 try {
                     const snap = await getDoc(getTripRef(code));
-                    if (snap.exists()) {
-                        trip = snap.data();
-                    }
+                    if (snap.exists()) trip = snap.data();
                 } catch (err) {
                     console.error(err);
-                    showToast('Could not verify trip right now.', 'error');
-                    return;
                 }
             }
-            if (!trip) {
-                trip = state.localStore[code] || null;
-            }
+            if (!trip) trip = state.localStore[code] || null;
 
             if (!trip) {
                 showToast(`Trip code "${code}" was not found.`, 'error');
@@ -1880,12 +1853,18 @@
                     const ref = getTripRef(code);
                     const snap = await getDoc(ref);
                     if (!snap.exists()) {
-                        showToast(`Trip code "${code}" not found. Ask your organizer for the Invite Link!`, 'error');
-                        return;
+                        const localTrip = state.localStore[code];
+                        if (localTrip) {
+                            await setDoc(ref, localTrip);
+                        } else {
+                            showToast(`Trip code "${code}" not found. Ask your organizer for the Invite Link!`, 'error');
+                            return;
+                        }
                     }
 
                     state.tripCode = code;
-                    const initialData = snap.data();
+                    const freshSnap = await getDoc(ref);
+                    const initialData = freshSnap.data();
                     state.viewYear = initialData.startYear ?? new Date().getFullYear();
                     state.viewMonth = initialData.startMonth ?? new Date().getMonth();
 
@@ -1900,15 +1879,13 @@
                             };
                             await updateDoc(ref, { guests });
                         }
-                    } else {
-                        if (!guests[state.userId] || guests[state.userId].name !== state.guestName) {
-                            guests[state.userId] = {
-                                name: state.guestName,
-                                finalRsvp: guests[state.userId]?.finalRsvp || null,
-                                doneVoting: guests[state.userId]?.doneVoting || false
-                            };
-                            await updateDoc(ref, { guests });
-                        }
+                    } else if (!guests[state.userId] || guests[state.userId].name !== state.guestName) {
+                        guests[state.userId] = {
+                            name: state.guestName,
+                            finalRsvp: guests[state.userId]?.finalRsvp || null,
+                            doneVoting: guests[state.userId]?.doneVoting || false
+                        };
+                        await updateDoc(ref, { guests });
                     }
 
                     state.unsubscribe = onSnapshot(ref, (docSnap) => {
@@ -1921,45 +1898,43 @@
                             showToast(`Trip "${code}" was deleted by the organizer.`, 'info');
                             goToEntry();
                         }
-                    }, (err) => {
-                        console.error("Realtime sync error:", err);
+                    }, () => {
                         showToast("Connection issue syncing votes", "error");
                     });
-
-                } catch (err) {
-                    console.error(err);
-                    showToast("Could not open trip", "error");
-                }
-            } else {
-                const trip = state.localStore[code];
-                if (!trip) {
-                    showToast(`Trip code "${code}" not found on this device — ask the organizer to send their Invite Link!`, 'error');
                     return;
+                } catch (err) {
+                    console.warn("Falling back to local mode:", err);
                 }
-                state.tripCode = code;
-                state.viewYear = trip.startYear ?? new Date().getFullYear();
-                state.viewMonth = trip.startMonth ?? new Date().getMonth();
-                trip.guests = trip.guests || {};
-                if (isOrganizerAccess) {
-                    const orgKey = trip.organizerId || state.userId;
-                    if (!trip.guests[orgKey]) {
-                        trip.guests[orgKey] = {
-                            name: trip.createdBy || state.guestName,
-                            finalRsvp: null,
-                            doneVoting: false
-                        };
-                    }
-                } else {
-                    trip.guests[state.userId] = {
-                        name: state.guestName,
-                        finalRsvp: trip.guests[state.userId]?.finalRsvp || null,
-                        doneVoting: trip.guests[state.userId]?.doneVoting || false
+            }
+
+            const trip = state.localStore[code];
+            if (!trip) {
+                showToast(`Trip code "${code}" not found on this device — ask the organizer to send their Invite Link!`, 'error');
+                return;
+            }
+            state.tripCode = code;
+            state.viewYear = trip.startYear ?? new Date().getFullYear();
+            state.viewMonth = trip.startMonth ?? new Date().getMonth();
+            trip.guests = trip.guests || {};
+            if (isOrganizerAccess) {
+                const orgKey = trip.organizerId || state.userId;
+                if (!trip.guests[orgKey]) {
+                    trip.guests[orgKey] = {
+                        name: trip.createdBy || state.guestName,
+                        finalRsvp: null,
+                        doneVoting: false
                     };
                 }
-                state.localStore[code] = saveLocalTrip(code, trip);
-                state.tripData = trip;
-                renderActiveScreen();
+            } else {
+                trip.guests[state.userId] = {
+                    name: state.guestName,
+                    finalRsvp: trip.guests[state.userId]?.finalRsvp || null,
+                    doneVoting: trip.guests[state.userId]?.doneVoting || false
+                };
             }
+            state.localStore[code] = saveLocalTrip(code, trip);
+            state.tripData = trip;
+            renderActiveScreen();
         }
 
         function goToEntry() {
@@ -1996,39 +1971,17 @@
             }
 
             let svgScene = '';
-
             if (tripType === 'Leisure & Beach') {
                 svgScene = `
                 <div class="w-full h-full relative" style="background: linear-gradient(180deg, rgba(255,255,255,0.68) 0%, rgba(240,249,255,0.52) 55%, rgba(224,242,254,0.42) 100%);">
                     <svg viewBox="0 0 260 260" class="w-64 h-64 sm:w-80 sm:h-80 absolute -top-10 -right-10 opacity-[0.22] theme-float-1">
-                        <circle cx="150" cy="110" r="95" fill="#FDE68A"/>
-                        <circle cx="150" cy="110" r="64" fill="#FACC15"/>
-                        <g stroke="#F59E0B" stroke-width="4" stroke-linecap="round" opacity="0.7">
-                            <line x1="150" y1="15" x2="150" y2="32"/>
-                            <line x1="65" y1="62" x2="80" y2="71"/>
-                            <line x1="55" y1="110" x2="72" y2="110"/>
-                            <line x1="72" y1="162" x2="87" y2="153"/>
-                            <line x1="110" y1="195" x2="119" y2="180"/>
-                        </g>
-                    </svg>
-                    <svg viewBox="0 0 320 140" class="w-64 sm:w-80 absolute top-16 left-4 sm:left-12 opacity-[0.20] theme-float-2">
-                        <path d="M45 62 Q65 44 85 56 Q105 40 128 54 Q146 54 148 68 Q148 80 132 80 L48 80 Q32 80 34 68 Q36 60 45 62 Z" fill="#FFFFFF"/>
-                        <path d="M180 42 Q192 32 202 42 Q212 32 224 42" fill="none" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round"/>
-                        <path d="M235 64 Q244 56 252 64 Q260 56 269 64" fill="none" stroke="#0284C7" stroke-width="2" stroke-linecap="round"/>
+                        <circle cx="150" cy="110" r="95" fill="#FDE68A"/><circle cx="150" cy="110" r="64" fill="#FACC15"/>
                     </svg>
                     <svg viewBox="0 0 260 320" class="w-56 sm:w-72 absolute bottom-12 -left-6 opacity-[0.17] theme-sway">
                         <path d="M55 320 Q72 200 105 110" fill="none" stroke="#0369A1" stroke-width="11" stroke-linecap="round"/>
                         <path d="M105 110 Q55 85 18 115 Q58 102 105 110 Z" fill="#0D9488"/>
                         <path d="M105 110 Q65 55 24 68 Q68 74 105 110 Z" fill="#14B8A6"/>
                         <path d="M105 110 Q125 50 175 62 Q135 72 105 110 Z" fill="#0D9488"/>
-                        <path d="M105 110 Q155 82 195 112 Q150 102 105 110 Z" fill="#14B8A6"/>
-                        <path d="M105 110 Q105 45 128 24 Q118 65 105 110 Z" fill="#0F766E"/>
-                    </svg>
-                    <svg viewBox="0 0 220 200" class="w-48 sm:w-64 absolute bottom-14 right-2 sm:right-10 opacity-[0.18] theme-float-1">
-                        <line x1="125" y1="68" x2="105" y2="178" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M62 82 Q128 22 184 96 Q152 84 125 88 Q95 80 62 82 Z" fill="#38BDF8"/>
-                        <path d="M95 83 Q128 32 152 86 Q125 84 95 83 Z" fill="#FBBF24"/>
-                        <path d="M46 168 C34 152, 46 136, 58 136 C70 136, 82 152, 70 168 Z" fill="#FDBA74"/>
                     </svg>
                     <svg viewBox="0 0 1440 240" preserveAspectRatio="none" class="w-full h-40 sm:h-52 absolute bottom-0 left-0 opacity-[0.26]">
                         <path d="M0,95 C320,145 580,55 920,105 C1180,140 1320,85 1440,95 L1440,240 L0,240 Z" fill="#38BDF8"/>
@@ -2041,29 +1994,14 @@
                 <div class="w-full h-full relative" style="background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(240,249,255,0.55) 60%, rgba(224,242,254,0.45) 100%);">
                     <svg viewBox="0 0 200 200" class="w-48 h-48 sm:w-60 sm:h-60 absolute top-12 right-4 sm:right-12 opacity-[0.16] theme-float-1">
                         <circle cx="100" cy="100" r="76" fill="none" stroke="#0369A1" stroke-width="2.5" stroke-dasharray="6 6"/>
-                        <circle cx="100" cy="100" r="56" fill="none" stroke="#0284C7" stroke-width="1.8"/>
                         <polygon points="100,24 112,88 176,100 112,112 100,176 88,112 24,100 88,88" fill="#0EA5E9"/>
-                        <polygon points="100,24 112,88 100,100" fill="#0369A1"/>
-                    </svg>
-                    <svg viewBox="0 0 300 120" class="w-60 sm:w-72 absolute top-16 left-6 opacity-[0.22] theme-float-2">
-                        <path d="M40 72 Q62 48 92 60 Q118 42 146 62 Q168 62 170 78 Q170 92 150 92 L45 92 Q26 92 28 78 Q30 70 40 72 Z" fill="#FFFFFF"/>
-                        <path d="M185 45 Q200 30 220 38 Q236 26 254 40 Q268 40 270 52 Q270 62 256 62 L188 62 Q175 62 177 52 Z" fill="#FFFFFF"/>
                     </svg>
                     <svg viewBox="0 0 1440 360" preserveAspectRatio="none" class="w-full h-56 sm:h-72 absolute bottom-0 left-0 opacity-[0.22]">
                         <polygon points="0,360 190,115 390,360" fill="#7DD3FC"/>
                         <polygon points="260,360 520,75 790,360" fill="#38BDF8"/>
                         <polygon points="660,360 940,105 1220,360" fill="#7DD3FC"/>
-                        <polygon points="1040,360 1280,130 1440,310 1440,360" fill="#0EA5E9"/>
                         <polygon points="520,75 468,145 502,135 524,152 548,134 574,146" fill="#FFFFFF"/>
-                        <polygon points="940,105 894,165 924,156 944,170 966,155 988,166" fill="#FFFFFF"/>
                         <path d="M0,255 Q360,210 740,265 T1440,240 L1440,360 L0,360 Z" fill="#0284C7"/>
-                        <path d="M515,245 Q560,275 495,305 T545,360" fill="none" stroke="#FDE68A" stroke-width="5" stroke-dasharray="10 8" stroke-linecap="round"/>
-                        <g fill="#0F766E">
-                            <polygon points="110,235 92,285 128,285"/><polygon points="110,215 95,258 125,258"/>
-                            <polygon points="155,245 140,290 170,290"/><polygon points="155,228 142,265 168,265"/>
-                            <polygon points="1290,230 1272,282 1308,282"/><polygon points="1290,210 1275,255 1305,255"/>
-                            <polygon points="1340,242 1324,288 1356,288"/>
-                        </g>
                     </svg>
                 </div>`;
             } else if (tripType === 'Cultural & Heritage') {
@@ -2072,17 +2010,10 @@
                     <svg viewBox="0 0 180 220" class="w-40 sm:w-52 absolute top-8 left-4 sm:left-10 opacity-[0.18] theme-sway">
                         <line x1="65" y1="0" x2="65" y2="48" stroke="#0369A1" stroke-width="2.5"/>
                         <ellipse cx="65" cy="82" rx="28" ry="34" fill="#F59E0B"/>
-                        <rect x="51" y="45" width="28" height="7" rx="3" fill="#0369A1"/>
-                        <rect x="51" y="113" width="28" height="7" rx="3" fill="#0369A1"/>
-                        <line x1="65" y1="120" x2="65" y2="148" stroke="#F59E0B" stroke-width="2.5"/>
                     </svg>
                     <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-56 absolute bottom-0 left-0 opacity-[0.18]">
                         <path d="M120,260 L120,165 A55,55 0 0,1 230,165 L230,260 Z" fill="#0284C7"/>
-                        <path d="M270,260 L270,165 A55,55 0 0,1 380,165 L380,260 Z" fill="#38BDF8"/>
                         <path d="M980,145 Q1130,115 1280,145 L1255,165 L1005,165 Z" fill="#0369A1"/>
-                        <rect x="1030" y="165" width="18" height="95" fill="#0284C7"/>
-                        <rect x="1121" y="165" width="18" height="95" fill="#0284C7"/>
-                        <rect x="1212" y="165" width="18" height="95" fill="#0284C7"/>
                         <rect x="0" y="235" width="1440" height="25" fill="#7DD3FC"/>
                     </svg>
                 </div>`;
@@ -2091,18 +2022,10 @@
                 <div class="w-full h-full relative" style="background: linear-gradient(180deg, rgba(255,255,255,0.72) 0%, rgba(240,249,255,0.55) 100%);">
                     <svg viewBox="0 0 220 220" class="w-48 sm:w-60 absolute bottom-10 left-4 sm:left-12 opacity-[0.18] theme-float-1">
                         <path d="M40 120 Q110 120 180 120 Q170 185 110 185 Q50 185 40 120 Z" fill="#0EA5E9"/>
-                        <rect x="78" y="183" width="64" height="10" rx="4" fill="#0369A1"/>
                         <line x1="35" y1="95" x2="185" y2="80" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
-                        <line x1="35" y1="106" x2="185" y2="96" stroke="#F59E0B" stroke-width="4" stroke-linecap="round"/>
-                        <path d="M85 68 Q78 50 88 35" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M115 64 Q108 46 118 30" fill="none" stroke="#38BDF8" stroke-width="3" stroke-linecap="round"/>
                     </svg>
                     <svg viewBox="0 0 200 200" class="w-44 sm:w-56 absolute top-14 right-6 sm:right-14 opacity-[0.18] theme-float-2">
-                        <circle cx="105" cy="95" r="58" fill="#FACC15"/>
-                        <circle cx="105" cy="95" r="48" fill="#FEF9C3"/>
-                        <circle cx="105" cy="95" r="42" fill="#FDE047"/>
-                        <line x1="105" y1="53" x2="105" y2="137" stroke="#FEF9C3" stroke-width="3"/>
-                        <line x1="63" y1="95" x2="147" y2="95" stroke="#FEF9C3" stroke-width="3"/>
+                        <circle cx="105" cy="95" r="58" fill="#FACC15"/><circle cx="105" cy="95" r="46" fill="#FEF9C3"/>
                     </svg>
                 </div>`;
             } else if (tripType === 'Wellness & Eco') {
@@ -2112,15 +2035,10 @@
                         <path d="M40 220 Q95 140 165 55" fill="none" stroke="#0D9488" stroke-width="5" stroke-linecap="round"/>
                         <ellipse cx="95" cy="145" rx="34" ry="16" transform="rotate(-35 95 145)" fill="#14B8A6"/>
                         <ellipse cx="132" cy="105" rx="32" ry="15" transform="rotate(-35 132 105)" fill="#2DD4BF"/>
-                        <ellipse cx="118" cy="162" rx="34" ry="16" transform="rotate(25 118 162)" fill="#0D9488"/>
-                        <ellipse cx="152" cy="122" rx="30" ry="14" transform="rotate(25 152 122)" fill="#14B8A6"/>
                     </svg>
                     <svg viewBox="0 0 240 200" class="w-48 sm:w-60 absolute bottom-10 right-4 sm:right-12 opacity-[0.18] theme-float-1">
                         <path d="M120 65 C102 95, 102 125, 120 140 C138 125, 138 95, 120 65 Z" fill="#38BDF8"/>
-                        <path d="M92 85 C82 110, 92 132, 115 140 C112 115, 105 98, 92 85 Z" fill="#7DD3FC"/>
-                        <path d="M148 85 C158 110, 148 132, 125 140 C128 115, 135 98, 148 85 Z" fill="#7DD3FC"/>
                         <ellipse cx="120" cy="154" rx="75" ry="12" fill="none" stroke="#0EA5E9" stroke-width="2.5"/>
-                        <ellipse cx="120" cy="154" rx="48" ry="7" fill="none" stroke="#38BDF8" stroke-width="2"/>
                     </svg>
                 </div>`;
             }
@@ -2130,7 +2048,7 @@
             container.classList.add('opacity-100');
         }
 
-        // --- Decide Which Screen to Render ---
+        // --- Screen Routing ---
         function renderActiveScreen() {
             const trip = state.tripData;
             if (!trip) return;
@@ -2143,13 +2061,7 @@
             headerInfo.classList.add('flex');
             document.getElementById('header-guest-name').textContent = state.guestName;
 
-            if (trip.status === 'ended') {
-                state.celebratedDoneScreen = false;
-                document.getElementById('voting-view').classList.add('hidden');
-                document.getElementById('vote-done-view').classList.add('hidden');
-                document.getElementById('final-view').classList.remove('hidden');
-                renderFinalScreen();
-            } else if (state.hasFinishedVoting) {
+            if (state.hasFinishedVoting) {
                 document.getElementById('voting-view').classList.add('hidden');
                 document.getElementById('final-view').classList.add('hidden');
                 document.getElementById('vote-done-view').classList.remove('hidden');
@@ -2158,6 +2070,12 @@
                     state.celebratedDoneScreen = true;
                     launchGangzzConfetti();
                 }
+            } else if (trip.status === 'ended' || state.directFinalMode) {
+                state.celebratedDoneScreen = false;
+                document.getElementById('voting-view').classList.add('hidden');
+                document.getElementById('vote-done-view').classList.add('hidden');
+                document.getElementById('final-view').classList.remove('hidden');
+                renderFinalScreen();
             } else {
                 state.celebratedDoneScreen = false;
                 document.getElementById('final-view').classList.add('hidden');
@@ -2165,12 +2083,10 @@
                 document.getElementById('voting-view').classList.remove('hidden');
                 renderVotingCalendarScreen();
             }
-            if (window.lucide) {
-                lucide.createIcons();
-            }
+            if (window.lucide) lucide.createIcons();
         }
 
-        // --- 3-Second Everywhere Confetti Celebration for FunnyTravelGangzz ---
+        // --- 3-Second Everywhere Confetti Celebration ---
         function launchGangzzConfetti() {
             if (typeof confetti !== 'function') return;
             const duration = 3000;
@@ -2186,32 +2102,13 @@
                     clearInterval(interval);
                     return;
                 }
-                confetti({
-                    particleCount: 16,
-                    angle: 55,
-                    spread: 65,
-                    origin: { x: 0, y: Math.random() * 0.5 + 0.3 },
-                    colors
-                });
-                confetti({
-                    particleCount: 16,
-                    angle: 125,
-                    spread: 65,
-                    origin: { x: 1, y: Math.random() * 0.5 + 0.3 },
-                    colors
-                });
-                confetti({
-                    particleCount: 14,
-                    spread: 360,
-                    startVelocity: 25,
-                    ticks: 60,
-                    origin: { x: Math.random() * 0.7 + 0.15, y: Math.random() * 0.4 + 0.1 },
-                    colors
-                });
+                confetti({ particleCount: 16, angle: 55, spread: 65, origin: { x: 0, y: Math.random() * 0.5 + 0.3 }, colors });
+                confetti({ particleCount: 16, angle: 125, spread: 65, origin: { x: 1, y: Math.random() * 0.5 + 0.3 }, colors });
+                confetti({ particleCount: 14, spread: 360, startVelocity: 25, ticks: 60, origin: { x: Math.random() * 0.7 + 0.15, y: Math.random() * 0.4 + 0.1 }, colors });
             }, 220);
         }
 
-        // --- Continuous Drag-Across-Dates Engine (Pointer + Touch) ---
+        // --- Continuous Drag-Across-Dates Engine ---
         function computeAffectedDates(startStr, currentStr) {
             const trip = state.tripData;
             if (!trip || !startStr) return new Set();
@@ -2268,9 +2165,7 @@
                     const touch = e.touches[0];
                     const target = document.elementFromPoint(touch.clientX, touch.clientY);
                     const cell = target ? target.closest('[data-date]') : null;
-                    if (cell) {
-                        handleCellPointerMove(cell.getAttribute('data-date'));
-                    }
+                    if (cell) handleCellPointerMove(cell.getAttribute('data-date'));
                 }, { passive: false });
             }
 
@@ -2295,8 +2190,7 @@
         }
 
         function updateDragPreviewVisuals() {
-            const cells = document.querySelectorAll('#calendar-grid [data-date]');
-            cells.forEach(cell => {
+            document.querySelectorAll('#calendar-grid [data-date]').forEach(cell => {
                 const d = cell.getAttribute('data-date');
                 if (state.dragPreviewDates.has(d)) {
                     cell.classList.add('ring-4', state.brushMode === 'available' ? 'ring-baby-400' : 'ring-rose-400', 'scale-95', 'z-10');
@@ -2328,7 +2222,7 @@
             await updateTrip(state.tripCode, { votes });
         }
 
-        // --- Screen 2: Calendar Rendering & Chronological Ranking ---
+        // --- Screen 2: Calendar Rendering ---
         function setBrush(mode) {
             state.brushMode = mode;
             const availBtn = document.getElementById('brush-available-btn');
@@ -2345,13 +2239,8 @@
 
         function changeMonth(delta) {
             state.viewMonth += delta;
-            if (state.viewMonth > 11) {
-                state.viewMonth = 0;
-                state.viewYear++;
-            } else if (state.viewMonth < 0) {
-                state.viewMonth = 11;
-                state.viewYear--;
-            }
+            if (state.viewMonth > 11) { state.viewMonth = 0; state.viewYear++; }
+            else if (state.viewMonth < 0) { state.viewMonth = 11; state.viewYear--; }
             renderVotingCalendarScreen();
         }
 
@@ -2389,46 +2278,110 @@
             const trip = state.tripData;
             if (!trip) return;
             const actorId = getEffectiveActorId(trip);
+            const isFinalized = trip.status === 'ended';
+            const isCompare = isFinalized && trip.finalMode === 'compare' && trip.optionA && trip.optionB;
 
             document.getElementById('done-room-code').textContent = trip.code;
             document.getElementById('done-guest-name').textContent = state.guestName;
             document.getElementById('done-trip-title').textContent = trip.title;
 
-            const votes = trip.votes || {};
-            const myAvail = [];
-            const myUnavail = [];
-
-            Object.keys(votes).sort().forEach(dateStr => {
-                const choice = votes[dateStr]?.[actorId];
-                if (choice === 'available') myAvail.push(dateStr);
-                else if (choice === 'unavailable') myUnavail.push(dateStr);
-            });
-
-            document.getElementById('done-avail-count').textContent = myAvail.length;
-            document.getElementById('done-unavail-count').textContent = myUnavail.length;
-
-            document.getElementById('done-avail-list').innerHTML = myAvail.length
-                ? myAvail.map(d => `<span class="px-2.5 py-1 rounded-xl bg-white border border-baby-200">${formatShortDate(d)}</span>`).join('')
-                : `<span class="text-slate-400 font-normal">None marked</span>`;
-
-            document.getElementById('done-unavail-list').innerHTML = myUnavail.length
-                ? myUnavail.map(d => `<span class="px-2.5 py-1 rounded-xl bg-white border border-rose-200">${formatShortDate(d)}</span>`).join('')
-                : `<span class="text-slate-400 font-normal">None marked</span>`;
-
-            const guestCount = Object.keys(trip.guests || {}).length;
+            const calSummary = document.getElementById('done-calendar-summary');
+            const finalSummary = document.getElementById('done-final-summary');
+            const topHeading = document.getElementById('done-top-heading');
+            const topEl = document.getElementById('done-top-dates');
+            const guests = trip.guests || {};
+            const guestCount = Object.keys(guests).length;
             document.getElementById('done-voter-count').textContent = `${guestCount} Friend${guestCount === 1 ? '' : 's'}`;
 
-            const ranked = computeRankedChronologicalOptions();
-            const topEl = document.getElementById('done-top-dates');
-            if (ranked.length === 0) {
-                topEl.innerHTML = `<p class="text-xs text-slate-400">Waiting for friends to mark their available dates.</p>`;
+            if (isFinalized) {
+                calSummary.classList.add('hidden');
+                finalSummary.classList.remove('hidden');
+
+                const myRsvp = guests[actorId]?.finalRsvp;
+                const badgeEl = document.getElementById('done-final-choice-badge');
+                const datesEl = document.getElementById('done-final-choice-dates');
+
+                if (isCompare) {
+                    topHeading.textContent = 'Live Schedule Poll Standings';
+                    let optACount = 0, optBCount = 0, noCount = 0;
+                    Object.values(guests).forEach(g => {
+                        if (g.finalRsvp === 'optionA') optACount++;
+                        else if (g.finalRsvp === 'optionB') optBCount++;
+                        else if (g.finalRsvp === 'unavailable') noCount++;
+                    });
+
+                    if (myRsvp === 'optionA') {
+                        badgeEl.textContent = 'Option A ✓';
+                        datesEl.textContent = formatChronologicalSpan(trip.optionA.startDate, trip.optionA.endDate);
+                    } else if (myRsvp === 'optionB') {
+                        badgeEl.textContent = 'Option B ✓';
+                        datesEl.textContent = formatChronologicalSpan(trip.optionB.startDate, trip.optionB.endDate);
+                    } else {
+                        badgeEl.textContent = "Can't Go";
+                        datesEl.textContent = 'Hope you can join the next trip!';
+                    }
+
+                    topEl.innerHTML = `
+                        <div class="px-3 py-2 rounded-xl bg-baby-50 border border-baby-200 flex items-center justify-between text-xs font-bold">
+                            <span>Option A: ${formatChronologicalSpan(trip.optionA.startDate, trip.optionA.endDate)}</span>
+                            <span class="text-baby-700 font-extrabold">${optACount} vote${optACount === 1 ? '' : 's'}</span>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between text-xs font-bold">
+                            <span>Option B: ${formatChronologicalSpan(trip.optionB.startDate, trip.optionB.endDate)}</span>
+                            <span class="text-indigo-700 font-extrabold">${optBCount} vote${optBCount === 1 ? '' : 's'}</span>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs font-bold">
+                            <span>Can't Go</span>
+                            <span class="text-rose-700 font-extrabold">${noCount}</span>
+                        </div>`;
+                } else {
+                    topHeading.textContent = 'Live RSVP Count';
+                    let yesCount = 0, noCount = 0;
+                    Object.values(guests).forEach(g => {
+                        if (g.finalRsvp === 'available') yesCount++;
+                        else if (g.finalRsvp === 'unavailable') noCount++;
+                    });
+                    badgeEl.textContent = myRsvp === 'available' ? "Yes, I'm In! 🎉" : "Can't Go";
+                    datesEl.textContent = formatChronologicalSpan(trip.finalStartDate, trip.finalEndDate);
+                    topEl.innerHTML = `
+                        <div class="px-3 py-2 rounded-xl bg-baby-50 border border-baby-200 flex items-center justify-between text-xs font-bold">
+                            <span>Available</span><span class="text-baby-700 font-extrabold">${yesCount}</span>
+                        </div>
+                        <div class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs font-bold">
+                            <span>Can't Go</span><span class="text-rose-700 font-extrabold">${noCount}</span>
+                        </div>`;
+                }
             } else {
-                topEl.innerHTML = ranked.slice(0, 3).map((item, idx) => `
-                    <div class="px-3 py-2 rounded-xl bg-baby-50/70 border border-baby-200/80 flex items-center justify-between text-xs font-bold">
-                        <span class="text-slate-800">${idx + 1}. ${formatChronologicalSpan(item.startDate, item.endDate)}</span>
-                        <span class="text-baby-700 font-extrabold">${item.avail} Avail</span>
-                    </div>
-                `).join('');
+                calSummary.classList.remove('hidden');
+                finalSummary.classList.add('hidden');
+                topHeading.textContent = 'Current Top Group Dates';
+
+                const votes = trip.votes || {};
+                const myAvail = [];
+                const myUnavail = [];
+                Object.keys(votes).sort().forEach(dateStr => {
+                    const choice = votes[dateStr]?.[actorId];
+                    if (choice === 'available') myAvail.push(dateStr);
+                    else if (choice === 'unavailable') myUnavail.push(dateStr);
+                });
+
+                document.getElementById('done-avail-count').textContent = myAvail.length;
+                document.getElementById('done-unavail-count').textContent = myUnavail.length;
+                document.getElementById('done-avail-list').innerHTML = myAvail.length
+                    ? myAvail.map(d => `<span class="px-2.5 py-1 rounded-xl bg-white border border-baby-200">${formatShortDate(d)}</span>`).join('')
+                    : `<span class="text-slate-400 font-normal">None marked</span>`;
+                document.getElementById('done-unavail-list').innerHTML = myUnavail.length
+                    ? myUnavail.map(d => `<span class="px-2.5 py-1 rounded-xl bg-white border border-rose-200">${formatShortDate(d)}</span>`).join('')
+                    : `<span class="text-slate-400 font-normal">None marked</span>`;
+
+                const ranked = computeRankedChronologicalOptions();
+                topEl.innerHTML = ranked.length === 0
+                    ? `<p class="text-xs text-slate-400">Waiting for friends to mark their available dates.</p>`
+                    : ranked.slice(0, 3).map((item, idx) => `
+                        <div class="px-3 py-2 rounded-xl bg-baby-50/70 border border-baby-200/80 flex items-center justify-between text-xs font-bold">
+                            <span class="text-slate-800">${idx + 1}. ${formatChronologicalSpan(item.startDate, item.endDate)}</span>
+                            <span class="text-baby-700 font-extrabold">${item.avail} Avail</span>
+                        </div>`).join('');
             }
         }
 
@@ -2501,8 +2454,7 @@
                 const dayVotes = votes[dateStr] || {};
                 const myVote = dayVotes[actorId];
 
-                let availCount = 0;
-                let unavailCount = 0;
+                let availCount = 0, unavailCount = 0;
                 Object.values(dayVotes).forEach(v => {
                     if (v === 'available') availCount++;
                     else if (v === 'unavailable') unavailCount++;
@@ -2510,7 +2462,6 @@
 
                 let cellClasses = 'bg-white hover:bg-baby-50 border-baby-200/80 text-slate-800';
                 let badgeHtml = '';
-
                 if (myVote === 'available') {
                     cellClasses = 'bg-baby-500 hover:bg-baby-600 border-baby-600 text-white shadow-md shadow-baby-500/20';
                     badgeHtml = `<span class="text-[10px] font-extrabold leading-none">✓</span>`;
@@ -2522,24 +2473,18 @@
                 const todayBadge = isToday
                     ? `<span class="px-1.5 py-[1px] rounded-full text-[8px] sm:text-[9px] font-black uppercase tracking-wider leading-tight ${myVote ? 'bg-white text-baby-900' : 'bg-amber-400 text-slate-950'}">TODAY</span>`
                     : '';
-
                 const todayRing = isToday && !myVote ? 'border-amber-400 bg-amber-50/40' : '';
-                const isSelected = state.selectedDateStr === dateStr;
-                const ringClass = isSelected ? 'ring-2 ring-offset-1 ring-slate-900' : '';
+                const ringClass = state.selectedDateStr === dateStr ? 'ring-2 ring-offset-1 ring-slate-900' : '';
 
-                let groupIndicator = '';
-                if (availCount > 0 || unavailCount > 0) {
-                    groupIndicator = `
-                        <div class="flex items-center justify-center gap-1 mt-0.5 text-[10px] font-extrabold ${myVote ? 'text-white/95' : 'text-slate-500'}">
-                            ${availCount > 0 ? `<span>${availCount}✓</span>` : ''}
-                            ${unavailCount > 0 ? `<span class="${myVote ? 'text-white/80' : 'text-rose-500'}">${unavailCount}✕</span>` : ''}
-                        </div>
-                    `;
-                }
+                const groupIndicator = (availCount > 0 || unavailCount > 0)
+                    ? `<div class="flex items-center justify-center gap-1 mt-0.5 text-[10px] font-extrabold ${myVote ? 'text-white/95' : 'text-slate-500'}">
+                        ${availCount > 0 ? `<span>${availCount}✓</span>` : ''}
+                        ${unavailCount > 0 ? `<span class="${myVote ? 'text-white/80' : 'text-rose-500'}">${unavailCount}✕</span>` : ''}
+                       </div>`
+                    : '';
 
                 cellsHtml += `
-                    <button type="button"
-                        data-date="${dateStr}"
+                    <button type="button" data-date="${dateStr}"
                         onpointerdown="app.handleCellPointerDown(event, '${dateStr}')"
                         onpointerenter="app.handleCellPointerMove('${dateStr}')"
                         class="cal-cell rounded-2xl border-2 p-1 flex flex-col items-center justify-center relative ${cellClasses} ${todayRing} ${ringClass}">
@@ -2549,8 +2494,7 @@
                             ${badgeHtml}
                         </div>
                         ${groupIndicator}
-                    </button>
-                `;
+                    </button>`;
             }
 
             grid.innerHTML = cellsHtml;
@@ -2558,24 +2502,19 @@
             renderChronologicalLeaderboard();
 
             const guestEntries = Object.entries(guests);
-            if (state.selectedFriendId && !guests[state.selectedFriendId]) {
-                state.selectedFriendId = null;
-            }
+            if (state.selectedFriendId && !guests[state.selectedFriendId]) state.selectedFriendId = null;
             document.getElementById('voter-count-badge').textContent = `${guestEntries.length} Friend${guestEntries.length === 1 ? '' : 's'}`;
             document.getElementById('voting-friends-pills').innerHTML = guestEntries.map(([uid, g]) => {
                 const isSelected = state.selectedFriendId === uid;
                 const isSelf = uid === actorId;
-                const baseStyle = isSelf
-                    ? 'bg-baby-500 text-white border-baby-600'
-                    : 'bg-baby-50 hover:bg-baby-100 text-baby-900 border-baby-200';
+                const baseStyle = isSelf ? 'bg-baby-500 text-white border-baby-600' : 'bg-baby-50 hover:bg-baby-100 text-baby-900 border-baby-200';
                 const activeRing = isSelected ? 'ring-2 ring-offset-1 ring-slate-900 scale-[1.03]' : '';
                 return `
                     <button type="button" onclick="app.selectFriendToInspect('${uid}')"
                         class="px-2.5 py-1 rounded-full border text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-all active:scale-95 ${baseStyle} ${activeRing}">
                         <span>${escapeHtml(g.name)}</span>
                         ${g.doneVoting ? '<span class="text-[10px]">✓</span>' : ''}
-                    </button>
-                `;
+                    </button>`;
             }).join('');
 
             renderFriendVoteInspector();
@@ -2599,9 +2538,7 @@
             const friendId = state.selectedFriendId;
             const friendName = trip.guests[friendId].name || 'Friend';
             const votes = trip.votes || {};
-            const availDates = [];
-            const unavailDates = [];
-
+            const availDates = [], unavailDates = [];
             Object.keys(votes).sort().forEach(dateStr => {
                 const choice = votes[dateStr]?.[friendId];
                 if (choice === 'available') availDates.push(dateStr);
@@ -2615,32 +2552,24 @@
                         <span class="w-2 h-2 rounded-full bg-baby-500 shrink-0"></span>
                         <p class="font-display font-extrabold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(friendName)}'s Selected Dates</p>
                     </div>
-                    <button type="button" onclick="app.selectFriendToInspect('${friendId}')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-baby-100 border border-baby-200 text-[11px] font-bold text-slate-500 hover:text-slate-800 transition-colors">
-                        Close
-                    </button>
+                    <button type="button" onclick="app.selectFriendToInspect('${friendId}')" class="px-2 py-0.5 rounded-lg bg-white hover:bg-baby-100 border border-baby-200 text-[11px] font-bold text-slate-500 hover:text-slate-800 transition-colors">Close</button>
                 </div>
                 <div class="space-y-2 text-xs">
                     <div>
                         <p class="text-[11px] font-extrabold text-baby-800 mb-1">Available (${availDates.length})</p>
                         <div class="flex flex-wrap gap-1.5">
-                            ${availDates.length
-                                ? availDates.map(d => `<button type="button" onclick="app.inspectDate('${d}')" class="px-2 py-1 rounded-xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-[11px] shadow-2xs transition-colors">${formatShortDate(d)}</button>`).join('')
-                                : `<span class="text-slate-400 text-[11px]">No available dates marked yet</span>`}
+                            ${availDates.length ? availDates.map(d => `<button type="button" onclick="app.inspectDate('${d}')" class="px-2 py-1 rounded-xl bg-baby-500 hover:bg-baby-600 text-white font-bold text-[11px] shadow-2xs transition-colors">${formatShortDate(d)}</button>`).join('') : `<span class="text-slate-400 text-[11px]">No available dates marked yet</span>`}
                         </div>
                     </div>
                     <div>
                         <p class="text-[11px] font-extrabold text-rose-700 mb-1">Not Available (${unavailDates.length})</p>
                         <div class="flex flex-wrap gap-1.5">
-                            ${unavailDates.length
-                                ? unavailDates.map(d => `<button type="button" onclick="app.inspectDate('${d}')" class="px-2 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-900 font-bold text-[11px] transition-colors">${formatShortDate(d)}</button>`).join('')
-                                : `<span class="text-slate-400 text-[11px]">None marked</span>`}
+                            ${unavailDates.length ? unavailDates.map(d => `<button type="button" onclick="app.inspectDate('${d}')" class="px-2 py-1 rounded-xl bg-rose-100 hover:bg-rose-200 border border-rose-200 text-rose-900 font-bold text-[11px] transition-colors">${formatShortDate(d)}</button>`).join('') : `<span class="text-slate-400 text-[11px]">None marked</span>`}
                         </div>
                     </div>
-                </div>
-            `;
+                </div>`;
         }
 
-        // --- Chronological Range & Window Calculation ---
         function computeRankedChronologicalOptions() {
             const trip = state.tripData;
             if (!trip) return [];
@@ -2652,44 +2581,23 @@
                 const n = trip.durationDays;
                 const candidateStarts = new Set();
                 allVotedDates.forEach(d => {
-                    for (let offset = 0; offset < n; offset++) {
-                        candidateStarts.add(addDaysToDateStr(d, -offset));
-                    }
+                    for (let offset = 0; offset < n; offset++) candidateStarts.add(addDaysToDateStr(d, -offset));
                 });
-
                 const windows = [];
                 Array.from(candidateStarts).sort().forEach(startStr => {
                     const endStr = addDaysToDateStr(startStr, n - 1);
                     const windowDates = [];
                     for (let i = 0; i < n; i++) windowDates.push(addDaysToDateStr(startStr, i));
-
                     const userSet = new Set();
                     windowDates.forEach(wd => Object.keys(votes[wd] || {}).forEach(uid => userSet.add(uid)));
-
-                    let fullAvailCount = 0;
-                    let anyUnavailCount = 0;
+                    let fullAvailCount = 0, anyUnavailCount = 0;
                     userSet.forEach(uid => {
-                        const isAvailEveryDay = windowDates.every(wd => votes[wd]?.[uid] === 'available');
-                        const isUnavailAnyDay = windowDates.some(wd => votes[wd]?.[uid] === 'unavailable');
-                        if (isAvailEveryDay) fullAvailCount++;
-                        if (isUnavailAnyDay) anyUnavailCount++;
+                        if (windowDates.every(wd => votes[wd]?.[uid] === 'available')) fullAvailCount++;
+                        if (windowDates.some(wd => votes[wd]?.[uid] === 'unavailable')) anyUnavailCount++;
                     });
-
-                    if (fullAvailCount > 0) {
-                        windows.push({
-                            startDate: startStr,
-                            endDate: endStr,
-                            avail: fullAvailCount,
-                            unavail: anyUnavailCount
-                        });
-                    }
+                    if (fullAvailCount > 0) windows.push({ startDate: startStr, endDate: endStr, avail: fullAvailCount, unavail: anyUnavailCount });
                 });
-
-                return windows.sort((a, b) =>
-                    b.avail - a.avail ||
-                    a.unavail - b.unavail ||
-                    a.startDate.localeCompare(b.startDate)
-                );
+                return windows.sort((a, b) => b.avail - a.avail || a.unavail - b.unavail || a.startDate.localeCompare(b.startDate));
             }
 
             const scoredDays = allVotedDates.map(dStr => {
@@ -2700,60 +2608,37 @@
                 });
                 return { dateStr: dStr, avail, unavail };
             }).filter(d => d.avail > 0);
-
             if (scoredDays.length === 0) return [];
 
             const mergedRanges = [];
-            let current = {
-                startDate: scoredDays[0].dateStr,
-                endDate: scoredDays[0].dateStr,
-                avail: scoredDays[0].avail,
-                unavail: scoredDays[0].unavail
-            };
-
+            let current = { startDate: scoredDays[0].dateStr, endDate: scoredDays[0].dateStr, avail: scoredDays[0].avail, unavail: scoredDays[0].unavail };
             for (let i = 1; i < scoredDays.length; i++) {
                 const item = scoredDays[i];
-                const expectedNext = addDaysToDateStr(current.endDate, 1);
-                if (item.dateStr === expectedNext && item.avail === current.avail) {
+                if (item.dateStr === addDaysToDateStr(current.endDate, 1) && item.avail === current.avail) {
                     current.endDate = item.dateStr;
                     current.unavail = Math.max(current.unavail, item.unavail);
                 } else {
                     mergedRanges.push(current);
-                    current = {
-                        startDate: item.dateStr,
-                        endDate: item.dateStr,
-                        avail: item.avail,
-                        unavail: item.unavail
-                    };
+                    current = { startDate: item.dateStr, endDate: item.dateStr, avail: item.avail, unavail: item.unavail };
                 }
             }
             mergedRanges.push(current);
-
-            return mergedRanges.sort((a, b) =>
-                b.avail - a.avail ||
-                a.unavail - b.unavail ||
-                a.startDate.localeCompare(b.startDate)
-            );
+            return mergedRanges.sort((a, b) => b.avail - a.avail || a.unavail - b.unavail || a.startDate.localeCompare(b.startDate));
         }
 
         function formatChronologicalSpan(startStr, endStr) {
             if (!startStr) return '';
             const safeEnd = !endStr || endStr < startStr ? startStr : endStr;
-            if (startStr === safeEnd) {
-                return formatPrettyDate(startStr);
-            }
-            return `${formatShortDate(startStr)} → ${formatPrettyDate(safeEnd)}`;
+            return startStr === safeEnd ? formatPrettyDate(startStr) : `${formatShortDate(startStr)} → ${formatPrettyDate(safeEnd)}`;
         }
 
         function renderChronologicalLeaderboard() {
             const ranked = computeRankedChronologicalOptions();
             const topListEl = document.getElementById('top-dates-list');
-
             if (ranked.length === 0) {
                 topListEl.innerHTML = `<p class="text-xs text-slate-400">No available dates marked yet. Drag across dates on the calendar!</p>`;
                 return;
             }
-
             topListEl.innerHTML = ranked.slice(0, 5).map((item, idx) => `
                 <button type="button" onclick="app.inspectDate('${item.startDate}')"
                     class="w-full p-2.5 rounded-2xl bg-baby-50/70 hover:bg-baby-100 border border-baby-200/80 flex items-center justify-between gap-2 text-left transition-all">
@@ -2765,8 +2650,7 @@
                         <span class="text-baby-700">${item.avail} Avail</span>
                         ${item.unavail > 0 ? `<span class="text-rose-500">${item.unavail} No</span>` : ''}
                     </div>
-                </button>
-            `).join('');
+                </button>`).join('');
         }
 
         function inspectDate(dateStr) {
@@ -2783,18 +2667,14 @@
                 container.innerHTML = `<p class="text-xs sm:text-sm text-slate-500">Tap or drag any date on the calendar to see who is available and who isn't.</p>`;
                 return;
             }
-
             const dayVotes = (state.tripData.votes || {})[state.selectedDateStr] || {};
             const guests = state.tripData.guests || {};
-            const availNames = [];
-            const unavailNames = [];
-
+            const availNames = [], unavailNames = [];
             Object.entries(dayVotes).forEach(([uid, status]) => {
                 const name = guests[uid]?.name || 'Friend';
                 if (status === 'available') availNames.push(name);
                 else if (status === 'unavailable') unavailNames.push(name);
             });
-
             container.innerHTML = `
                 <p class="font-display font-extrabold text-base text-slate-900 mb-2">${formatPrettyDate(state.selectedDateStr)}</p>
                 <div class="space-y-1.5 text-xs">
@@ -2806,18 +2686,237 @@
                         <span class="font-extrabold text-rose-700">Not Available (${unavailNames.length}):</span>
                         <span class="text-slate-700 font-medium">${unavailNames.length ? unavailNames.map(escapeHtml).join(', ') : 'None'}</span>
                     </div>
-                </div>
-            `;
+                </div>`;
         }
 
-        // --- Organizer-Only End Voting Modal & Final Trip State ---
+        // --- Self-Finalize Trip Modal (Single OR Compare 2 Schedules + PDF Plan) ---
+        function openSelfFinalizeModal() {
+            if (!state.tripData || !isCurrentUserOrganizer()) {
+                showToast('Only the trip organizer can finalize the trip.', 'error');
+                return;
+            }
+            const ranked = computeRankedChronologicalOptions();
+            const defaultDays = state.tripData.durationDays || 2;
+            const defaultNights = state.tripData.durationNights ?? Math.max(0, defaultDays - 1);
+            document.getElementById('sf-days-input').value = defaultDays;
+            document.getElementById('sf-nights-input').value = defaultNights;
+
+            const startA = ranked[0]?.startDate || getTodayStr();
+            const startB = ranked[1]?.startDate || addDaysToDateStr(startA, 1);
+            document.getElementById('sf-start-input').value = startA;
+            document.getElementById('sf-opt-a-start').value = startA;
+            document.getElementById('sf-opt-b-start').value = startB;
+
+            setSelfFinalizeMode('single');
+            updateSelfFinalizePreview(false);
+            const modal = document.getElementById('self-finalize-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeSelfFinalizeModal() {
+            const modal = document.getElementById('self-finalize-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setSelfFinalizeMode(mode) {
+            state.selfFinalizeMode = mode;
+            const singleBtn = document.getElementById('sf-mode-single-btn');
+            const compareBtn = document.getElementById('sf-mode-compare-btn');
+            const singleFields = document.getElementById('sf-single-fields');
+            const compareFields = document.getElementById('sf-compare-fields');
+
+            if (mode === 'compare') {
+                compareBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-xs';
+                singleBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition-all text-slate-600 hover:text-baby-800';
+                singleFields.classList.add('hidden');
+                compareFields.classList.remove('hidden');
+            } else {
+                singleBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-baby-500 text-white shadow-xs';
+                compareBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition-all text-slate-600 hover:text-indigo-800';
+                compareFields.classList.add('hidden');
+                singleFields.classList.remove('hidden');
+            }
+            updateSelfFinalizePreview(false);
+        }
+
+        function updateSelfFinalizePreview(syncNights) {
+            const daysInput = document.getElementById('sf-days-input');
+            const nightsInput = document.getElementById('sf-nights-input');
+            const days = Math.max(1, parseInt(daysInput.value, 10) || 1);
+            if (syncNights) nightsInput.value = Math.max(0, days - 1);
+            const nights = Math.max(0, parseInt(nightsInput.value, 10) || 0);
+            const lenText = `${days} Day${days > 1 ? 's' : ''} / ${nights} Night${nights !== 1 ? 's' : ''}`;
+
+            const sSingle = document.getElementById('sf-start-input').value;
+            document.getElementById('sf-single-preview').textContent = sSingle
+                ? `${formatChronologicalSpan(sSingle, addDaysToDateStr(sSingle, days - 1))} (${lenText})`
+                : 'Pick a start date';
+
+            const sA = document.getElementById('sf-opt-a-start').value;
+            document.getElementById('sf-opt-a-preview').textContent = sA
+                ? `${formatChronologicalSpan(sA, addDaysToDateStr(sA, days - 1))} • ${lenText}`
+                : '';
+
+            const sB = document.getElementById('sf-opt-b-start').value;
+            document.getElementById('sf-opt-b-preview').textContent = sB
+                ? `${formatChronologicalSpan(sB, addDaysToDateStr(sB, days - 1))} • ${lenText}`
+                : '';
+        }
+
+        function prefillTopTwoSchedules() {
+            const ranked = computeRankedChronologicalOptions();
+            if (ranked.length >= 2) {
+                document.getElementById('sf-opt-a-start').value = ranked[0].startDate;
+                document.getElementById('sf-opt-b-start').value = ranked[1].startDate;
+                showToast('Filled top 2 most voted start dates!', 'success');
+            } else if (ranked.length === 1) {
+                document.getElementById('sf-opt-a-start').value = ranked[0].startDate;
+                document.getElementById('sf-opt-b-start').value = addDaysToDateStr(ranked[0].startDate, 1);
+                showToast('Filled top voted date + next day as Option B.', 'info');
+            } else {
+                const today = getTodayStr();
+                document.getElementById('sf-opt-a-start').value = today;
+                document.getElementById('sf-opt-b-start').value = addDaysToDateStr(today, 1);
+                showToast('No calendar votes yet — filled default dates.', 'info');
+            }
+            updateSelfFinalizePreview(false);
+        }
+
+        function convertGoogleLinkToPdfUrl(rawUrl) {
+            if (!rawUrl) return null;
+            const url = rawUrl.trim();
+            const sheetMatch = url.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+            if (sheetMatch) return `https://docs.google.com/spreadsheets/d/${sheetMatch[1]}/export?format=pdf`;
+            const docMatch = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+            if (docMatch) return `https://docs.google.com/document/d/${docMatch[1]}/export?format=pdf`;
+            const slideMatch = url.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+            if (slideMatch) return `https://docs.google.com/presentation/d/${slideMatch[1]}/export/pdf`;
+            return url;
+        }
+
+        function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result);
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function confirmSelfFinalize(e) {
+            e.preventDefault();
+            if (!isCurrentUserOrganizer() || !state.tripData) return;
+
+            const days = Math.max(1, parseInt(document.getElementById('sf-days-input').value, 10) || 1);
+            const nights = Math.max(0, parseInt(document.getElementById('sf-nights-input').value, 10) || 0);
+            const planLinkRaw = document.getElementById('sf-plan-link-input').value.trim();
+            const planFile = document.getElementById('sf-plan-file-input').files?.[0];
+
+            let tripPlan = state.tripData.tripPlan || null;
+            if (planFile) {
+                if (planFile.size > 700 * 1024) {
+                    showToast('File too large for quick sync (max 700KB). Please paste a Google Sheets/Drive link instead!', 'error');
+                    return;
+                }
+                const dataUrl = await readFileAsDataUrl(planFile);
+                tripPlan = { name: planFile.name, url: dataUrl, sourceNote: 'Uploaded file' };
+            } else if (planLinkRaw) {
+                const pdfUrl = convertGoogleLinkToPdfUrl(planLinkRaw);
+                tripPlan = {
+                    name: `${state.tripCode}_Trip_Plan.pdf`,
+                    url: pdfUrl,
+                    sourceNote: planLinkRaw.includes('docs.google.com') ? 'Auto-converted from Google Sheets / Docs to PDF' : 'Linked Trip Plan'
+                };
+            }
+
+            const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
+            Object.keys(guests).forEach(uid => { guests[uid].finalRsvp = null; });
+
+            if (state.selfFinalizeMode === 'compare') {
+                const startA = document.getElementById('sf-opt-a-start').value;
+                const startB = document.getElementById('sf-opt-b-start').value;
+                if (!startA || !startB) {
+                    showToast('Please select start dates for both Option A and Option B.', 'error');
+                    return;
+                }
+                await updateTrip(state.tripCode, {
+                    status: 'ended',
+                    finalMode: 'compare',
+                    durationDays: days,
+                    durationNights: nights,
+                    finalStartDate: startA,
+                    finalEndDate: addDaysToDateStr(startA, days - 1),
+                    optionA: { startDate: startA, endDate: addDaysToDateStr(startA, days - 1), days, nights },
+                    optionB: { startDate: startB, endDate: addDaysToDateStr(startB, days - 1), days, nights },
+                    tripPlan,
+                    guests
+                });
+            } else {
+                const start = document.getElementById('sf-start-input').value;
+                if (!start) {
+                    showToast('Please select a start date.', 'error');
+                    return;
+                }
+                await updateTrip(state.tripCode, {
+                    status: 'ended',
+                    finalMode: 'single',
+                    durationDays: days,
+                    durationNights: nights,
+                    finalStartDate: start,
+                    finalEndDate: addDaysToDateStr(start, days - 1),
+                    optionA: null,
+                    optionB: null,
+                    tripPlan,
+                    guests
+                });
+            }
+
+            closeSelfFinalizeModal();
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 65, origin: { y: 0.6 } });
+            showToast('Trip finalized & published! Share the Finalized Link.', 'success');
+        }
+
+        function openTripPlanViewer() {
+            const plan = state.tripData?.tripPlan;
+            if (!plan || !plan.url) return;
+            document.getElementById('pdf-viewer-title').textContent = plan.name || 'Trip Plan (PDF)';
+            document.getElementById('pdf-viewer-subtitle').textContent = plan.sourceNote || '';
+            document.getElementById('pdf-viewer-iframe').src = plan.url;
+            const modal = document.getElementById('trip-plan-viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function closeTripPlanViewer() {
+            document.getElementById('pdf-viewer-iframe').src = 'about:blank';
+            const modal = document.getElementById('trip-plan-viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function downloadTripPlanPdf() {
+            const plan = state.tripData?.tripPlan;
+            if (!plan || !plan.url) return;
+            const link = document.createElement('a');
+            link.href = plan.url;
+            link.download = plan.name || 'Trip_Plan.pdf';
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // --- Organizer End Voting Modal ---
         function openEndVotingModal() {
-            if (!state.tripData) return;
-            if (!isCurrentUserOrganizer()) {
+            if (!state.tripData || !isCurrentUserOrganizer()) {
                 showToast('Only the trip organizer can end the voting poll.', 'error');
                 return;
             }
-
             const ranked = computeRankedChronologicalOptions();
             const picksContainer = document.getElementById('modal-top-picks-container');
             const picksList = document.getElementById('modal-top-picks');
@@ -2829,16 +2928,12 @@
                         class="w-full px-3 py-2 rounded-xl bg-baby-50 hover:bg-baby-100 border border-baby-300 text-baby-900 text-xs font-bold flex items-center justify-between">
                         <span>${formatChronologicalSpan(r.startDate, r.endDate)}</span>
                         <span class="text-baby-700 font-extrabold">${r.avail} Available</span>
-                    </button>
-                `).join('');
+                    </button>`).join('');
                 prefillFinalRange(ranked[0].startDate, ranked[0].endDate);
             } else {
                 picksContainer.classList.add('hidden');
                 const today = getTodayStr();
-                const defaultEnd = state.tripData.durationDays
-                    ? addDaysToDateStr(today, state.tripData.durationDays - 1)
-                    : today;
-                prefillFinalRange(today, defaultEnd);
+                prefillFinalRange(today, state.tripData.durationDays ? addDaysToDateStr(today, state.tripData.durationDays - 1) : today);
             }
 
             const modal = document.getElementById('end-voting-modal');
@@ -2861,7 +2956,6 @@
             const endInput = document.getElementById('final-end-input');
             const startVal = startInput.value;
             if (!startVal) return;
-
             endInput.min = startVal;
             if (state.tripData?.durationDays && state.tripData.durationDays >= 1) {
                 endInput.value = addDaysToDateStr(startVal, state.tripData.durationDays - 1);
@@ -2878,15 +2972,11 @@
 
         async function confirmEndVoting(e) {
             e.preventDefault();
-            if (!isCurrentUserOrganizer()) {
-                showToast('Only the organizer can end the poll.', 'error');
-                return;
-            }
+            if (!isCurrentUserOrganizer()) return;
 
             const start = document.getElementById('final-start-input').value;
-            let end = document.getElementById('final-end-input').value || start;
+            const end = document.getElementById('final-end-input').value || start;
             if (!start || !state.tripData) return;
-
             if (end < start) {
                 showToast('End date must be on or after the start date.', 'error');
                 return;
@@ -2895,8 +2985,7 @@
             const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
             const votes = state.tripData.votes || {};
             const finalRangeDates = [];
-            let cur = start;
-            let guard = 0;
+            let cur = start, guard = 0;
             while (cur <= end && guard < 60) {
                 finalRangeDates.push(cur);
                 cur = addDaysToDateStr(cur, 1);
@@ -2914,431 +3003,28 @@
 
             await updateTrip(state.tripCode, {
                 status: 'ended',
+                finalMode: 'single',
                 finalStartDate: start,
                 finalEndDate: end,
+                optionA: null,
+                optionB: null,
                 guests
             });
 
             closeEndVotingModal();
-            if (typeof confetti === 'function') {
-                confetti({ particleCount: 80, spread: 65, origin: { y: 0.6 } });
-            }
+            if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 65, origin: { y: 0.6 } });
             showToast('Voting ended! Final trip dates are now live.', 'success');
         }
 
         async function reopenVoting() {
             if (!state.tripData || !isCurrentUserOrganizer()) return;
+            state.directFinalMode = false;
             await updateTrip(state.tripCode, { status: 'voting' });
             showToast('Voting reopened!', 'info');
         }
 
-        // --- Organizer: Finalize the Trip Yourself (Custom Date + Duration + Optional Trip Plan to PDF) ---
-        function setSelfFinalizeMode(mode) {
-            state.selfFinalizeMode = mode === 'compare' ? 'compare' : 'single';
-            const singleBtn = document.getElementById('self-mode-single-btn');
-            const compareBtn = document.getElementById('self-mode-compare-btn');
-            const startALabel = document.getElementById('self-final-start-label');
-            const startBWrap = document.getElementById('self-final-start-b-wrap');
-            const startBInput = document.getElementById('self-final-start-b');
-            const quickPicks = document.getElementById('self-compare-quick-picks');
-            const previewALabel = document.getElementById('self-preview-a-label');
-            const previewBRow = document.getElementById('self-preview-b-row');
-
-            if (state.selfFinalizeMode === 'compare') {
-                compareBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-indigo-600 text-white shadow-xs';
-                singleBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition-all text-slate-600 hover:text-baby-900';
-                startALabel.textContent = 'Option A Start Date *';
-                startBWrap.classList.remove('hidden');
-                startBInput.required = true;
-                quickPicks.classList.remove('hidden');
-                previewALabel.textContent = 'Option A Preview';
-                previewBRow.classList.remove('hidden');
-                if (!startBInput.value) {
-                    const startA = document.getElementById('self-final-start').value || getTodayStr();
-                    startBInput.value = addDaysToDateStr(startA, 1);
-                }
-            } else {
-                singleBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition-all bg-baby-500 text-white shadow-xs';
-                compareBtn.className = 'py-2 px-3 rounded-xl text-xs font-extrabold transition-all text-slate-600 hover:text-baby-900';
-                startALabel.textContent = 'Start Date *';
-                startBWrap.classList.add('hidden');
-                startBInput.required = false;
-                quickPicks.classList.add('hidden');
-                previewALabel.textContent = 'Trip Dates Preview';
-                previewBRow.classList.add('hidden');
-            }
-            updateSelfFinalizePreview();
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function fillTopTwoVotedSchedules() {
-            const ranked = computeRankedChronologicalOptions();
-            const startInputA = document.getElementById('self-final-start');
-            const startInputB = document.getElementById('self-final-start-b');
-            if (ranked.length === 0) {
-                showToast('No voted dates yet — pick your own dates for Option A & B.', 'info');
-                return;
-            }
-            startInputA.value = ranked[0].startDate;
-            if (ranked.length >= 2) {
-                startInputB.value = ranked[1].startDate;
-                showToast('Filled top 2 most voted start dates!', 'success');
-            } else {
-                startInputB.value = addDaysToDateStr(ranked[0].startDate, 1);
-                showToast('Only 1 voted date found — filled Option B with the next day.', 'info');
-            }
-            updateSelfFinalizePreview();
-        }
-
-        function openFinalizeYourselfModal() {
-            if (!state.tripData || !isCurrentUserOrganizer()) {
-                showToast('Only the trip organizer can finalize the trip.', 'error');
-                return;
-            }
-            const startInput = document.getElementById('self-final-start');
-            const startInputB = document.getElementById('self-final-start-b');
-            const daysInput = document.getElementById('self-final-days');
-            const nightsInput = document.getElementById('self-final-nights');
-            const linkInput = document.getElementById('self-plan-link');
-            const fileInput = document.getElementById('self-plan-file');
-
-            if (!startInput.value) {
-                startInput.value = getTodayStr();
-            }
-            if (!startInputB.value) {
-                startInputB.value = addDaysToDateStr(startInput.value, 1);
-            }
-            if (state.tripData.durationDays && state.tripData.durationDays >= 1) {
-                daysInput.value = state.tripData.durationDays;
-                nightsInput.value = state.tripData.durationNights ?? Math.max(0, state.tripData.durationDays - 1);
-            }
-            linkInput.value = '';
-            fileInput.value = '';
-            setSelfFinalizeMode(state.tripData.finalMode === 'compare' ? 'compare' : 'single');
-
-            const modal = document.getElementById('finalize-yourself-modal');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-            if (window.lucide) lucide.createIcons();
-        }
-
-        function closeFinalizeYourselfModal() {
-            const modal = document.getElementById('finalize-yourself-modal');
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        }
-
-        function onSelfDaysInput() {
-            const d = parseInt(document.getElementById('self-final-days').value, 10);
-            if (!isNaN(d) && d >= 1) {
-                document.getElementById('self-final-nights').value = Math.max(0, d - 1);
-            }
-            updateSelfFinalizePreview();
-        }
-
-        function updateSelfFinalizePreview() {
-            const startVal = document.getElementById('self-final-start').value;
-            const startValB = document.getElementById('self-final-start-b').value;
-            const daysVal = Math.max(1, parseInt(document.getElementById('self-final-days').value, 10) || 1);
-            const nightsVal = Math.max(0, parseInt(document.getElementById('self-final-nights').value, 10) || 0);
-            const rangeEl = document.getElementById('self-final-range-preview');
-            const rangeBEl = document.getElementById('self-final-range-b-preview');
-            const durEl = document.getElementById('self-final-duration-preview');
-
-            if (startVal) {
-                const endVal = addDaysToDateStr(startVal, daysVal - 1);
-                rangeEl.textContent = formatChronologicalSpan(startVal, endVal);
-            } else {
-                rangeEl.textContent = 'Select a start date';
-            }
-            if (rangeBEl) {
-                if (startValB) {
-                    const endValB = addDaysToDateStr(startValB, daysVal - 1);
-                    rangeBEl.textContent = formatChronologicalSpan(startValB, endValB);
-                } else {
-                    rangeBEl.textContent = 'Select Option B start date';
-                }
-            }
-            durEl.textContent = `${daysVal} Day${daysVal > 1 ? 's' : ''} / ${nightsVal} Night${nightsVal !== 1 ? 's' : ''}`;
-        }
-
-        function convertGoogleSheetsOrDocsToPdfUrl(rawUrl) {
-            try {
-                const u = rawUrl.trim();
-                const sheetMatch = u.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
-                if (sheetMatch) {
-                    return `https://docs.google.com/spreadsheets/d/${sheetMatch[1]}/export?format=pdf`;
-                }
-                const docMatch = u.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
-                if (docMatch) {
-                    return `https://docs.google.com/document/d/${docMatch[1]}/export?format=pdf`;
-                }
-                return null;
-            } catch (e) {
-                return null;
-            }
-        }
-
-        function readFileAsDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(reader.error);
-                reader.readAsDataURL(file);
-            });
-        }
-
-        function readFileAsText(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = () => reject(reader.error);
-                reader.readAsText(file);
-            });
-        }
-
-        function generatePdfDataUrlFromText(title, dateSpan, durationText, bodyText, sourceLabel = '') {
-            if (!window.jspdf || !window.jspdf.jsPDF) return null;
-            const { jsPDF } = window.jspdf;
-            const docPdf = new jsPDF({ unit: 'pt', format: 'a4' });
-            const margin = 48;
-            const pageWidth = docPdf.internal.pageSize.getWidth();
-            const maxLineWidth = pageWidth - margin * 2;
-            let y = 56;
-
-            docPdf.setFont('helvetica', 'bold');
-            docPdf.setFontSize(18);
-            docPdf.setTextColor(12, 74, 110);
-            docPdf.text(String(title || 'Trip Plan'), margin, y);
-            y += 22;
-
-            docPdf.setFont('helvetica', 'normal');
-            docPdf.setFontSize(11);
-            docPdf.setTextColor(71, 85, 105);
-            docPdf.text(`Dates: ${dateSpan}  (${durationText})`, margin, y);
-            y += 16;
-
-            if (sourceLabel) {
-                docPdf.setTextColor(2, 132, 199);
-                const srcLines = docPdf.splitTextToSize(`Source: ${sourceLabel}`, maxLineWidth);
-                docPdf.text(srcLines, margin, y);
-                y += srcLines.length * 14 + 6;
-            }
-
-            docPdf.setDrawColor(186, 230, 253);
-            docPdf.line(margin, y, pageWidth - margin, y);
-            y += 20;
-
-            docPdf.setTextColor(30, 41, 59);
-            docPdf.setFontSize(10.5);
-            const lines = docPdf.splitTextToSize(String(bodyText || 'No additional plan text provided.'), maxLineWidth);
-            lines.forEach(line => {
-                if (y > 780) {
-                    docPdf.addPage();
-                    y = 56;
-                }
-                docPdf.text(line, margin, y);
-                y += 14;
-            });
-
-            return docPdf.output('datauristring');
-        }
-
-        function generatePdfDataUrlFromImage(imgDataUrl, title, dateSpan, durationText) {
-            if (!window.jspdf || !window.jspdf.jsPDF) return null;
-            const { jsPDF } = window.jspdf;
-            const docPdf = new jsPDF({ unit: 'pt', format: 'a4' });
-            const margin = 40;
-            const pageWidth = docPdf.internal.pageSize.getWidth();
-
-            docPdf.setFont('helvetica', 'bold');
-            docPdf.setFontSize(16);
-            docPdf.setTextColor(12, 74, 110);
-            docPdf.text(String(title || 'Trip Plan'), margin, 48);
-
-            docPdf.setFont('helvetica', 'normal');
-            docPdf.setFontSize(10.5);
-            docPdf.setTextColor(71, 85, 105);
-            docPdf.text(`Dates: ${dateSpan}  (${durationText})`, margin, 66);
-
-            const fmt = imgDataUrl.startsWith('data:image/png') ? 'PNG' : 'JPEG';
-            docPdf.addImage(imgDataUrl, fmt, margin, 84, pageWidth - margin * 2, 0);
-            return docPdf.output('datauristring');
-        }
-
-        async function confirmFinalizeYourself(e) {
-            e.preventDefault();
-            if (!isCurrentUserOrganizer() || !state.tripData) {
-                showToast('Only the organizer can finalize the trip.', 'error');
-                return;
-            }
-
-            const start = document.getElementById('self-final-start').value;
-            const startB = document.getElementById('self-final-start-b').value;
-            const isCompare = state.selfFinalizeMode === 'compare';
-            const days = Math.max(1, parseInt(document.getElementById('self-final-days').value, 10) || 1);
-            const nights = Math.max(0, parseInt(document.getElementById('self-final-nights').value, 10) || 0);
-            if (!start) return;
-            if (isCompare && !startB) {
-                showToast('Please select a start date for Option B.', 'error');
-                return;
-            }
-
-            const end = addDaysToDateStr(start, days - 1);
-            const endB = isCompare ? addDaysToDateStr(startB, days - 1) : null;
-            const finalOptions = isCompare
-                ? [
-                    { id: 'A', startDate: start, endDate: end },
-                    { id: 'B', startDate: startB, endDate: endB }
-                ]
-                : null;
-            const dateSpan = isCompare
-                ? `Option A: ${formatChronologicalSpan(start, end)} | Option B: ${formatChronologicalSpan(startB, endB)}`
-                : formatChronologicalSpan(start, end);
-            const durationText = `${days} Day${days > 1 ? 's' : ''} / ${nights} Night${nights !== 1 ? 's' : ''}`;
-
-            const rawLink = document.getElementById('self-plan-link').value.trim();
-            const fileInput = document.getElementById('self-plan-file');
-            const attachedFile = fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
-
-            let tripPlan = state.tripData.tripPlan || null;
-
-            const submitBtn = document.getElementById('self-finalize-submit-btn');
-            const oldBtnText = submitBtn.textContent;
-            submitBtn.disabled = true;
-            submitBtn.textContent = 'Publishing...';
-
-            try {
-                if (attachedFile) {
-                    if (attachedFile.size > 750 * 1024 && useCloud) {
-                        showToast('File is over 750KB — please attach a smaller file or paste a Google Sheets link for cloud sync.', 'error');
-                        return;
-                    }
-                    const baseName = attachedFile.name.replace(/\.[^.]+$/, '') + '.pdf';
-                    if (attachedFile.type === 'application/pdf' || attachedFile.name.toLowerCase().endsWith('.pdf')) {
-                        const pdfData = await readFileAsDataUrl(attachedFile);
-                        tripPlan = { type: 'pdf', name: attachedFile.name, pdfDataUrl: pdfData, originalUrl: '' };
-                    } else if (attachedFile.type.startsWith('image/')) {
-                        const imgData = await readFileAsDataUrl(attachedFile);
-                        const pdfData = generatePdfDataUrlFromImage(imgData, state.tripData.title, dateSpan, durationText) || imgData;
-                        tripPlan = { type: 'pdf', name: baseName, pdfDataUrl: pdfData, originalUrl: '' };
-                    } else if (attachedFile.type.startsWith('text/') || /\.(csv|txt)$/i.test(attachedFile.name)) {
-                        const txt = await readFileAsText(attachedFile);
-                        const pdfData = generatePdfDataUrlFromText(state.tripData.title, dateSpan, durationText, txt, attachedFile.name);
-                        tripPlan = { type: 'pdf', name: baseName, pdfDataUrl: pdfData, originalUrl: '' };
-                    } else {
-                        const fallbackPdf = generatePdfDataUrlFromText(
-                            state.tripData.title,
-                            dateSpan,
-                            durationText,
-                            `Attached file: ${attachedFile.name}\n\nTip: Export spreadsheets/docs as PDF or paste a Google Sheets link for full formatted tables.`,
-                            attachedFile.name
-                        );
-                        tripPlan = { type: 'pdf', name: baseName, pdfDataUrl: fallbackPdf, originalUrl: '' };
-                    }
-                } else if (rawLink) {
-                    const pdfExportUrl = convertGoogleSheetsOrDocsToPdfUrl(rawLink);
-                    const pdfSummaryData = generatePdfDataUrlFromText(
-                        state.tripData.title,
-                        dateSpan,
-                        durationText,
-                        `This trip plan was linked by the organizer.\n\nOpen the link below or click Download PDF to save the full plan:\n${rawLink}`,
-                        pdfExportUrl || rawLink
-                    );
-                    tripPlan = {
-                        type: 'link',
-                        name: pdfExportUrl ? `${state.tripData.code}_Trip_Plan.pdf` : 'Trip_Plan.pdf',
-                        originalUrl: rawLink,
-                        pdfExportUrl: pdfExportUrl || '',
-                        pdfDataUrl: pdfSummaryData
-                    };
-                }
-
-                await updateTrip(state.tripCode, {
-                    status: 'ended',
-                    finalMode: isCompare ? 'compare' : 'single',
-                    finalOptions,
-                    finalStartDate: start,
-                    finalEndDate: end,
-                    durationDays: days,
-                    durationNights: nights,
-                    tripPlan
-                });
-
-                closeFinalizeYourselfModal();
-                if (typeof confetti === 'function') {
-                    confetti({ particleCount: 80, spread: 65, origin: { y: 0.6 } });
-                }
-                showToast('Trip finalized! Voters can now review the plan & vote Yes or No.', 'success');
-            } catch (err) {
-                console.error(err);
-                showToast('Could not publish trip plan. Please check the file or link.', 'error');
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = oldBtnText;
-            }
-        }
-
-        function toggleFinalPlanPreview() {
-            const wrapper = document.getElementById('final-plan-preview-wrapper');
-            const container = document.getElementById('final-plan-preview-container');
-            const btnText = document.getElementById('final-plan-preview-btn-text');
-            const plan = state.tripData?.tripPlan;
-            if (!plan) return;
-
-            const isHidden = wrapper.classList.contains('hidden');
-            if (!isHidden) {
-                wrapper.classList.add('hidden');
-                btnText.textContent = 'View PDF';
-                return;
-            }
-
-            wrapper.classList.remove('hidden');
-            btnText.textContent = 'Hide PDF';
-
-            if (plan.pdfExportUrl) {
-                container.innerHTML = `<iframe src="${escapeHtml(plan.pdfExportUrl)}" class="w-full h-full border-0" title="Trip Plan PDF"></iframe>`;
-            } else if (plan.pdfDataUrl) {
-                container.innerHTML = `<iframe src="${plan.pdfDataUrl}" class="w-full h-full border-0" title="Trip Plan PDF"></iframe>`;
-            } else if (plan.originalUrl) {
-                container.innerHTML = `<div class="w-full h-full flex flex-col items-center justify-center p-6 text-center gap-3">
-                    <p class="text-sm font-bold text-slate-700">External Trip Plan Link</p>
-                    <a href="${escapeHtml(plan.originalUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-baby-500 text-white text-xs font-bold">Open Plan Link</a>
-                </div>`;
-            }
-        }
-
-        function downloadFinalPlanPdf() {
-            const plan = state.tripData?.tripPlan;
-            if (!plan) return;
-
-            if (plan.pdfExportUrl) {
-                window.open(plan.pdfExportUrl, '_blank', 'noopener,noreferrer');
-                showToast('Downloading Google Sheets / Docs as PDF...', 'success');
-                return;
-            }
-
-            if (plan.pdfDataUrl) {
-                const a = document.createElement('a');
-                a.href = plan.pdfDataUrl;
-                a.download = plan.name || `${state.tripCode.toLowerCase()}_trip_plan.pdf`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
-                showToast('Trip plan PDF downloaded!', 'success');
-                return;
-            }
-
-            if (plan.originalUrl) {
-                window.open(plan.originalUrl, '_blank', 'noopener,noreferrer');
-            }
-        }
-
         function openDeleteTripModal() {
-            if (!state.tripData || !isCurrentUserOrganizer()) {
-                showToast('Only the trip organizer can delete this trip.', 'error');
-                return;
-            }
+            if (!state.tripData || !isCurrentUserOrganizer()) return;
             document.getElementById('delete-modal-code').textContent = state.tripCode;
             const modal = document.getElementById('delete-trip-modal');
             modal.classList.remove('hidden');
@@ -3356,20 +3042,12 @@
             const code = state.tripCode;
             if (!code || !isCurrentUserOrganizer()) return;
 
-            if (state.unsubscribe) {
-                state.unsubscribe();
-                state.unsubscribe = null;
-            }
-
+            if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
             deleteLocalTrip(code);
             delete state.localStore[code];
 
             if (useCloud && db && state.userId) {
-                try {
-                    await deleteDoc(getTripRef(code));
-                } catch (err) {
-                    console.error('Error deleting cloud trip:', err);
-                }
+                try { await deleteDoc(getTripRef(code)); } catch (err) { console.error(err); }
             }
 
             closeDeleteTripModal();
@@ -3379,76 +3057,120 @@
         }
 
         // --- Screen 3: Post-Voting Final RSVP ---
+        // Supports multi-select in 2-schedule mode: 'optionA', 'optionB', 'both', 'unavailable', or null
         async function submitFinalRsvp(choice) {
             if (!state.tripData || !state.userId) return;
             const actorId = getEffectiveActorId();
             const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
+            const currentRsvp = guests[actorId]?.finalRsvp || null;
+            const isCompare = state.tripData.finalMode === 'compare' || (state.tripData.optionA && state.tripData.optionB);
+
+            let nextRsvp = choice;
+            if (isCompare && (choice === 'optionA' || choice === 'optionB')) {
+                const hasA = currentRsvp === 'optionA' || currentRsvp === 'both';
+                const hasB = currentRsvp === 'optionB' || currentRsvp === 'both';
+                let nextA = hasA;
+                let nextB = hasB;
+
+                if (choice === 'optionA') nextA = !hasA;
+                if (choice === 'optionB') nextB = !hasB;
+
+                if (nextA && nextB) nextRsvp = 'both';
+                else if (nextA) nextRsvp = 'optionA';
+                else if (nextB) nextRsvp = 'optionB';
+                else nextRsvp = null;
+            } else if (isCompare && choice === 'unavailable') {
+                nextRsvp = currentRsvp === 'unavailable' ? null : 'unavailable';
+            }
+
             guests[actorId] = {
                 ...(guests[actorId] || {}),
                 name: state.guestName,
-                finalRsvp: choice
+                finalRsvp: nextRsvp
             };
             await updateTrip(state.tripCode, { guests });
-            showToast(choice === 'available' ? 'Marked as Available! 🎉' : 'Marked as Not Available', choice === 'available' ? 'success' : 'info');
+
+            const msg = nextRsvp === 'available'
+                ? 'Marked as Available! 🎉'
+                : nextRsvp === 'both'
+                    ? 'Voted for both Option A & Option B! 🎉'
+                    : nextRsvp === 'optionA'
+                        ? 'Voted for Option A! 🎉'
+                        : nextRsvp === 'optionB'
+                            ? 'Voted for Option B! 🎉'
+                            : nextRsvp === 'unavailable'
+                                ? 'Marked as Can\'t Go'
+                                : 'Vote cleared';
+            showToast(msg, nextRsvp === 'unavailable' || nextRsvp === null ? 'info' : 'success');
+        }
+
+        function finishFinalizedVote() {
+            state.hasFinishedVoting = true;
+            state.celebratedDoneScreen = false;
+            renderActiveScreen();
         }
 
         function renderFinalScreen() {
             const trip = state.tripData;
             const actorId = getEffectiveActorId(trip);
+            const isCompare = trip.finalMode === 'compare' && trip.optionA && trip.optionB;
+
             document.getElementById('final-trip-title').textContent = trip.title;
             document.getElementById('final-rsvp-prompt-name').textContent = state.guestName;
+            document.getElementById('final-compare-prompt-name').textContent = state.guestName;
+            document.getElementById('final-status-pill-text').textContent = isCompare
+                ? 'Vote Between 2 Schedules'
+                : 'Voting Ended • Final Trip Locked';
 
             const finalTypePill = document.getElementById('final-trip-type-pill');
-            const finalTypeText = document.getElementById('final-trip-type-text');
             if (trip.tripType) {
-                finalTypeText.textContent = trip.tripType;
+                document.getElementById('final-trip-type-text').textContent = trip.tripType;
                 finalTypePill.classList.remove('hidden');
             } else {
                 finalTypePill.classList.add('hidden');
             }
 
-            const safeEnd = !trip.finalEndDate || trip.finalEndDate < trip.finalStartDate
-                ? trip.finalStartDate
-                : trip.finalEndDate;
-            const isCompare = trip.finalMode === 'compare' && Array.isArray(trip.finalOptions) && trip.finalOptions.length === 2;
+            // Toggle Single vs Compare Mode UI
             const singleBox = document.getElementById('final-single-dates-box');
             const compareBox = document.getElementById('final-compare-dates-box');
-            const singleRsvp = document.getElementById('final-single-rsvp-controls');
-            const compareRsvp = document.getElementById('final-compare-rsvp-controls');
+            const singleControls = document.getElementById('final-single-rsvp-controls');
+            const compareControls = document.getElementById('final-compare-rsvp-controls');
             const rosterGrid = document.getElementById('final-roster-grid');
             const optBRosterCard = document.getElementById('final-optB-roster-card');
-            const yesHeading = document.getElementById('final-yes-heading');
-            const icsBtn = document.getElementById('final-download-ics-btn');
+            const yesLabel = document.getElementById('final-roster-yes-label');
+            const noLabel = document.getElementById('final-roster-no-label');
+            const icsBtn = document.getElementById('final-ics-btn');
 
             if (isCompare) {
-                const [optA, optB] = trip.finalOptions;
-                const durText = trip.durationDays >= 1
-                    ? `${trip.durationDays} Day${trip.durationDays > 1 ? 's' : ''} / ${trip.durationNights ?? Math.max(0, trip.durationDays - 1)} Night${(trip.durationNights ?? 0) !== 1 ? 's' : ''}`
-                    : '';
                 singleBox.classList.add('hidden');
                 compareBox.classList.remove('hidden');
-                singleRsvp.classList.add('hidden');
-                compareRsvp.classList.remove('hidden');
-                document.getElementById('final-compare-prompt-name').textContent = state.guestName;
-                document.getElementById('final-opt-a-dates').textContent = formatChronologicalSpan(optA.startDate, optA.endDate);
-                document.getElementById('final-opt-a-duration').textContent = durText;
-                document.getElementById('final-opt-b-dates').textContent = formatChronologicalSpan(optB.startDate, optB.endDate);
-                document.getElementById('final-opt-b-duration').textContent = durText;
-                rosterGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+                singleControls.classList.add('hidden');
+                compareControls.classList.remove('hidden');
                 optBRosterCard.classList.remove('hidden');
-                yesHeading.textContent = 'Option A';
+                rosterGrid.className = 'grid grid-cols-1 sm:grid-cols-3 gap-4';
+                yesLabel.textContent = 'Option A';
+                noLabel.textContent = "Can't Go";
                 icsBtn.classList.add('hidden');
+
+                const aLen = `${trip.optionA.days || trip.durationDays || 1} Day${(trip.optionA.days || 1) > 1 ? 's' : ''} / ${trip.optionA.nights ?? trip.durationNights ?? 0} Night${(trip.optionA.nights ?? 0) !== 1 ? 's' : ''}`;
+                const bLen = `${trip.optionB.days || trip.durationDays || 1} Day${(trip.optionB.days || 1) > 1 ? 's' : ''} / ${trip.optionB.nights ?? trip.durationNights ?? 0} Night${(trip.optionB.nights ?? 0) !== 1 ? 's' : ''}`;
+                document.getElementById('final-opt-a-dates').textContent = formatChronologicalSpan(trip.optionA.startDate, trip.optionA.endDate);
+                document.getElementById('final-opt-a-duration').textContent = aLen;
+                document.getElementById('final-opt-b-dates').textContent = formatChronologicalSpan(trip.optionB.startDate, trip.optionB.endDate);
+                document.getElementById('final-opt-b-duration').textContent = bLen;
             } else {
-                singleBox.classList.remove('hidden');
                 compareBox.classList.add('hidden');
-                singleRsvp.classList.remove('hidden');
-                compareRsvp.classList.add('hidden');
-                document.getElementById('final-trip-dates').textContent = formatChronologicalSpan(trip.finalStartDate, safeEnd);
-                rosterGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+                singleBox.classList.remove('hidden');
+                compareControls.classList.add('hidden');
+                singleControls.classList.remove('hidden');
                 optBRosterCard.classList.add('hidden');
-                yesHeading.textContent = 'Available';
+                rosterGrid.className = 'grid grid-cols-1 sm:grid-cols-2 gap-4';
+                yesLabel.textContent = 'Available';
+                noLabel.textContent = 'Not Available';
                 icsBtn.classList.remove('hidden');
 
+                const safeEnd = !trip.finalEndDate || trip.finalEndDate < trip.finalStartDate ? trip.finalStartDate : trip.finalEndDate;
+                document.getElementById('final-trip-dates').textContent = formatChronologicalSpan(trip.finalStartDate, safeEnd);
                 const durEl = document.getElementById('final-trip-duration-label');
                 if (trip.durationDays && trip.durationDays >= 1) {
                     const nights = trip.durationNights ?? Math.max(0, trip.durationDays - 1);
@@ -3459,20 +3181,14 @@
                 }
             }
 
-            // Show optional Trip Plan PDF Card if organizer attached a file or link
-            const planCard = document.getElementById('final-trip-plan-card');
-            const planPreviewWrap = document.getElementById('final-plan-preview-wrapper');
-            const planPreviewBtnText = document.getElementById('final-plan-preview-btn-text');
-            if (trip.tripPlan && (trip.tripPlan.pdfDataUrl || trip.tripPlan.pdfExportUrl || trip.tripPlan.originalUrl)) {
-                planCard.classList.remove('hidden');
-                document.getElementById('final-plan-name').textContent = trip.tripPlan.name || 'Trip Plan.pdf';
-                document.getElementById('final-plan-meta').textContent = trip.tripPlan.pdfExportUrl
-                    ? 'Auto-converted from Google Sheets / Docs to PDF'
-                    : (trip.tripPlan.originalUrl ? 'Linked plan — ready to view & download as PDF' : 'Attached trip plan PDF');
-                planPreviewWrap.classList.add('hidden');
-                planPreviewBtnText.textContent = 'View PDF';
+            // Trip Plan PDF Box
+            const pdfBox = document.getElementById('final-plan-pdf-box');
+            if (trip.tripPlan && trip.tripPlan.url) {
+                document.getElementById('final-plan-filename').textContent = trip.tripPlan.name || 'Trip_Plan.pdf';
+                document.getElementById('final-plan-source-note').textContent = trip.tripPlan.sourceNote || '';
+                pdfBox.classList.remove('hidden');
             } else {
-                planCard.classList.add('hidden');
+                pdfBox.classList.add('hidden');
             }
 
             const reopenBtn = document.getElementById('organizer-reopen-btn');
@@ -3487,23 +3203,57 @@
 
             const guests = trip.guests || {};
             const myRsvp = guests[actorId]?.finalRsvp;
+            const finishWrap = document.getElementById('final-finish-vote-container');
+            if (finishWrap) {
+                if (myRsvp) finishWrap.classList.remove('hidden');
+                else finishWrap.classList.add('hidden');
+            }
 
             const yesBtn = document.getElementById('final-rsvp-yes-btn');
             const noBtn = document.getElementById('final-rsvp-no-btn');
-            const optABtn = document.getElementById('final-rsvp-optA-btn');
-            const optBBtn = document.getElementById('final-rsvp-optB-btn');
+            const optABtn = document.getElementById('final-opt-a-btn');
+            const optBBtn = document.getElementById('final-opt-b-btn');
+            const optABadge = document.getElementById('final-opt-a-badge');
+            const optBBadge = document.getElementById('final-opt-b-badge');
             const neitherBtn = document.getElementById('final-rsvp-neither-btn');
 
+            // Multi-select state check for Option A and Option B
+            const selectedA = myRsvp === 'optionA' || myRsvp === 'both';
+            const selectedB = myRsvp === 'optionB' || myRsvp === 'both';
+
             if (isCompare) {
-                optABtn.className = myRsvp === 'optionA'
-                    ? 'py-3.5 px-2.5 rounded-2xl border-2 border-baby-600 bg-baby-500 text-white shadow-lg shadow-baby-500/25 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1 scale-[1.02]'
-                    : 'py-3.5 px-2.5 rounded-2xl border-2 border-baby-300 bg-baby-50 hover:bg-baby-100 text-baby-900 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1';
-                optBBtn.className = myRsvp === 'optionB'
-                    ? 'py-3.5 px-2.5 rounded-2xl border-2 border-indigo-600 bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1 scale-[1.02]'
-                    : 'py-3.5 px-2.5 rounded-2xl border-2 border-indigo-300 bg-indigo-50 hover:bg-indigo-100 text-indigo-900 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1';
+                optABtn.className = selectedA
+                    ? 'p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-baby-500 to-sky-600 border-2 border-baby-700 text-white text-center transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center justify-center gap-1 shadow-xl shadow-baby-500/30 ring-2 ring-baby-300 scale-[1.02]'
+                    : 'p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-baby-100 via-baby-50 to-sky-100 border-2 border-baby-300 hover:border-baby-500 text-baby-900 text-center transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center justify-center gap-1 shadow-xs';
+                optBBtn.className = selectedB
+                    ? 'p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-600 to-indigo-700 border-2 border-indigo-800 text-white text-center transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center justify-center gap-1 shadow-xl shadow-indigo-600/30 ring-2 ring-indigo-300 scale-[1.02]'
+                    : 'p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-indigo-100 via-indigo-50 to-sky-100 border-2 border-indigo-300 hover:border-indigo-500 text-indigo-950 text-center transition-all cursor-pointer active:scale-[0.98] flex flex-col items-center justify-center gap-1 shadow-xs';
+
+                document.getElementById('final-opt-a-dates').className = selectedA
+                    ? 'font-display font-extrabold text-base sm:text-lg text-white leading-snug'
+                    : 'font-display font-extrabold text-base sm:text-lg text-baby-900 leading-snug';
+                document.getElementById('final-opt-a-duration').className = selectedA
+                    ? 'text-[11px] font-bold text-white/90'
+                    : 'text-[11px] font-bold text-baby-700';
+                optABadge.className = selectedA
+                    ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-baby-700 text-[10px] font-extrabold uppercase tracking-wider mb-0.5'
+                    : 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-baby-600 text-white text-[10px] font-extrabold uppercase tracking-wider mb-0.5';
+                optABadge.textContent = selectedA ? '✓ Option A (Your Vote)' : 'Option A';
+
+                document.getElementById('final-opt-b-dates').className = selectedB
+                    ? 'font-display font-extrabold text-base sm:text-lg text-white leading-snug'
+                    : 'font-display font-extrabold text-base sm:text-lg text-indigo-950 leading-snug';
+                document.getElementById('final-opt-b-duration').className = selectedB
+                    ? 'text-[11px] font-bold text-white/90'
+                    : 'text-[11px] font-bold text-indigo-700';
+                optBBadge.className = selectedB
+                    ? 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white text-indigo-700 text-[10px] font-extrabold uppercase tracking-wider mb-0.5'
+                    : 'inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase tracking-wider mb-0.5';
+                optBBadge.textContent = selectedB ? '✓ Option B (Your Vote)' : 'Option B';
+
                 neitherBtn.className = myRsvp === 'unavailable'
-                    ? 'py-3.5 px-2.5 rounded-2xl border-2 border-rose-500 bg-rose-500 text-white shadow-lg shadow-rose-500/25 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1 scale-[1.02]'
-                    : 'py-3.5 px-2.5 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-800 font-display font-extrabold text-xs sm:text-sm transition-all flex flex-col items-center justify-center gap-1';
+                    ? 'w-full py-3 px-4 rounded-2xl border-2 border-rose-600 bg-rose-500 text-white shadow-lg shadow-rose-500/25 font-display font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 scale-[1.02]'
+                    : 'w-full py-3 px-4 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-800 font-display font-extrabold text-xs sm:text-sm transition-all flex items-center justify-center gap-2';
             } else if (myRsvp === 'available') {
                 yesBtn.className = 'py-4 px-4 rounded-2xl border-2 border-baby-600 bg-baby-500 text-white shadow-lg shadow-baby-500/25 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1 scale-[1.02]';
                 noBtn.className = 'py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-rose-50 text-slate-600 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
@@ -3511,21 +3261,24 @@
                 noBtn.className = 'py-4 px-4 rounded-2xl border-2 border-rose-500 bg-rose-500 text-white shadow-lg shadow-rose-500/25 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1 scale-[1.02]';
                 yesBtn.className = 'py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-baby-50 text-slate-600 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
             } else {
-                yesBtn.className = 'py-4 px-4 rounded-2xl border-2 border-baby-300 bg-baby-50 hover:bg-baby-100 text-baby-900 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
-                noBtn.className = 'py-4 px-4 rounded-2xl border-2 border-rose-200 bg-rose-50/70 hover:bg-rose-100 text-rose-800 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
+                yesBtn.className = 'py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-baby-50 text-slate-700 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
+                noBtn.className = 'py-4 px-4 rounded-2xl border-2 border-slate-200 bg-white hover:bg-rose-50 text-slate-700 font-display font-extrabold text-sm sm:text-base transition-all flex flex-col items-center justify-center gap-1';
             }
 
+            // Build live roster lists (users who picked 'both' appear under both Option A and Option B)
             const availList = [];
             const optBList = [];
             const unavailList = [];
             Object.values(guests).forEach(g => {
+                const name = g?.name || 'Guest';
+                const rsvp = g?.finalRsvp;
                 if (isCompare) {
-                    if (g.finalRsvp === 'optionA') availList.push(g.name);
-                    else if (g.finalRsvp === 'optionB') optBList.push(g.name);
-                    else if (g.finalRsvp === 'unavailable') unavailList.push(g.name);
+                    if (rsvp === 'optionA' || rsvp === 'both') availList.push(rsvp === 'both' ? `${name} (Both)` : name);
+                    if (rsvp === 'optionB' || rsvp === 'both') optBList.push(rsvp === 'both' ? `${name} (Both)` : name);
+                    if (rsvp === 'unavailable') unavailList.push(name);
                 } else {
-                    if (g.finalRsvp === 'available') availList.push(g.name);
-                    else if (g.finalRsvp === 'unavailable') unavailList.push(g.name);
+                    if (rsvp === 'available') availList.push(name);
+                    else if (rsvp === 'unavailable') unavailList.push(name);
                 }
             });
 
@@ -3533,9 +3286,26 @@
             document.getElementById('final-optB-count').textContent = optBList.length;
             document.getElementById('final-no-count').textContent = unavailList.length;
 
+            if (isCompare) {
+                const pillA = document.getElementById('final-opt-a-votes-pill');
+                const pillB = document.getElementById('final-opt-b-votes-pill');
+                if (pillA) {
+                    pillA.textContent = `${availList.length} vote${availList.length === 1 ? '' : 's'}`;
+                    pillA.className = selectedA
+                        ? 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-extrabold border border-white/40'
+                        : 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 text-baby-800 text-[10px] font-extrabold border border-baby-200';
+                }
+                if (pillB) {
+                    pillB.textContent = `${optBList.length} vote${optBList.length === 1 ? '' : 's'}`;
+                    pillB.className = selectedB
+                        ? 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/25 text-white text-[10px] font-extrabold border border-white/40'
+                        : 'mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-white/80 text-indigo-800 text-[10px] font-extrabold border border-indigo-200';
+                }
+            }
+
             document.getElementById('final-yes-list').innerHTML = availList.length
                 ? availList.map(n => `<div class="px-3 py-2 rounded-xl bg-baby-50 border border-baby-200 flex items-center gap-2"><span class="text-baby-600">✓</span><span>${escapeHtml(n)}</span></div>`).join('')
-                : `<p class="text-xs text-slate-400 font-normal">No votes yet</p>`;
+                : `<p class="text-xs text-slate-400 font-normal">No one confirmed yet</p>`;
 
             document.getElementById('final-optB-list').innerHTML = optBList.length
                 ? optBList.map(n => `<div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center gap-2"><span class="text-indigo-600">✓</span><span>${escapeHtml(n)}</span></div>`).join('')
@@ -3546,8 +3316,8 @@
                 : `<p class="text-xs text-slate-400 font-normal">None</p>`;
         }
 
-        // --- Share & ICS Calendar Export ---
-        function buildTripShareUrl(forceFinal = false) {
+        // --- Share Links & ICS Export ---
+        function buildShareUrl(directFinal = false) {
             const trip = state.tripData;
             const metaPayload = encodeBase64Utf8({
                 title: trip.title,
@@ -3559,16 +3329,18 @@
                 durationNights: trip.durationNights ?? null,
                 startYear: trip.startYear,
                 startMonth: trip.startMonth,
-                status: forceFinal ? 'ended' : (trip.status || 'voting'),
+                status: trip.status || 'voting',
                 finalMode: trip.finalMode || 'single',
-                finalOptions: trip.finalOptions || null,
                 finalStartDate: trip.finalStartDate || null,
-                finalEndDate: trip.finalEndDate || null
+                finalEndDate: trip.finalEndDate || null,
+                optionA: trip.optionA || null,
+                optionB: trip.optionB || null,
+                tripPlan: trip.tripPlan || null
             });
 
             const params = new URLSearchParams();
             params.set('code', state.tripCode);
-            if (forceFinal) params.set('view', 'final');
+            if (directFinal) params.set('final', '1');
             if (metaPayload) params.set('d', metaPayload);
             if (activeFirebaseConfigObj) {
                 const cfgPayload = encodeBase64Utf8(activeFirebaseConfigObj);
@@ -3577,40 +3349,36 @@
             return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
         }
 
-        function copyShareLink() {
-            if (!state.tripCode || !state.tripData) return;
-            const trip = state.tripData;
-            const url = buildTripShareUrl(false);
-            const text = `Vote for our trip "${trip.title}" on FunnyTravelVotezz! Trip Code: ${state.tripCode} — ${url}`;
+        function copyTextToClipboard(text, successMsg) {
             const ta = document.createElement('textarea');
             ta.value = text;
             document.body.appendChild(ta);
             ta.select();
             try {
                 document.execCommand('copy');
-                showToast(`Copied Invite Link & Trip Code "${state.tripCode}"!`, 'success');
+                showToast(successMsg, 'success');
             } catch (e) {
                 showToast(`Trip Code: ${state.tripCode}`, 'info');
             }
             document.body.removeChild(ta);
         }
 
+        function copyShareLink() {
+            if (!state.tripCode || !state.tripData) return;
+            const url = buildShareUrl(false);
+            copyTextToClipboard(
+                `Vote for our trip "${state.tripData.title}" on FunnyTravelVotezz! Trip Code: ${state.tripCode} — ${url}`,
+                `Copied Invite Link & Trip Code "${state.tripCode}"!`
+            );
+        }
+
         function copyFinalizedLink() {
             if (!state.tripCode || !state.tripData) return;
-            const trip = state.tripData;
-            const url = buildTripShareUrl(true);
-            const text = `Our trip "${trip.title}" is finalized! Open the link directly to view the dates & vote: ${url}`;
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            try {
-                document.execCommand('copy');
-                showToast('Copied Finalized Link! Voters will jump straight to the final page.', 'success');
-            } catch (e) {
-                showToast(`Trip Code: ${state.tripCode}`, 'info');
-            }
-            document.body.removeChild(ta);
+            const url = buildShareUrl(true);
+            copyTextToClipboard(
+                `Our trip "${state.tripData.title}" is finalized! Open the link to vote & view the plan: ${url}`,
+                `Copied direct Finalized Link for "${state.tripCode}"!`
+            );
         }
 
         function downloadFinalICS() {
@@ -3693,16 +3461,16 @@
             editVoteFromDoneScreen,
             inspectDate,
             selectFriendToInspect,
-            openEndVotingModal,
-            openFinalizeYourselfModal,
-            closeFinalizeYourselfModal,
+            openSelfFinalizeModal,
+            closeSelfFinalizeModal,
             setSelfFinalizeMode,
-            fillTopTwoVotedSchedules,
-            onSelfDaysInput,
             updateSelfFinalizePreview,
-            confirmFinalizeYourself,
-            toggleFinalPlanPreview,
-            downloadFinalPlanPdf,
+            prefillTopTwoSchedules,
+            confirmSelfFinalize,
+            openTripPlanViewer,
+            closeTripPlanViewer,
+            downloadTripPlanPdf,
+            openEndVotingModal,
             prefillFinalRange,
             onModalStartDateChange,
             closeEndVotingModal,
@@ -3716,15 +3484,14 @@
             saveCustomFirebaseConfig,
             clearCustomFirebaseConfig,
             submitFinalRsvp,
+            finishFinalizedVote,
             copyShareLink,
             copyFinalizedLink,
             downloadFinalICS
         };
 
         window.addEventListener('DOMContentLoaded', () => {
-            if (window.lucide) {
-                lucide.createIcons();
-            }
+            if (window.lucide) lucide.createIcons();
             applySeasonalHeaderTheme();
             initAuth();
         });
