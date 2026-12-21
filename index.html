@@ -346,7 +346,7 @@
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Organizer Email *</label>
-                        <input type="email" id="org-email-input" required placeholder="quanvm2005@gmail.com"
+                        <input type="email" id="org-email-input" required placeholder="Enter organizer email"
                             class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
                         <p class="text-[11px] text-slate-400 mt-1">Restricted to the authorized organizer email only.</p>
                     </div>
@@ -435,7 +435,7 @@
                 <form onsubmit="app.handleOrganizerCheckResults(event)" class="space-y-4">
                     <div>
                         <label for="org-check-email" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">Organizer Email *</label>
-                        <input type="email" id="org-check-email" required placeholder="quanvm2005@gmail.com"
+                        <input type="email" id="org-check-email" required placeholder="Enter organizer email"
                             class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold text-slate-900 transition-all">
                     </div>
 
@@ -1026,6 +1026,10 @@
                     <p id="pdf-viewer-subtitle" class="text-[11px] text-slate-400 truncate"></p>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
+                    <a id="pdf-viewer-open-tab" href="#" target="_blank" rel="noopener noreferrer" class="hidden px-3 py-1.5 rounded-xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-xs font-bold items-center gap-1.5">
+                        <i data-lucide="external-link" class="w-3.5 h-3.5 text-baby-600"></i>
+                        <span class="hidden sm:inline">Open in Tab</span>
+                    </a>
                     <button type="button" onclick="app.downloadTripPlanPdf()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold flex items-center gap-1.5">
                         <i data-lucide="download" class="w-3.5 h-3.5"></i>
                         <span>Download</span>
@@ -1036,7 +1040,10 @@
                 </div>
             </div>
             <div class="flex-1 bg-slate-100 relative">
-                <iframe id="pdf-viewer-iframe" src="about:blank" class="w-full h-full border-0"></iframe>
+                <iframe id="pdf-viewer-iframe" src="about:blank" class="w-full h-full border-0" title="Trip Plan Viewer"></iframe>
+                <div id="pdf-viewer-image-wrap" class="hidden w-full h-full overflow-auto p-4 items-center justify-center">
+                    <img id="pdf-viewer-image" src="" alt="Trip Plan" class="max-w-full max-h-full rounded-xl shadow-md object-contain">
+                </div>
             </div>
         </div>
     </div>
@@ -2303,14 +2310,23 @@
 
                 if (isCompare) {
                     topHeading.textContent = 'Live Schedule Poll Standings';
-                    let optACount = 0, optBCount = 0, noCount = 0;
+                    const optANames = [];
+                    const optBNames = [];
+                    const noNames = [];
                     Object.values(guests).forEach(g => {
-                        if (g.finalRsvp === 'optionA') optACount++;
-                        else if (g.finalRsvp === 'optionB') optBCount++;
-                        else if (g.finalRsvp === 'unavailable') noCount++;
+                        const name = g?.name || 'Guest';
+                        if (g.finalRsvp === 'optionA') optANames.push(name);
+                        else if (g.finalRsvp === 'optionB') optBNames.push(name);
+                        else if (g.finalRsvp === 'both') {
+                            optANames.push(`${name} (Both)`);
+                            optBNames.push(`${name} (Both)`);
+                        } else if (g.finalRsvp === 'unavailable') noNames.push(name);
                     });
 
-                    if (myRsvp === 'optionA') {
+                    if (myRsvp === 'both') {
+                        badgeEl.textContent = 'Option A & Option B ✓ (Both!)';
+                        datesEl.textContent = `${formatChronologicalSpan(trip.optionA.startDate, trip.optionA.endDate)}  •  ${formatChronologicalSpan(trip.optionB.startDate, trip.optionB.endDate)}`;
+                    } else if (myRsvp === 'optionA') {
                         badgeEl.textContent = 'Option A ✓';
                         datesEl.textContent = formatChronologicalSpan(trip.optionA.startDate, trip.optionA.endDate);
                     } else if (myRsvp === 'optionB') {
@@ -2322,17 +2338,26 @@
                     }
 
                     topEl.innerHTML = `
-                        <div class="px-3 py-2 rounded-xl bg-baby-50 border border-baby-200 flex items-center justify-between text-xs font-bold">
-                            <span>Option A: ${formatChronologicalSpan(trip.optionA.startDate, trip.optionA.endDate)}</span>
-                            <span class="text-baby-700 font-extrabold">${optACount} vote${optACount === 1 ? '' : 's'}</span>
+                        <div class="px-3 py-2 rounded-xl bg-baby-50 border border-baby-200 text-xs font-bold space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span>Option A: ${formatChronologicalSpan(trip.optionA.startDate, trip.optionA.endDate)}</span>
+                                <span class="text-baby-700 font-extrabold shrink-0">${optANames.length} vote${optANames.length === 1 ? '' : 's'}</span>
+                            </div>
+                            ${optANames.length ? `<p class="text-[11px] font-semibold text-baby-800/80">${optANames.map(escapeHtml).join(', ')}</p>` : ''}
                         </div>
-                        <div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between text-xs font-bold">
-                            <span>Option B: ${formatChronologicalSpan(trip.optionB.startDate, trip.optionB.endDate)}</span>
-                            <span class="text-indigo-700 font-extrabold">${optBCount} vote${optBCount === 1 ? '' : 's'}</span>
+                        <div class="px-3 py-2 rounded-xl bg-indigo-50 border border-indigo-200 text-xs font-bold space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span>Option B: ${formatChronologicalSpan(trip.optionB.startDate, trip.optionB.endDate)}</span>
+                                <span class="text-indigo-700 font-extrabold shrink-0">${optBNames.length} vote${optBNames.length === 1 ? '' : 's'}</span>
+                            </div>
+                            ${optBNames.length ? `<p class="text-[11px] font-semibold text-indigo-800/80">${optBNames.map(escapeHtml).join(', ')}</p>` : ''}
                         </div>
-                        <div class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 flex items-center justify-between text-xs font-bold">
-                            <span>Can't Go</span>
-                            <span class="text-rose-700 font-extrabold">${noCount}</span>
+                        <div class="px-3 py-2 rounded-xl bg-rose-50 border border-rose-200 text-xs font-bold space-y-1">
+                            <div class="flex items-center justify-between gap-2">
+                                <span>Can't Go</span>
+                                <span class="text-rose-700 font-extrabold shrink-0">${noNames.length}</span>
+                            </div>
+                            ${noNames.length ? `<p class="text-[11px] font-semibold text-rose-800/80">${noNames.map(escapeHtml).join(', ')}</p>` : ''}
                         </div>`;
                 } else {
                     topHeading.textContent = 'Live RSVP Count';
@@ -2797,38 +2822,69 @@
             return url;
         }
 
-        function readFileAsDataUrl(file) {
-            return new Promise((resolve, reject) => {
-                const reader = new FileReader();
-                reader.onload = () => resolve(reader.result);
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
+        function convertUrlToBrowserPreviewUrl(rawUrl) {
+            if (!rawUrl) return null;
+            const url = rawUrl.trim();
+            const sheetMatch = url.match(/docs\.google\.com\/spreadsheets\/d\/([a-zA-Z0-9_-]+)/);
+            if (sheetMatch) return `https://docs.google.com/spreadsheets/d/${sheetMatch[1]}/preview`;
+            const docMatch = url.match(/docs\.google\.com\/document\/d\/([a-zA-Z0-9_-]+)/);
+            if (docMatch) return `https://docs.google.com/document/d/${docMatch[1]}/preview`;
+            const slideMatch = url.match(/docs\.google\.com\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+            if (slideMatch) return `https://docs.google.com/presentation/d/${slideMatch[1]}/preview`;
+            return url;
         }
+
+        function dataUrlToBlobUrl(dataUrl) {
+            try {
+                const parts = dataUrl.split(',');
+                const mimeMatch = parts[0].match(/:(.*?);/);
+                const mime = mimeMatch ? mimeMatch[1] : 'application/pdf';
+                const binary = atob(parts[1]);
+                const len = binary.length;
+                const bytes = new Uint8Array(len);
+                for (let i = 0; i < len; i++) bytes[i] = binary.charCodeAt(i);
+                return URL.createObjectURL(new Blob([bytes], { type: mime }));
+            } catch (e) {
+                return dataUrl;
+            }
+        }
+
+        let activeViewerBlobUrl = null;
 
         async function confirmSelfFinalize(e) {
             e.preventDefault();
-            if (!isCurrentUserOrganizer() || !state.tripData) return;
+            if (!state.tripData || !isCurrentUserOrganizer()) return;
 
             const days = Math.max(1, parseInt(document.getElementById('sf-days-input').value, 10) || 1);
             const nights = Math.max(0, parseInt(document.getElementById('sf-nights-input').value, 10) || 0);
-            const planLinkRaw = document.getElementById('sf-plan-link-input').value.trim();
-            const planFile = document.getElementById('sf-plan-file-input').files?.[0];
+            const planLinkRaw = (document.getElementById('sf-plan-link-input').value || '').trim();
+            const fileInput = document.getElementById('sf-plan-file-input');
+            const file = fileInput?.files?.[0] || null;
 
             let tripPlan = state.tripData.tripPlan || null;
-            if (planFile) {
-                if (planFile.size > 700 * 1024) {
-                    showToast('File too large for quick sync (max 700KB). Please paste a Google Sheets/Drive link instead!', 'error');
-                    return;
+            if (file) {
+                const dataUrl = await new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onload = () => resolve(reader.result);
+                    reader.onerror = () => resolve(null);
+                    reader.readAsDataURL(file);
+                });
+                if (dataUrl) {
+                    tripPlan = {
+                        name: file.name,
+                        url: dataUrl,
+                        previewUrl: null,
+                        sourceNote: 'Uploaded file • View inline or download'
+                    };
                 }
-                const dataUrl = await readFileAsDataUrl(planFile);
-                tripPlan = { name: planFile.name, url: dataUrl, sourceNote: 'Uploaded file' };
             } else if (planLinkRaw) {
                 const pdfUrl = convertGoogleLinkToPdfUrl(planLinkRaw);
+                const previewUrl = convertUrlToBrowserPreviewUrl(planLinkRaw);
                 tripPlan = {
                     name: `${state.tripCode}_Trip_Plan.pdf`,
                     url: pdfUrl,
-                    sourceNote: planLinkRaw.includes('docs.google.com') ? 'Auto-converted from Google Sheets / Docs to PDF' : 'Linked Trip Plan'
+                    previewUrl,
+                    sourceNote: planLinkRaw.includes('docs.google.com') ? 'View inline • PDF download optional' : 'Linked Trip Plan'
                 };
             }
 
@@ -2884,7 +2940,46 @@
             if (!plan || !plan.url) return;
             document.getElementById('pdf-viewer-title').textContent = plan.name || 'Trip Plan (PDF)';
             document.getElementById('pdf-viewer-subtitle').textContent = plan.sourceNote || '';
-            document.getElementById('pdf-viewer-iframe').src = plan.url;
+
+            const iframe = document.getElementById('pdf-viewer-iframe');
+            const imgWrap = document.getElementById('pdf-viewer-image-wrap');
+            const imgEl = document.getElementById('pdf-viewer-image');
+            const openTabBtn = document.getElementById('pdf-viewer-open-tab');
+
+            if (activeViewerBlobUrl) {
+                URL.revokeObjectURL(activeViewerBlobUrl);
+                activeViewerBlobUrl = null;
+            }
+
+            const rawUrl = plan.url;
+            const isDataImage = rawUrl.startsWith('data:image/');
+            if (isDataImage) {
+                iframe.classList.add('hidden');
+                iframe.src = 'about:blank';
+                imgEl.src = rawUrl;
+                imgWrap.classList.remove('hidden');
+                imgWrap.classList.add('flex');
+                openTabBtn.classList.add('hidden');
+                openTabBtn.classList.remove('inline-flex');
+            } else {
+                imgWrap.classList.add('hidden');
+                imgWrap.classList.remove('flex');
+                iframe.classList.remove('hidden');
+
+                let viewSrc = plan.previewUrl || convertUrlToBrowserPreviewUrl(rawUrl) || rawUrl;
+                if (rawUrl.startsWith('data:')) {
+                    activeViewerBlobUrl = dataUrlToBlobUrl(rawUrl);
+                    viewSrc = activeViewerBlobUrl;
+                } else if (/\.pdf(\?|$)/i.test(viewSrc) && !viewSrc.includes('docs.google.com')) {
+                    viewSrc = `https://docs.google.com/gview?embedded=true&url=${encodeURIComponent(viewSrc)}`;
+                }
+
+                iframe.src = viewSrc;
+                openTabBtn.href = viewSrc;
+                openTabBtn.classList.remove('hidden');
+                openTabBtn.classList.add('inline-flex');
+            }
+
             const modal = document.getElementById('trip-plan-viewer-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -2893,6 +2988,15 @@
 
         function closeTripPlanViewer() {
             document.getElementById('pdf-viewer-iframe').src = 'about:blank';
+            const imgWrap = document.getElementById('pdf-viewer-image-wrap');
+            if (imgWrap) {
+                imgWrap.classList.add('hidden');
+                imgWrap.classList.remove('flex');
+            }
+            if (activeViewerBlobUrl) {
+                URL.revokeObjectURL(activeViewerBlobUrl);
+                activeViewerBlobUrl = null;
+            }
             const modal = document.getElementById('trip-plan-viewer-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -3318,34 +3422,41 @@
 
         // --- Share Links & ICS Export ---
         function buildShareUrl(directFinal = false) {
-            const trip = state.tripData;
-            const metaPayload = encodeBase64Utf8({
-                title: trip.title,
-                tripType: trip.tripType || '',
-                createdBy: trip.createdBy,
-                organizerEmail: trip.organizerEmail || '',
-                organizerId: trip.organizerId || '',
-                durationDays: trip.durationDays ?? null,
-                durationNights: trip.durationNights ?? null,
-                startYear: trip.startYear,
-                startMonth: trip.startMonth,
-                status: trip.status || 'voting',
-                finalMode: trip.finalMode || 'single',
-                finalStartDate: trip.finalStartDate || null,
-                finalEndDate: trip.finalEndDate || null,
-                optionA: trip.optionA || null,
-                optionB: trip.optionB || null,
-                tripPlan: trip.tripPlan || null
-            });
-
             const params = new URLSearchParams();
             params.set('code', state.tripCode);
             if (directFinal) params.set('final', '1');
-            if (metaPayload) params.set('d', metaPayload);
-            if (activeFirebaseConfigObj) {
+
+            const isUsingCustomCloud = activeFirebaseConfigObj &&
+                activeFirebaseConfigObj.projectId !== DEFAULT_FIREBASE_CONFIG.projectId;
+
+            if (isUsingCustomCloud) {
                 const cfgPayload = encodeBase64Utf8(activeFirebaseConfigObj);
                 if (cfgPayload) params.set('cfg', cfgPayload);
+            } else if (!useCloud) {
+                // Only embed compact metadata in URL when offline/device-only (never embed huge base64 files)
+                const trip = state.tripData;
+                const safePlan = trip.tripPlan && trip.tripPlan.url && !trip.tripPlan.url.startsWith('data:')
+                    ? trip.tripPlan
+                    : null;
+                const metaPayload = encodeBase64Utf8({
+                    title: trip.title,
+                    tripType: trip.tripType || '',
+                    createdBy: trip.createdBy,
+                    durationDays: trip.durationDays ?? null,
+                    durationNights: trip.durationNights ?? null,
+                    startYear: trip.startYear,
+                    startMonth: trip.startMonth,
+                    status: trip.status || 'voting',
+                    finalMode: trip.finalMode || 'single',
+                    finalStartDate: trip.finalStartDate || null,
+                    finalEndDate: trip.finalEndDate || null,
+                    optionA: trip.optionA || null,
+                    optionB: trip.optionB || null,
+                    tripPlan: safePlan
+                });
+                if (metaPayload) params.set('d', metaPayload);
             }
+
             return `${window.location.origin}${window.location.pathname}?${params.toString()}`;
         }
 
