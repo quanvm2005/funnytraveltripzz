@@ -2,8 +2,16 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FunnyTravelVotezz — Group Trip Date Voting</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>FunnyTravelTripzz</title>
+    <meta name="claude:search" content="Travel web app with two tools. Join Your Trip: friends enter a trip code and drag across a calendar to vote on dates. Globezz: an interactive globe for marking every country, province and city you have visited, with search and counts. Baby-blue festive look. Also: trip poll, scratch map, places-been tracker.">
+    <!-- Installable app -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="icons/icon-192.png">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <meta name="theme-color" content="#FFFFFF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Tripzz">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter & Plus Jakarta Sans -->
@@ -14,6 +22,12 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Canvas Confetti -->
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Globezz: map drawing libraries + feature code -->
+    <script defer src="https://cdn.jsdelivr.net/npm/d3-array@3.2.4/dist/d3-array.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/d3-geo@3.1.1/dist/d3-geo.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+    <script defer src="globezz.js"></script>
+    <script type="module" src="account.js"></script>
 
     <script>
         tailwind.config = {
@@ -132,6 +146,45 @@
             touch-action: none;
             transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
         }
+
+        /* ---------- Phone app layout (below 1024px) ---------- */
+        :root { --nav: 0px; --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px); }
+        header { padding-top: var(--safe-t); }
+        #app-nav { display: none; }
+        #gz-grip { display: none; }
+        @media (max-width: 1023px) {
+            :root { --nav: 60px; }
+            #app-nav { display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; inset: auto 0 0 0; z-index: 40; height: calc(var(--nav) + var(--safe-b)); padding-bottom: var(--safe-b); background: #fff; border-top: 1px solid #BAE6FD; }
+            #app-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 700; color: #475569; }
+            #app-nav button[aria-current="page"] { color: #0369A1; }
+            #app-nav button span:first-child { padding: 2px 18px; border-radius: 99px; }
+            #app-nav button[aria-current="page"] span:first-child { background: #BAE6FD; }
+            #app-nav button:focus-visible { outline: 3px solid #38BDF8; outline-offset: -3px; }
+            main { padding-bottom: calc(var(--nav) + var(--safe-b) + 28px) !important; }
+            #toast-container { bottom: calc(var(--nav) + var(--safe-b) + 12px); }
+            .home-link { display: none !important; }
+
+            /* Globezz fills the screen; the list is a sheet you pull up */
+            body[data-page="globezz"] { overflow: hidden; }
+            body[data-page="globezz"] header { display: none; }
+            body[data-page="globezz"] #toast-container { bottom: auto; top: calc(var(--safe-t) + 12px); }
+            #gz-stage { position: fixed; inset: 0 0 calc(var(--nav) + var(--safe-b) + var(--peek) - 20px) 0; z-index: 10; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+            #gz-stage .gz-frame { height: 100%; min-height: 0; border-radius: 0; }
+            #gz-status { top: calc(var(--safe-t) + 12px); }
+            #gz-stage .gz-key { display: none; }
+            #gz-pick, #gz-zoom { bottom: 32px; }
+            #gz-sheet { --peek: 176px; position: fixed; left: 0; right: 0; bottom: calc(var(--nav) + var(--safe-b)); z-index: 20; height: var(--sheet, 176px); display: flex; flex-direction: column; padding: 0 16px; border-radius: 24px 24px 0 0; background: #fff; border: 0; box-shadow: 0 -8px 30px rgba(12, 74, 110, .22); transition: height .24s ease; backdrop-filter: none; }
+            #gz-sheet.dragging { transition: none; }
+            #gz-grip { display: block; flex: none; width: 100%; height: 26px; touch-action: none; cursor: grab; }
+            #gz-grip::before { content: ""; display: block; width: 44px; height: 5px; margin: 10px auto 0; border-radius: 9px; background: #94A3B8; }
+            #gz-title { display: none; }
+            #gz-find { margin-top: 0; flex: none; }
+            #gz-scroll { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; margin: 0 -16px; padding: 0 16px 16px; }
+            #gz-sheet[data-snap="peek"] #gz-scroll { overflow: hidden; touch-action: none; }
+            #gz-list { max-height: none; overflow: visible; }
+        }
+        @media (min-width: 1024px) { #gz-scroll { display: contents; } }
+        :root { --peek: 176px; }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-baby-200 selection:text-baby-900 relative overflow-x-hidden">
@@ -168,7 +221,7 @@
 
         <div class="max-w-5xl mx-auto px-4 sm:px-6 pb-2.5 pt-0.5 flex items-center justify-between gap-2">
             <!-- Festive Brand Logo & Seasonally-Decorated App Name -->
-            <button onclick="app.goToEntry()" class="flex items-center gap-2.5 group focus:outline-none relative">
+            <button onclick="hub.go('home')" class="flex items-center text-left gap-2.5 group focus:outline-none relative">
                 <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-baby-400 to-baby-600 flex items-center justify-center text-white shadow-md shadow-baby-500/25 group-hover:scale-105 transition-transform shrink-0">
                     <i data-lucide="plane" class="w-5 h-5"></i>
                 </div>
@@ -209,7 +262,7 @@
                                         </svg>
                                     </span>
                                     <span>F</span>
-                                </span><span>unnyTravelVotez</span><span class="relative inline-block">
+                                </span><span>unnyTravelTripz</span><span class="relative inline-block">
                                     <span id="brand-right-emblem" aria-hidden="true">
                                         <svg viewBox="0 0 32 38" class="w-6 h-7 -top-4 -right-3 absolute pointer-events-none drop-shadow-xs z-0" aria-label="Christmas Tree">
                                             <rect x="13" y="29" width="6" height="6" rx="1" fill="#92400E"/>
@@ -230,7 +283,7 @@
                         </div>
 
                         <div class="flex flex-wrap items-center gap-1 mt-0.5">
-                            <span class="text-[10px] sm:text-[11px] font-bold text-baby-700 tracking-wide">Group Trip Scheduler, developed by</span>
+                            <span class="text-[10px] sm:text-[11px] font-bold text-baby-700 tracking-wide">Trips &amp; Travel Globe, developed by</span>
                             <a href="https://instagram.com/funnytravelvidzz" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
                                 class="inline-flex items-center gap-1 text-[10px] sm:text-[11px] font-extrabold text-pink-600 hover:text-pink-700 transition-colors">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="w-3 h-3 shrink-0" aria-hidden="true">
@@ -262,9 +315,94 @@
     <main class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-10 relative z-10">
 
         <!-- ========================================================= -->
+        <!-- HOME: PICK A FEATURE                                      -->
+        <!-- ========================================================= -->
+        <section id="home-view" class="hidden">
+            <div class="text-center max-w-xl mx-auto mb-6 sm:mb-8">
+                <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900" style="text-wrap: balance">Plan trips together, map where you've been</h1>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <button type="button" onclick="hub.go('trips')" class="group soft-card rounded-3xl p-5 sm:p-7 shadow-xl shadow-baby-900/10 text-left flex flex-col hover:-translate-y-1 transition-transform focus-visible:outline focus-visible:outline-4 focus-visible:outline-baby-400">
+                    <span class="h-32 sm:h-64 w-full rounded-2xl bg-gradient-to-br from-baby-100 to-baby-200 flex items-center justify-center mb-4 sm:mb-5" aria-hidden="true">
+                        <span class="grid grid-cols-7 gap-1.5 sm:gap-2 w-3/5 max-w-[190px] sm:max-w-[300px]"><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-rose-400"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-rose-400"></span><span class="aspect-square rounded-lg bg-rose-400"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span></span>
+                    </span>
+                    <span class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Join Your Trip</span>
+                    <span class="text-sm text-slate-600 mt-1 mb-4 sm:mb-5">Enter a trip code, mark the days you're free, and see which dates work for the whole group.</span>
+                    <span class="mt-auto inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-baby-600 group-hover:bg-baby-700 text-white font-display font-bold text-sm transition-colors">Vote on dates <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                </button>
+                <button type="button" onclick="hub.go('globezz')" class="group soft-card rounded-3xl p-5 sm:p-7 shadow-xl shadow-baby-900/10 text-left flex flex-col hover:-translate-y-1 transition-transform focus-visible:outline focus-visible:outline-4 focus-visible:outline-baby-400">
+                    <span class="h-32 sm:h-64 w-full rounded-2xl bg-gradient-to-br from-baby-800 to-baby-900 flex items-center justify-center mb-4 sm:mb-5 overflow-hidden" aria-hidden="true">
+                        <canvas id="home-globe" class="w-full h-full"></canvas>
+                    </span>
+                    <span class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Globezz</span>
+                    <span id="home-globe-text" class="text-sm text-slate-600 mt-1 mb-4 sm:mb-5">Mark every country, province and city you've been to on your own globe.</span>
+                    <span class="mt-auto inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-baby-600 group-hover:bg-baby-700 text-white font-display font-bold text-sm transition-colors">Open my globe <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
+                </button>
+            </div>
+            <!-- Shown only in a phone browser, before the app is installed -->
+            <div id="install-card" class="hidden soft-card rounded-3xl p-4 mt-5 items-center gap-3">
+                <img src="icons/icon-192.png" alt="" class="w-12 h-12 shrink-0">
+                <p id="install-text" class="flex-1 text-sm font-semibold text-slate-700"></p>
+                <button type="button" id="install-btn" class="hidden shrink-0 min-h-[44px] px-4 rounded-2xl bg-baby-900 hover:bg-baby-800 text-white text-sm font-bold">Install</button>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- GLOBEZZ: PLACES YOU'VE BEEN (logic in globezz.js)         -->
+        <!-- ========================================================= -->
+        <section id="globezz-view" class="hidden">
+            <button type="button" onclick="hub.go('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 mb-4 rounded-full bg-white/85 hover:bg-white border border-baby-200 text-baby-800 text-xs font-bold shadow-xs transition-all home-link">
+                <i data-lucide="arrow-left" class="w-4 h-4 text-baby-600"></i>
+                <span>Home</span>
+            </button>
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                <div id="gz-stage" class="lg:col-span-7 soft-card rounded-3xl p-3 sm:p-4 shadow-lg shadow-baby-900/5">
+                    <div class="gz-frame relative rounded-2xl overflow-hidden bg-gradient-to-b from-baby-800 to-baby-900 lg:h-[620px]">
+                        <canvas id="gz-canvas" tabindex="0" role="img" aria-label="Interactive globe. Arrow keys turn it, plus and minus zoom. Every place can also be marked from the list." class="w-full h-full block cursor-grab outline-none focus-visible:ring-4 focus-visible:ring-inset focus-visible:ring-baby-300" style="touch-action:none"></canvas>
+                        <div id="gz-tip" class="hidden absolute pointer-events-none px-2.5 py-1 rounded-lg bg-white text-slate-900 text-xs font-bold shadow-lg whitespace-nowrap"></div>
+                        <p id="gz-status" class="absolute left-3 top-3 px-3 py-1.5 rounded-full bg-white/95 text-baby-900 text-xs font-bold" role="status">Loading the map…</p>
+                        <div id="gz-pick" class="hidden absolute left-3 bottom-3 max-w-[calc(100%-88px)] p-3 rounded-2xl bg-white/95 shadow-lg"></div>
+                        <div id="gz-zoom" class="absolute right-3 bottom-3 flex flex-col gap-2">
+                            <button type="button" data-gz="zoom-in" aria-label="Zoom in" class="w-11 h-11 rounded-2xl bg-white/95 hover:bg-white text-baby-900 flex items-center justify-center shadow-md"><i data-lucide="plus" class="w-5 h-5"></i></button>
+                            <button type="button" data-gz="zoom-out" aria-label="Zoom out" class="w-11 h-11 rounded-2xl bg-white/95 hover:bg-white text-baby-900 flex items-center justify-center shadow-md"><i data-lucide="minus" class="w-5 h-5"></i></button>
+                            <button type="button" data-gz="world" aria-label="Show the whole world" class="w-11 h-11 rounded-2xl bg-white/95 hover:bg-white text-baby-900 flex items-center justify-center shadow-md"><i data-lucide="globe" class="w-5 h-5"></i></button>
+                        </div>
+                    </div>
+                    <div class="gz-key flex flex-wrap items-center gap-x-4 gap-y-1 px-1 pt-3 text-xs font-semibold text-slate-600">
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-200 border border-amber-400"></span>Country visited</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded bg-amber-500"></span>Province visited</span>
+                        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-full bg-rose-600 border-2 border-white ring-1 ring-rose-300"></span>City visited</span>
+                    </div>
+                </div>
+
+                <div id="gz-sheet" data-snap="peek" class="lg:col-span-5 soft-card rounded-3xl p-4 sm:p-5 shadow-lg shadow-baby-900/5">
+                    <button type="button" id="gz-grip" aria-label="Show or hide the list of places"></button>
+                    <h1 id="gz-title" class="font-display font-extrabold text-2xl text-slate-900">Globezz</h1>
+                    <div id="gz-find" class="relative mt-3">
+                        <i data-lucide="search" class="w-5 h-5 text-baby-600 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                        <input type="search" id="gz-search" autocomplete="off" aria-label="Search countries, provinces and cities" placeholder="Search a country, province or city"
+                            class="w-full pl-11 pr-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-base font-semibold text-slate-900 placeholder:text-slate-500 placeholder:font-normal">
+                    </div>
+                    <div id="gz-scroll">
+                        <div id="gz-stats" class="mt-3"></div>
+                        <div id="gz-account" class="mt-3 p-3 rounded-2xl bg-baby-50 border border-baby-200"></div>
+                        <div id="gz-tabs" class="grid grid-cols-2 gap-1.5 p-1 mt-3 rounded-2xl bg-baby-50 border border-baby-200"></div>
+                        <div id="gz-head" class="mt-3"></div>
+                        <div id="gz-list" class="mt-2 max-h-[380px] overflow-y-auto overscroll-contain -mx-1 px-1"></div>
+                        <p class="mt-4 pt-3 border-t border-baby-100 text-xs text-slate-500">Place names: <a class="underline" href="https://www.geonames.org" target="_blank" rel="noopener">GeoNames</a> (CC BY 4.0). Map: Natural Earth.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================================= -->
         <!-- SCREEN 1: ULTRA-SIMPLE GUEST ENTRY & ORGANIZER SETUP      -->
         <!-- ========================================================= -->
-        <section id="entry-view" class="relative max-w-md mx-auto pt-2 sm:pt-6">
+        <section id="entry-view" class="hidden relative max-w-md mx-auto">
+            <button type="button" onclick="hub.go('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 mb-4 rounded-full bg-white/85 hover:bg-white border border-baby-200 text-baby-800 text-xs font-bold shadow-xs transition-all home-link">
+                <i data-lucide="arrow-left" class="w-4 h-4 text-baby-600"></i>
+                <span>Home</span>
+            </button>
 
             <!-- Guest Join Card -->
             <div id="guest-entry-card" class="soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
@@ -689,7 +827,7 @@
                         <i data-lucide="pencil" class="w-4 h-4 text-baby-600"></i>
                         <span>Edit My Vote</span>
                     </button>
-                    <button type="button" onclick="app.goToEntry()" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold text-xs sm:text-sm transition-all">
+                    <button type="button" onclick="hub.go('home')" class="w-full sm:w-auto px-5 py-3 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-600 font-bold text-xs sm:text-sm transition-all">
                         Back to Home
                     </button>
                 </div>
@@ -1124,16 +1262,16 @@
         </div>
     </div>
 
-    <!-- Firebase & App Logic -->
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <!-- Phone tab bar -->
+    <nav id="app-nav" aria-label="Main">
+        <button type="button" data-page="home" onclick="hub.go('home')"><span><i data-lucide="house" class="w-5 h-5"></i></span><span>Home</span></button>
+        <button type="button" data-page="trips" onclick="hub.go('trips')"><span><i data-lucide="calendar-heart" class="w-5 h-5"></i></span><span>Trips</span></button>
+        <button type="button" data-page="globezz" onclick="hub.go('globezz')"><span><i data-lucide="globe" class="w-5 h-5"></i></span><span>Globezz</span></button>
+    </nav>
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'funnytravelvotezz-app';
-        const ALLOWED_ORGANIZER_EMAIL = 'quanvm2005@gmail.com';
-        const CUSTOM_FB_KEY = 'funnytravelvotezz_fb_config';
-        const DEFAULT_FIREBASE_CONFIG = {
+    <!-- Page switcher: home / trips / globezz -->
+    <script>
+        window.FIREBASE_CONFIG = {
             apiKey: "AIzaSyBOHkIgNw6pOWBxkH9TW1YlqRMUKI2RKHw",
             authDomain: "funnytravelvotezz.firebaseapp.com",
             projectId: "funnytravelvotezz",
@@ -1141,6 +1279,78 @@
             messagingSenderId: "854875022621",
             appId: "1:854875022621:web:6a2c00bea00f60145dadf4"
         };
+
+        window.hub = (() => {
+            const PAGES = { home: 'home-view', trips: 'entry-view', globezz: 'globezz-view' };
+            const TRIP_SCREENS = ['voting-view', 'vote-done-view', 'final-view'];
+            let current = null;
+            function show(page) {
+                if (!PAGES[page]) page = 'home';
+                if (current && window.app) app.leaveTrip();
+                current = page;
+                TRIP_SCREENS.forEach(id => document.getElementById(id).classList.add('hidden'));
+                Object.entries(PAGES).forEach(([p, id]) => document.getElementById(id).classList.toggle('hidden', p !== page));
+                document.body.dataset.page = page;
+                document.querySelectorAll('#app-nav button').forEach(b => b.dataset.page === page ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+                window.scrollTo(0, 0);
+                window.dispatchEvent(new CustomEvent('hub:page', { detail: page }));
+            }
+            function go(page) {
+                if (location.hash === '#' + page) show(page);
+                else location.hash = page;
+            }
+            window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+            const params = new URLSearchParams(location.search);
+            const invited = params.get('code') || params.get('room');
+            show(location.hash.slice(1) || (invited ? 'trips' : 'home'));
+            return { go, page: () => current };
+        })();
+        if (window.lucide) lucide.createIcons();
+
+        // Installing and offline use (skipped inside previews, where neither is possible)
+        (() => {
+            if (window.top !== window || !('serviceWorker' in navigator) || !window.isSecureContext) return;
+            navigator.serviceWorker.register('sw.js').catch(e => console.warn('Offline mode unavailable:', e));
+            const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+            if (installed) return;
+            const card = document.getElementById('install-card'), text = document.getElementById('install-text'), btn = document.getElementById('install-btn');
+            const show = t => { text.textContent = t; card.classList.remove('hidden'); card.classList.add('flex'); };
+            const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (apple) show('Get the app: tap the Share button in your browser, then "Add to Home Screen".');
+            let prompt = null;
+            window.addEventListener('beforeinstallprompt', e => {
+                e.preventDefault(); prompt = e;
+                show('Get the app on your home screen. It opens full screen and works offline.');
+                btn.classList.remove('hidden');
+            });
+            btn.addEventListener('click', async () => { prompt?.prompt(); await prompt?.userChoice; prompt = null; btn.classList.add('hidden'); card.classList.add('hidden'); });
+            window.addEventListener('appinstalled', () => card.classList.add('hidden'));
+        })();
+    </script>
+
+    <!-- Firebase & App Logic -->
+    <script type="module">
+        // Loaded dynamically so the app still starts (in device-only mode) where Firebase is blocked, e.g. the Claude preview.
+        let initializeApp, getAuth, signInAnonymously, signInWithCustomToken;
+        let getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot;
+        try {
+            const FB = "https://www.gstatic.com/firebasejs/11.6.1";
+            const [fbAppMod, fbAuthMod, fbStoreMod] = await Promise.all([
+                import(`${FB}/firebase-app.js`),
+                import(`${FB}/firebase-auth.js`),
+                import(`${FB}/firebase-firestore.js`)
+            ]);
+            ({ initializeApp } = fbAppMod);
+            ({ getAuth, signInAnonymously, signInWithCustomToken } = fbAuthMod);
+            ({ getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } = fbStoreMod);
+        } catch (e) {
+            console.warn("Firebase unavailable, using device-only mode:", e);
+        }
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'funnytravelvotezz-app';
+        const ALLOWED_ORGANIZER_EMAIL = 'quanvm2005@gmail.com';
+        const CUSTOM_FB_KEY = 'funnytravelvotezz_fb_config';
+        const DEFAULT_FIREBASE_CONFIG = window.FIREBASE_CONFIG;
         let db = null;
         let auth = null;
         let useCloud = false;
@@ -1944,7 +2154,8 @@
             renderActiveScreen();
         }
 
-        function goToEntry() {
+        // Closes the open trip (if any) without choosing which page to show next
+        function leaveTrip() {
             if (state.unsubscribe) {
                 state.unsubscribe();
                 state.unsubscribe = null;
@@ -1961,8 +2172,12 @@
             document.getElementById('voting-view').classList.add('hidden');
             document.getElementById('vote-done-view').classList.add('hidden');
             document.getElementById('final-view').classList.add('hidden');
-            document.getElementById('entry-view').classList.remove('hidden');
             showEntrySubCard('guest');
+        }
+
+        function goToEntry() {
+            leaveTrip();
+            hub.go('trips');
         }
 
         // --- Low-Opacity Scenic Theme Backdrop Renderer ---
@@ -2062,7 +2277,7 @@
 
             state.todayStr = getTodayStr();
             renderTripThemeBackdrop(trip.tripType || '');
-            document.getElementById('entry-view').classList.add('hidden');
+            ['home-view', 'globezz-view', 'entry-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
             const headerInfo = document.getElementById('header-guest-info');
             headerInfo.classList.remove('hidden');
             headerInfo.classList.add('flex');
@@ -3478,7 +3693,7 @@
             if (!state.tripCode || !state.tripData) return;
             const url = buildShareUrl(false);
             copyTextToClipboard(
-                `Vote for our trip "${state.tripData.title}" on FunnyTravelVotezz! Trip Code: ${state.tripCode} — ${url}`,
+                `Vote for our trip "${state.tripData.title}" on FunnyTravelTripzz! Trip Code: ${state.tripCode} — ${url}`,
                 `Copied Invite Link & Trip Code "${state.tripCode}"!`
             );
         }
@@ -3502,7 +3717,7 @@
             const ics = [
                 'BEGIN:VCALENDAR',
                 'VERSION:2.0',
-                'PRODID:-//FunnyTravelVotezz//Trip//EN',
+                'PRODID:-//FunnyTravelTripzz//Trip//EN',
                 'BEGIN:VEVENT',
                 `UID:${trip.code}@funnytravelvotezz`,
                 `DTSTAMP:${new Date().toISOString().replace(/[-:]/g, '').split('.')[0]}Z`,
@@ -3556,6 +3771,7 @@
         // --- Public API ---
         window.app = {
             goToEntry,
+            leaveTrip,
             showEntrySubCard,
             toggleDurationInputs,
             syncNightsFromDays,
@@ -3601,11 +3817,15 @@
             downloadFinalICS
         };
 
-        window.addEventListener('DOMContentLoaded', () => {
+        function bootApp() {
             if (window.lucide) lucide.createIcons();
             applySeasonalHeaderTheme();
             initAuth();
-        });
+        }
+        if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootApp);
+        else bootApp();
     </script>
+    <!-- Keeps half-typed form fields when a new version loads in Claude (does nothing on other sites) -->
+    <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea:not(#fb-config-textarea),select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
 </body>
 </html>
