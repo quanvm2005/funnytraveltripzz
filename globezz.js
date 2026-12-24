@@ -13,6 +13,12 @@
     const CONTINENTS = { AS: 'Asia', EU: 'Europe', AF: 'Africa', NA: 'North America', SA: 'South America', OC: 'Oceania', AN: 'Antarctica' };
     const NICKNAMES = { US: 'usa america', GB: 'uk england britain', AE: 'uae', KR: 'korea', NL: 'holland', CZ: 'czech republic' };
 
+    // Vietnam's two island groups. The islands are too small to see as shapes, so they're always drawn as dots with a name.
+    const ISLANDS = [
+        { name: 'Hoàng Sa', code: 'VN.48', label: [112.73, 16.67], dots: [[112.34, 16.83], [111.61, 16.53], [112.73, 16.67], [111.2, 15.78], [111.71, 16.45]] },
+        { name: 'Trường Sa', code: 'VN.56', label: [114.48, 10.38], dots: [[111.92, 8.64], [114.33, 11.43], [114.37, 10.18], [114.33, 9.89], [114.48, 10.38], [112.92, 7.89], [113.7, 8.97], [114.28, 11.05]] }
+    ];
+
     /* ---------- Saved places ----------
        c: country codes, p: province codes, t: cities by id -> [name, lat*100, lng*100, province-or-country code] */
     let been = { v: 1, c: {}, p: {}, t: {} };
@@ -60,7 +66,7 @@
     const loadCountries = () => once('countries', async () => {
         const d = await getJson('countries');
         d.list.forEach(([code, name, native, alias, cont, lng, lat, area, np, nc]) => {
-            world.countries.set(code, { code, name, native, cont, at: [lng, lat], area, np, nc, key: norm([name, native, alias.replace(/\|/g, ' '), NICKNAMES[code] || ''].join(' | ')), nkey: norm(name) });
+            world.countries.set(code, { code, name, native, cont, at: [lng, lat], area, np, nc, key: norm([name, native, alias.replace(/\|/g, ' '), NICKNAMES[code] || ''].join(' | ')), nkey: norm(name) + (name.endsWith(' SAR China') ? '|' + norm(name.replace(' SAR China', '')) : '') });
         });
         world.cShapes = topojson.feature(d.shapes, d.shapes.objects.c).features.filter(f => f.geometry).map(f => prepare(f, world.countries.get(f.id)));
         world.borders = topojson.mesh(d.shapes, d.shapes.objects.c);
@@ -78,7 +84,7 @@
         world.pShapes.forEach(s => { const p = world.provinces.get(s.id); if (p) p.shape = s; });
     });
     // Vietnamese names also match when typed without spaces, plus a few well-known old names
-    const OLD_NAMES = { 'ho chi minh city': 'sai gon|saigon|hcm|hcmc|tphcm', mumbai: 'bombay', kolkata: 'calcutta', yangon: 'rangoon', istanbul: 'constantinople' };
+    const OLD_NAMES = { 'ho chi minh city': 'sai gon|saigon|hcm|hcmc|tphcm', mumbai: 'bombay', kolkata: 'calcutta', yangon: 'rangoon', istanbul: 'constantinople', 'hoang sa': 'paracel islands|quan dao hoang sa', 'truong sa': 'spratly islands|quan dao truong sa' };
     const cityKey = (code, name) => {
         const k = norm(name), old = OLD_NAMES[k];
         return k + (ccOf(code) === 'VN' && k.includes(' ') ? '|' + k.replace(/ /g, '') : '') + (old ? '|' + old : '') + (code === 'VN.01' && k === 'hanoi' ? '|ha noi' : '');
@@ -225,13 +231,14 @@
                 if (world.borders) { x.beginPath(); this.path(world.borders); x.strokeStyle = '#7FB4D3'; x.lineWidth = this.mini ? 0.5 : 0.7; x.stroke(); }
                 this.fill(inside, null, '#94A3B8', 0.6);
             }
-            if (this.mini) return;
+            if (this.mini) { this.islands(); return; }
 
             if (nav.cc) this.fill(near && inside.length ? [] : shown.filter(s => s.id === nav.cc), null, '#0C4A6E', 2);
             const province = nav.p && world.provinces.get(nav.p);
             if (province?.shape) this.fill([province.shape], null, '#0C4A6E', 2.2);
             // Places too small for a shape, or without one in the map data
             if (this.zoom < 12) world.countries.forEach(c => { if (c.area < 5) this.dot(c.at, 3.2, been.c[c.code] ? '#F59E0B' : '#F8FAFC', '#0C4A6E'); });
+            this.islands();
             Object.keys(been.p).forEach(k => { const p = world.provinces.get(k); if (p && !p.shape) this.dot(p.at, 4.5, '#F59E0B', '#FFFFFF'); });
             openCities().forEach(c => { if (!been.t[c.id]) this.dot([c.lng / 100, c.lat / 100], 2.8, '#FFFFFF', '#0369A1'); });
             const names = this.zoom > 5;
@@ -245,6 +252,25 @@
                 }
             });
         }
+        islands() {
+            const x = this.ctx, r = this.mini ? 1 : Math.min(3, 1.3 + this.zoom * 0.25);
+            ISLANDS.forEach(g => {
+                const color = been.p[g.code] ? '#F59E0B' : been.c.VN ? '#FDE68A' : '#F8FAFC';
+                g.dots.forEach(at => {
+                    const q = this.spot(at);
+                    if (!q) return;
+                    x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fillStyle = color; x.fill();
+                    if (!this.mini) { x.strokeStyle = '#0C4A6E'; x.lineWidth = 0.9; x.stroke(); }
+                });
+                const q = !this.mini && this.spot(g.label);
+                if (!q) return;
+                x.font = `700 ${this.zoom < 2.5 ? 10 : 12}px Inter, sans-serif`;
+                x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.9)'; x.fillStyle = '#0C4A6E';
+                const text = `${g.name} (Vietnam)`, wide = x.measureText(text).width;
+                const left = q[0] + 7 + wide > this.w - 6 ? q[0] - 9 - wide : q[0] + 7;   // flip to the other side at the screen edge
+                x.strokeText(text, left, q[1] + 3); x.fillText(text, left, q[1] + 3);
+            });
+        }
         // What is under a point on the canvas?
         hit(px, py) {
             const close = (at, r) => { const q = this.spot(at); return q && Math.hypot(q[0] - px, q[1] - py) < r; };
@@ -254,6 +280,8 @@
             const mine = Object.entries(been.t).find(([, t]) => close([t[2] / 100, t[1] / 100], 9));
             if (mine) return { kind: 't', id: mine[0], name: mine[1][0] };
             }
+            const isle = ISLANDS.find(g => g.dots.some(at => close(at, 9)));
+            if (isle) return nav.cc === 'VN' ? { kind: 'p', id: isle.code, name: `${isle.name} (Vietnam)` } : { kind: 'c', id: 'VN', name: `${isle.name} (Vietnam)` };
             if (this.zoom < 12) for (const c of world.countries.values()) if (c.area < 5 && close(c.at, 9)) return { kind: 'c', id: c.code, name: c.name };
             if (Math.hypot(px - this.w / 2, py - this.midY) > this.radius) return null;
             const at = this.proj.invert([px, py]);
