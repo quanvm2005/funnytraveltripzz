@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>FunnyTravelTripzz</title>
-    <meta name="claude:search" content="Travel web app with two tools. Join Your Trip: friends enter a trip code and drag across a calendar to vote on dates. Globezz: an interactive globe for marking every country, province and city you have visited, with search and counts. Baby-blue festive look. Also: trip poll, scratch map, places-been tracker.">
+    <meta name="claude:search" content="Travel web app with three tools. Trip Votezz: friends enter a trip code and drag across a calendar to vote on dates. Join Your Trip: a page per trip with a live itinerary, weather, driving time, packing checklist and organizer contact. Globezz: an interactive globe for marking every country, province and city you have visited, with search and counts. Baby-blue festive look. Also: trip poll, scratch map, places-been tracker.">
     <!-- Installable app -->
     <link rel="manifest" href="manifest.json">
     <link rel="icon" href="icons/icon-192.png">
@@ -28,6 +28,7 @@
     <script defer src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
     <script defer src="globezz.js"></script>
     <script type="module" src="account.js"></script>
+    <script defer src="trip.js"></script>
 
     <script>
         tailwind.config = {
@@ -157,10 +158,10 @@
         #gz-grip { display: none; }
         @media (max-width: 1023px) {
             :root { --nav: 60px; }
-            #app-nav { display: grid; grid-template-columns: repeat(3, 1fr); position: fixed; inset: auto 0 0 0; z-index: 40; height: calc(var(--nav) + var(--safe-b)); padding-bottom: var(--safe-b); background: #fff; border-top: 1px solid #BAE6FD; }
+            #app-nav { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; inset: auto 0 0 0; z-index: 40; height: calc(var(--nav) + var(--safe-b)); padding-bottom: var(--safe-b); background: #fff; border-top: 1px solid #BAE6FD; }
             #app-nav button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; font-size: 12px; font-weight: 700; color: #475569; }
             #app-nav button[aria-current="page"] { color: #0369A1; }
-            #app-nav button span:first-child { padding: 2px 18px; border-radius: 99px; }
+            #app-nav button span:first-child { padding: 2px 16px; border-radius: 99px; }
             #app-nav button[aria-current="page"] span:first-child { background: #BAE6FD; }
             #app-nav button:focus-visible { outline: 3px solid #38BDF8; outline-offset: -3px; }
             main { padding-bottom: calc(var(--nav) + var(--safe-b) + 28px) !important; }
@@ -328,12 +329,12 @@
             <div class="text-center max-w-xl mx-auto mb-6 sm:mb-8">
                 <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900" style="text-wrap: balance">Plan trips together, map where you've been</h1>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="grid grid-cols-1 md:grid-cols-2 md:auto-rows-fr gap-5">
                 <button type="button" onclick="hub.go('trips')" class="group soft-card rounded-3xl p-5 sm:p-7 shadow-xl shadow-baby-900/10 text-left flex flex-col hover:-translate-y-1 transition-transform focus-visible:outline focus-visible:outline-4 focus-visible:outline-baby-400">
                     <span class="h-32 sm:h-64 w-full rounded-2xl bg-gradient-to-br from-baby-100 to-baby-200 flex items-center justify-center mb-4 sm:mb-5" aria-hidden="true">
                         <span class="grid grid-cols-7 gap-1.5 sm:gap-2 w-3/5 max-w-[190px] sm:max-w-[300px]"><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-rose-400"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-baby-500"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-rose-400"></span><span class="aspect-square rounded-lg bg-rose-400"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span><span class="aspect-square rounded-lg bg-white border border-baby-200"></span></span>
                     </span>
-                    <span class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Join Your Trip</span>
+                    <span class="font-display font-extrabold text-xl sm:text-2xl text-slate-900">Trip Votezz</span>
                     <span class="text-sm text-slate-600 mt-1 mb-4 sm:mb-5">Enter a trip code, mark the days you're free, and see which dates work for the whole group.</span>
                     <span class="mt-auto inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-baby-600 group-hover:bg-baby-700 text-white font-display font-bold text-sm transition-colors">Vote on dates <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
                 </button>
@@ -345,6 +346,29 @@
                     <span id="home-globe-text" class="text-sm text-slate-600 mt-1 mb-4 sm:mb-5">Mark every country, province and city you've been to on your own globe.</span>
                     <span class="mt-auto inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-baby-600 group-hover:bg-baby-700 text-white font-display font-bold text-sm transition-colors">Open my globe <i data-lucide="arrow-right" class="w-4 h-4"></i></span>
                 </button>
+                <section aria-labelledby="home-trip-title" class="md:col-span-2 soft-card rounded-3xl p-5 sm:p-7 shadow-xl shadow-baby-900/10 grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-7">
+                    <div class="h-40 md:h-full min-h-0 rounded-2xl overflow-hidden relative"><div class="absolute inset-0"><svg viewBox="0 0 640 420" preserveAspectRatio="xMidYMid slice" class="w-full h-full" aria-hidden="true">
+                            <defs><linearGradient id="hs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DD3FC"/><stop offset="1" stop-color="#E0F2FE"/></linearGradient></defs>
+                            <rect width="640" height="420" fill="url(#hs)"/><circle cx="500" cy="96" r="44" fill="#FACC15"/>
+                            <g fill="#fff" opacity=".9"><ellipse cx="150" cy="86" rx="52" ry="17"/><ellipse cx="184" cy="74" rx="34" ry="18"/><ellipse cx="384" cy="58" rx="40" ry="12"/></g>
+                            <path d="M0 250 L120 130 L210 215 L320 96 L450 226 L540 160 L640 240 V420 H0Z" fill="#38BDF8"/><path d="M320 96 L288 131 L310 126 L324 141 L342 124 L356 132Z" fill="#fff"/><path d="M120 130 L98 152 L118 148 L128 158 L144 153Z" fill="#fff"/>
+                            <path d="M0 292 C120 232 250 268 340 282 S560 236 640 270 V420 H0Z" fill="#0284C7"/><path d="M0 352 C150 300 330 344 640 312 V420 H0Z" fill="#075985"/>
+                            <path d="M250 420 C300 372 470 380 440 340 C414 306 300 316 318 288 C328 272 372 270 392 262" fill="none" stroke="#E2E8F0" stroke-width="20" stroke-linecap="round"/>
+                            <path d="M250 420 C300 372 470 380 440 340 C414 306 300 316 318 288 C328 272 372 270 392 262" fill="none" stroke="#0369A1" stroke-width="2.5" stroke-dasharray="11 11"/>
+                            <g transform="translate(392 208)"><path d="M0 54 C-26 24 -27 6 -27 0 A27 27 0 0 1 27 0 C27 6 26 24 0 54Z" fill="#E11D48" stroke="#fff" stroke-width="4"/><circle r="10" fill="#fff"/></g>
+                            <g transform="translate(352 352) rotate(-6)"><rect x="-44" y="-30" width="88" height="40" rx="10" fill="#FBBF24"/><path d="M-36 -23h20v15h-20zM-10 -23h20v15h-20zM16 -23h20l4 15h-24z" fill="#0C4A6E"/><circle cx="-23" cy="11" r="9" fill="#0F172A"/><circle cx="23" cy="11" r="9" fill="#0F172A"/><circle cx="-23" cy="11" r="3.5" fill="#fff"/><circle cx="23" cy="11" r="3.5" fill="#fff"/><rect x="-30" y="-40" width="44" height="10" rx="3" fill="#E11D48"/></g>
+                        </svg></div></div>
+                    <div class="flex flex-col justify-center">
+                        <h2 id="home-trip-title" class="font-display font-extrabold text-2xl sm:text-4xl text-slate-900">Join Your Trip</h2>
+                        <p class="text-sm sm:text-base text-slate-600 mt-2">Got a code from your organizer? See the plan for each day, the weather, how long it takes to get there, what to pack and who to call.</p>
+                        <form id="home-trip-form" class="mt-5">
+                            <label for="home-trip-code" class="block text-sm font-bold text-baby-900 mb-1.5">Trip code</label>
+                            <div class="flex flex-col sm:flex-row gap-2.5"><input type="text" id="home-trip-code" required maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="e.g., XMAS26" class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-baby-300 focus:border-baby-600 outline-none text-base font-mono font-extrabold uppercase tracking-widest text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:normal-case placeholder:text-slate-500">
+                            <button type="submit" class="min-h-[52px] px-6 rounded-2xl bg-baby-600 hover:bg-baby-700 text-white font-display font-bold text-base inline-flex items-center justify-center gap-2 transition-colors shrink-0">Open trip <i data-lucide="arrow-right" class="w-5 h-5"></i></button></div>
+                        </form>
+                        <button type="button" onclick="trip.open('DEMO')" class="self-start mt-2 py-2 text-sm font-bold text-baby-700 hover:text-baby-900 underline underline-offset-4">See a sample trip</button>
+                    </div>
+                </section>
             </div>
             <!-- Shown only in a phone browser, before the app is installed -->
             <div id="install-card" class="hidden soft-card rounded-3xl p-4 mt-5 items-center gap-3">
@@ -352,6 +376,65 @@
                 <p id="install-text" class="flex-1 text-sm font-semibold text-slate-700"></p>
                 <button type="button" id="install-btn" class="hidden shrink-0 min-h-[44px] px-4 rounded-2xl bg-baby-900 hover:bg-baby-800 text-white text-sm font-bold">Install</button>
             </div>
+        </section>
+
+
+        <!-- ========================================================= -->
+        <!-- TRIP PAGE (logic in trip.js)                              -->
+        <!-- ========================================================= -->
+        <section id="trip-view" class="hidden">
+            <button type="button" onclick="hub.go('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 mb-4 rounded-full bg-white/85 hover:bg-white border border-baby-200 text-baby-800 text-xs font-bold shadow-xs transition-all home-link">
+                <i data-lucide="arrow-left" class="w-4 h-4 text-baby-600"></i>
+                <span>Home</span>
+            </button>
+
+            <div id="trip-ask" class="hidden max-w-md mx-auto soft-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-baby-900/5">
+                <h1 class="font-display font-extrabold text-2xl text-slate-900">Join Your Trip</h1>
+                <p id="trip-ask-note" class="hidden mt-3 p-3 rounded-2xl bg-rose-50 border border-rose-200 text-sm font-semibold text-rose-800" role="alert"></p>
+                <form id="trip-code-form" class="mt-4 space-y-3">
+                    <label for="trip-code-input" class="block text-sm font-bold text-baby-900">Trip code</label>
+                    <input type="text" id="trip-code-input" required maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="e.g., XMAS26" class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-baby-300 focus:border-baby-600 outline-none text-base font-mono font-extrabold uppercase tracking-widest text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:normal-case placeholder:text-slate-500">
+                    <button type="submit" class="min-h-[52px] px-6 rounded-2xl bg-baby-600 hover:bg-baby-700 text-white font-display font-bold text-base inline-flex items-center justify-center gap-2 transition-colors w-full">Open trip</button>
+                </form>
+                <button type="button" onclick="trip.open('DEMO')" class="mt-3 py-2 text-sm font-bold text-baby-700 underline underline-offset-4">See a sample trip</button>
+            </div>
+
+            <div id="trip-page" class="hidden">
+                <div id="trip-head"></div>
+                <div id="trip-body" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 mt-5 items-start">
+                    <div id="trip-plan" class="lg:col-span-7 soft-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-baby-900/5"></div>
+                    <div class="lg:col-span-5 space-y-5">
+                        <div id="trip-weather" class="soft-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-baby-900/5"></div>
+                        <div id="trip-route" class="soft-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-baby-900/5"></div>
+                        <div class="soft-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-baby-900/5">
+                            <div class="flex flex-wrap items-baseline justify-between gap-2"><h2 class="font-display font-extrabold text-lg text-slate-900 flex items-center gap-2"><i data-lucide="luggage" class="w-5 h-5 text-baby-600"></i>Things to prepare</h2><span id="trip-pack-count" class="text-sm font-bold text-baby-800"></span></div>
+                            <div class="mt-3 h-2.5 rounded-full bg-baby-100 overflow-hidden"><div id="trip-pack-bar" class="h-full rounded-full bg-amber-400 transition-all" style="width:0"></div></div>
+                            <ul id="trip-pack-list" class="mt-2 -mx-2"></ul>
+                            <form id="trip-pack-add" class="flex gap-2 mt-2"><input type="text" id="trip-pack-new" maxlength="80" aria-label="Add your own item" placeholder="Add your own item" class="flex-1 min-w-0 px-4 py-2.5 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base text-slate-900 placeholder:text-slate-500"><button type="submit" class="min-h-[44px] px-4 rounded-2xl bg-baby-600 hover:bg-baby-700 text-white text-sm font-bold">Add</button></form>
+                            <p id="trip-pack-save" class="text-xs font-semibold text-slate-600 mt-3"></p>
+                        </div>
+                        <div id="trip-contact" class="soft-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-baby-900/5"></div>
+                    </div>
+                </div>
+                <p id="trip-organizer-entry" class="hidden text-center mt-6 text-sm text-slate-600">Organizing this trip? <button type="button" data-trip="organizer" class="font-bold text-baby-700 underline py-2">Sign in to edit it</button></p>
+            </div>
+
+            <dialog id="trip-edit" class="w-[min(560px,calc(100vw-24px))] max-h-[88vh] overflow-y-auto rounded-3xl p-5 sm:p-7 bg-white border border-baby-200 shadow-2xl backdrop:bg-slate-900/50">
+                <form id="trip-edit-form" class="space-y-4">
+                    <h2 class="font-display font-extrabold text-xl text-slate-900">Edit trip details</h2>
+                    <div id="trip-edit-dest"></div>
+                    <div id="trip-edit-from"></div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div><label for="trip-edit-name" class="block text-xs font-bold text-baby-800 mb-1">Contact name</label><input type="text" id="trip-edit-name" maxlength="60" class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base font-semibold text-slate-900"></div>
+                        <div><label for="trip-edit-phone" class="block text-xs font-bold text-baby-800 mb-1">Phone number (optional)</label><input type="tel" id="trip-edit-phone" maxlength="20" class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base font-semibold text-slate-900"></div>
+                    </div>
+                    <p class="text-xs text-slate-600 !mt-1.5">Everyone with the trip code can see the name and number.</p>
+                    <div><label for="trip-edit-plan" class="block text-xs font-bold text-baby-800 mb-1">Itinerary link (Google Sheets)</label><input type="url" id="trip-edit-plan" placeholder="https://docs.google.com/spreadsheets/d/..." class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base font-semibold text-slate-900"><p class="text-xs text-slate-600 mt-1">Share the sheet as "Anyone with the link". Changes you make in the sheet show up here by themselves.</p></div>
+                    <div><label for="trip-edit-pack" class="block text-xs font-bold text-baby-800 mb-1">Things to prepare, one per line</label><textarea id="trip-edit-pack" rows="7" class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base font-semibold text-slate-900"></textarea></div>
+                    <p id="trip-edit-error" class="text-sm font-semibold text-rose-700" role="alert"></p>
+                    <div class="flex gap-2.5"><button type="button" data-trip="close-edit" class="flex-1 min-h-[48px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button><button type="submit" id="trip-edit-save" class="flex-1 min-h-[48px] rounded-2xl bg-baby-600 hover:bg-baby-700 text-white font-bold text-sm">Save</button></div>
+                </form>
+            </dialog>
         </section>
 
         <!-- ========================================================= -->
@@ -418,7 +501,7 @@
                     <div class="w-14 h-14 rounded-3xl bg-baby-100 text-baby-600 flex items-center justify-center mx-auto mb-3 shadow-inner">
                         <i data-lucide="calendar-heart" class="w-7 h-7"></i>
                     </div>
-                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Join Your Trip</h1>
+                    <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-slate-900">Vote on Trip Dates</h1>
                     <p class="text-sm text-slate-500 mt-1">Enter your name and the trip code to vote on dates</p>
                 </div>
 
@@ -499,6 +582,12 @@
                         <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Trip Name *</label>
                         <input type="text" id="org-title-input" required placeholder="e.g., Da Nang Winter Getaway"
                             class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+
+                    <div id="org-dest"></div>
+                    <div>
+                        <label for="org-phone-input" class="block text-xs font-bold text-baby-800 mb-1">Your phone number <span class="text-slate-500 font-semibold">(optional, shown to people with the code)</span></label>
+                        <input type="tel" id="org-phone-input" maxlength="20" placeholder="e.g., +84 912 345 678" class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-500">
                     </div>
 
                     <div>
@@ -954,6 +1043,10 @@
                         <i data-lucide="calendar-plus" class="w-4 h-4"></i>
                         <span>Save to My Calendar (.ics)</span>
                     </button>
+                    <button type="button" onclick="trip.open(document.getElementById('final-trip-title').dataset.code)" class="px-4 py-2.5 rounded-2xl bg-baby-700 hover:bg-baby-800 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2">
+                        <i data-lucide="map" class="w-4 h-4 text-baby-200"></i>
+                        <span>See the trip page</span>
+                    </button>
                     <button type="button" onclick="app.copyFinalizedLink()" class="px-4 py-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs sm:text-sm shadow-sm transition-all flex items-center gap-2">
                         <i data-lucide="link-2" class="w-4 h-4 text-baby-300"></i>
                         <span>Copy Finalized Link</span>
@@ -1267,7 +1360,8 @@
     <!-- Phone tab bar -->
     <nav id="app-nav" aria-label="Main">
         <button type="button" data-page="home" onclick="hub.go('home')"><span><i data-lucide="house" class="w-5 h-5"></i></span><span>Home</span></button>
-        <button type="button" data-page="trips" onclick="hub.go('trips')"><span><i data-lucide="calendar-heart" class="w-5 h-5"></i></span><span>Trips</span></button>
+        <button type="button" data-page="trips" onclick="hub.go('trips')"><span><i data-lucide="calendar-heart" class="w-5 h-5"></i></span><span>Votezz</span></button>
+        <button type="button" data-page="trip" onclick="hub.go('trip')"><span><i data-lucide="map" class="w-5 h-5"></i></span><span>My trip</span></button>
         <button type="button" data-page="globezz" onclick="hub.go('globezz')"><span><i data-lucide="globe" class="w-5 h-5"></i></span><span>Globezz</span></button>
     </nav>
 
@@ -1282,8 +1376,10 @@
             appId: "1:854875022621:web:6a2c00bea00f60145dadf4"
         };
 
+        window.appReady = new Promise(done => window.addEventListener('app:ready', done, { once: true }));
+
         window.hub = (() => {
-            const PAGES = { home: 'home-view', trips: 'entry-view', globezz: 'globezz-view' };
+            const PAGES = { home: 'home-view', trips: 'entry-view', trip: 'trip-view', globezz: 'globezz-view' };   // trips = date voting, trip = one trip's page
             const TRIP_SCREENS = ['voting-view', 'vote-done-view', 'final-view'];
             let current = null;
             function show(page) {
@@ -1304,7 +1400,7 @@
             window.addEventListener('hashchange', () => show(location.hash.slice(1)));
             const params = new URLSearchParams(location.search);
             const invited = params.get('code') || params.get('room');
-            show(location.hash.slice(1) || (invited ? 'trips' : 'home'));
+            show(location.hash.slice(1) || (params.get('trip') ? 'trip' : invited ? 'trips' : 'home'));
             return { go, page: () => current };
         })();
         if (window.lucide) lucide.createIcons();
@@ -1937,6 +2033,24 @@
             }
         }
 
+        // --- Used by the trip page (trip.js) ---
+        const localWatchers = new Map();
+        // Calls back with the trip, null if the code doesn't exist, or undefined if it couldn't be checked
+        function watchTrip(code, onTrip) {
+            if (useCloud && db) {
+                return onSnapshot(getTripRef(code), snap => onTrip(snap.exists() ? snap.data() : code === 'DEMO' ? createDefaultDemoTrip(state.userId) : null), e => { console.warn('Trip page:', e); onTrip(undefined); });
+            }
+            const send = () => onTrip(loadAllLocalTrips()[code] || null);
+            localWatchers.set(code, send);
+            setTimeout(send);
+            return () => localWatchers.delete(code);
+        }
+        async function saveTripInfo(code, updates) {
+            if (useCloud && db) await updateDoc(getTripRef(code), updates);
+            else { saveLocalTrip(code, { ...loadAllLocalTrips()[code], ...updates }); localWatchers.get(code)?.(); }
+        }
+        const canOrganize = () => !useCloud || organizerSignedIn();
+
         // --- Screen 1: Entry & Organizer Flows ---
         function showEntrySubCard(mode) {
             const guestCard = document.getElementById('guest-entry-card');
@@ -2011,6 +2125,8 @@
             }
 
             if (!orgName || !title || !code || !monthVal) return;
+            const details = trip.newDetails();
+            if (!details) return;
 
             state.localStore = loadAllLocalTrips();
             if (useCloud && db && state.userId) {
@@ -2049,6 +2165,7 @@
                 optionA: null,
                 optionB: null,
                 tripPlan: null,
+                details,
                 guests: {
                     [state.userId]: { name: orgName, finalRsvp: null, doneVoting: false }
                 },
@@ -2324,7 +2441,7 @@
 
             state.todayStr = getTodayStr();
             renderTripThemeBackdrop(trip.tripType || '');
-            ['home-view', 'globezz-view', 'entry-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['home-view', 'globezz-view', 'trip-view', 'entry-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
             const headerInfo = document.getElementById('header-guest-info');
             headerInfo.classList.remove('hidden');
             headerInfo.classList.add('flex');
@@ -3113,6 +3230,17 @@
 
         let activeViewerBlobUrl = null;
 
+        // sourceUrl keeps the original link, which the trip page reads live
+        function planFromLink(link, code) {
+            return {
+                name: `${code}_Trip_Plan.pdf`,
+                url: convertGoogleLinkToPdfUrl(link),
+                previewUrl: convertUrlToBrowserPreviewUrl(link),
+                sourceUrl: link,
+                sourceNote: link.includes('docs.google.com') ? 'View inline • PDF download optional' : 'Linked Trip Plan'
+            };
+        }
+
         async function confirmSelfFinalize(e) {
             e.preventDefault();
             if (!state.tripData || !isCurrentUserOrganizer()) return;
@@ -3140,14 +3268,7 @@
                     };
                 }
             } else if (planLinkRaw) {
-                const pdfUrl = convertGoogleLinkToPdfUrl(planLinkRaw);
-                const previewUrl = convertUrlToBrowserPreviewUrl(planLinkRaw);
-                tripPlan = {
-                    name: `${state.tripCode}_Trip_Plan.pdf`,
-                    url: pdfUrl,
-                    previewUrl,
-                    sourceNote: planLinkRaw.includes('docs.google.com') ? 'View inline • PDF download optional' : 'Linked Trip Plan'
-                };
+                tripPlan = planFromLink(planLinkRaw, state.tripCode);
             }
 
             const guests = JSON.parse(JSON.stringify(state.tripData.guests || {}));
@@ -3197,8 +3318,9 @@
             showToast('Trip finalized & published! Share the Finalized Link.', 'success');
         }
 
-        function openTripPlanViewer() {
-            const plan = state.tripData?.tripPlan;
+        let viewedPlan = null;
+        function openTripPlanViewer(fromTripPage) {
+            const plan = viewedPlan = fromTripPage?.url ? fromTripPage : state.tripData?.tripPlan;
             if (!plan || !plan.url) return;
             document.getElementById('pdf-viewer-title').textContent = plan.name || 'Trip Plan (PDF)';
             document.getElementById('pdf-viewer-subtitle').textContent = plan.sourceNote || '';
@@ -3265,7 +3387,7 @@
         }
 
         function downloadTripPlanPdf() {
-            const plan = state.tripData?.tripPlan;
+            const plan = state.tripData?.tripPlan || viewedPlan;
             if (!plan || !plan.url) return;
             const link = document.createElement('a');
             link.href = plan.url;
@@ -3490,6 +3612,7 @@
             const isCompare = trip.finalMode === 'compare' && trip.optionA && trip.optionB;
 
             document.getElementById('final-trip-title').textContent = trip.title;
+            document.getElementById('final-trip-title').dataset.code = trip.code;
             document.getElementById('final-rsvp-prompt-name').textContent = state.guestName;
             document.getElementById('final-compare-prompt-name').textContent = state.guestName;
             document.getElementById('final-status-pill-text').textContent = isCompare
@@ -3835,6 +3958,12 @@
             handleOrganizerCheckResults,
             loadDemoTrip,
             signOutOrganizer,
+            watchTrip,
+            saveTripInfo,
+            canOrganize,
+            ensureOrganizer,
+            planFromLink,
+            toast: showToast,
             organizerUser: () => organizerSignedIn() ? auth.currentUser : null,
             setBrush,
             changeMonth,
@@ -3877,7 +4006,7 @@
         function bootApp() {
             if (window.lucide) lucide.createIcons();
             applySeasonalHeaderTheme();
-            initAuth();
+            initAuth().finally(() => window.dispatchEvent(new Event('app:ready')));
         }
         if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', bootApp);
         else bootApp();

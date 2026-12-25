@@ -109,7 +109,22 @@ async function signOut() {
     if (saved) store.set(empty());
     notice = ''; stuck = false;
     set('out');
+    announce();
 }
+
+// Private per-person storage for other features (trip.js keeps packing lists here)
+window.account = {
+    user: () => user,
+    ready: () => status !== 'loading' && status !== 'unavailable',
+    signIn: async () => { await signIn(); if (notice && !user) window.app.toast(notice, 'error'); },
+    save: (path, data) => fb.setDoc(fb.doc(db, `artifacts/${APP_ID}/users/${user.uid}/${path}`), { v: 1, data: JSON.stringify(data), updatedAt: fb.serverTimestamp() }),
+    watch: (path, onData) => fb.onSnapshot(fb.doc(db, `artifacts/${APP_ID}/users/${user.uid}/${path}`), snap => {
+        let data = null;
+        try { data = snap.exists() ? JSON.parse(snap.data().data) : null; } catch (e) { /* unreadable copy: treat as empty */ }
+        onData(data);
+    }, e => console.warn('Account storage:', e))
+};
+const announce = () => window.dispatchEvent(new Event('account:changed'));
 
 /* ---------- Account button (top right) ---------- */
 const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
@@ -229,6 +244,7 @@ async function start() {
     fb.onAuthStateChanged(auth, u => {
         user = u;
         if (u) { sync(); watch(); } else { stopWatching?.(); stopWatching = null; set('out'); }
+        announce();
     });
     window.addEventListener('globezz:changed', () => { if (user) { clearTimeout(timer); timer = setTimeout(sync, 700); } });
     window.addEventListener('online', () => sync());

@@ -525,6 +525,18 @@
         return found.sort((a, b) => a.score - b.score || a.name.length - b.name.length).slice(0, 40);
     }
 
+    // Place search for the trip forms (trip.js)
+    window.globezz = {
+        async find(q) {
+            await loadCountries(); await loadProvinces(); await loadCities();
+            return search(q).slice(0, 7).map(f => {
+                if (f.kind === 't') { const [lat, lng] = f.id.split('|')[2].split(',').map(Number); return { name: f.name, sub: f.sub, lat: lat / 100, lng: lng / 100 }; }
+                const at = (f.kind === 'c' ? world.countries : world.provinces).get(f.id).at;
+                return { name: f.name, sub: f.sub, lat: at[1], lng: at[0] };
+            });
+        }
+    };
+
     function render(top) {
         stats();
         const list = $('gz-list'), scroller = phone.matches ? $('gz-scroll') : list, focus = document.activeElement?.closest?.('#globezz-view [data-gz]')?.dataset, scroll = scroller.scrollTop;
