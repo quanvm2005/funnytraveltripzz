@@ -463,12 +463,15 @@
                 </button>
             </div>
 
+            <!-- Shown while the organizer is signed in on this device -->
+            <p id="organizer-session" class="hidden mt-3 text-center text-xs font-semibold text-slate-600">Signed in as the organizer <button type="button" onclick="app.signOutOrganizer()" class="underline font-bold text-baby-700 px-2 py-2">Sign out</button></p>
+
             <!-- Organizer Create Trip Card -->
             <div id="organizer-create-card" class="hidden soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
                 <div class="flex items-center justify-between mb-5">
                     <div>
                         <h2 class="font-display font-extrabold text-xl text-slate-900">Create a New Trip</h2>
-                        <p class="text-xs text-slate-500">Set your organizer email & custom trip code</p>
+                        <p class="text-xs text-slate-500">Name your trip and choose a trip code</p>
                     </div>
                     <button type="button" onclick="app.showEntrySubCard('guest')" class="px-3 py-1.5 rounded-xl bg-baby-50 hover:bg-baby-100 text-baby-700 text-xs font-bold">
                         Back
@@ -482,12 +485,7 @@
                             class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
                     </div>
 
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Organizer Email *</label>
-                        <input type="email" id="org-email-input" required placeholder="Enter organizer email"
-                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
-                        <p class="text-[11px] text-slate-400 mt-1">Restricted to the authorized organizer email only.</p>
-                    </div>
+                    <p class="flex items-start gap-2 p-3 rounded-2xl bg-baby-50 border border-baby-200 text-xs font-semibold text-slate-700"><i data-lucide="shield-check" class="w-4 h-4 text-baby-600 shrink-0"></i><span>Organizer only. You'll be asked to sign in with the organizer's Google account.</span></p>
 
                     <div>
                         <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Trip Name *</label>
@@ -563,7 +561,7 @@
                 <div class="flex items-center justify-between mb-5">
                     <div>
                         <h2 class="font-display font-extrabold text-xl text-slate-900">Organizer Results Check</h2>
-                        <p class="text-xs text-slate-500">Enter your organizer email & trip code to view live results</p>
+                        <p class="text-xs text-slate-500">Enter your trip code to view live results</p>
                     </div>
                     <button type="button" onclick="app.showEntrySubCard('guest')" class="px-3 py-1.5 rounded-xl bg-baby-50 hover:bg-baby-100 text-baby-700 text-xs font-bold">
                         Back
@@ -571,11 +569,7 @@
                 </div>
 
                 <form onsubmit="app.handleOrganizerCheckResults(event)" class="space-y-4">
-                    <div>
-                        <label for="org-check-email" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">Organizer Email *</label>
-                        <input type="email" id="org-check-email" required placeholder="Enter organizer email"
-                            class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold text-slate-900 transition-all">
-                    </div>
+                    <p class="flex items-start gap-2 p-3 rounded-2xl bg-baby-50 border border-baby-200 text-xs font-semibold text-slate-700"><i data-lucide="shield-check" class="w-4 h-4 text-baby-600 shrink-0"></i><span>Organizer only. You'll be asked to sign in with the organizer's Google account.</span></p>
 
                     <div>
                         <label for="org-check-code" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">Trip Code *</label>
@@ -1331,7 +1325,7 @@
     <!-- Firebase & App Logic -->
     <script type="module">
         // Loaded dynamically so the app still starts (in device-only mode) where Firebase is blocked, e.g. the Claude preview.
-        let initializeApp, getAuth, signInAnonymously, signInWithCustomToken;
+        let initializeApp, getApps, getAuth, signInAnonymously, signInWithCustomToken, signInWithPopup, signOut, GoogleAuthProvider;
         let getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot;
         try {
             const FB = "https://www.gstatic.com/firebasejs/11.6.1";
@@ -1340,8 +1334,8 @@
                 import(`${FB}/firebase-auth.js`),
                 import(`${FB}/firebase-firestore.js`)
             ]);
-            ({ initializeApp } = fbAppMod);
-            ({ getAuth, signInAnonymously, signInWithCustomToken } = fbAuthMod);
+            ({ initializeApp, getApps } = fbAppMod);
+            ({ getAuth, signInAnonymously, signInWithCustomToken, signInWithPopup, signOut, GoogleAuthProvider } = fbAuthMod);
             ({ getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } = fbStoreMod);
         } catch (e) {
             console.warn("Firebase unavailable, using device-only mode:", e);
@@ -1422,7 +1416,9 @@
                 }
 
                 if (configObj && configObj.apiKey && configObj.projectId) {
-                    const fbApp = initializeApp(configObj, 'ftv-' + Date.now());
+                    // A fixed name lets Firebase remember people between visits, so returning guests keep their own votes
+                    const appName = 'trips-' + configObj.projectId;
+                    const fbApp = getApps().find(a => a.name === appName) || initializeApp(configObj, appName);
                     db = getFirestore(fbApp);
                     auth = getAuth(fbApp);
                     useCloud = true;
@@ -1685,7 +1681,8 @@
                     if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
                         await signInWithCustomToken(auth, __initial_auth_token);
                     } else {
-                        await signInAnonymously(auth);
+                        await auth.authStateReady();
+                        if (!auth.currentUser) await signInAnonymously(auth);
                     }
                     state.userId = auth.currentUser?.uid || 'user-' + Math.random().toString(36).slice(2, 10);
                 } catch (e) {
@@ -1697,6 +1694,7 @@
             }
 
             updateSyncStatusBadge();
+            showOrganizerSession();
 
             state.localStore = loadAllLocalTrips();
             if (urlCode && urlDataPayload) {
@@ -1793,7 +1791,8 @@
             initFirebaseEngine();
             if (useCloud && auth) {
                 try {
-                    await signInAnonymously(auth);
+                    await auth.authStateReady();
+                    if (!auth.currentUser) await signInAnonymously(auth);
                     state.userId = auth.currentUser?.uid || state.userId;
                 } catch (err) {
                     useCloud = false;
@@ -1825,9 +1824,53 @@
             return id;
         }
 
+        // --- Organizer sign-in ---
+        // This only decides which buttons to show. The database rules in Firebase do the real checking.
+        function organizerSignedIn() {
+            const u = auth?.currentUser;
+            return !!u && !u.isAnonymous && u.emailVerified && (u.email || '').toLowerCase() === ALLOWED_ORGANIZER_EMAIL;
+        }
+
+        function showOrganizerSession() {
+            document.getElementById('organizer-session').classList.toggle('hidden', !organizerSignedIn());
+        }
+
+        // Call straight from a click or submit, before any other waiting, or browsers block the pop-up
+        async function ensureOrganizer() {
+            if (!useCloud || organizerSignedIn()) return true;   // without the cloud, trips never leave this device
+            try {
+                await signInWithPopup(auth, new GoogleAuthProvider());
+            } catch (e) {
+                if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(e.code)) return false;
+                console.warn('Organizer sign-in:', e);
+                showToast({
+                    'auth/operation-not-allowed': 'Google sign-in isn\'t switched on in Firebase yet.',
+                    'auth/unauthorized-domain': 'This web address isn\'t approved for sign-in in Firebase yet.',
+                    'auth/popup-blocked': 'Your browser blocked the sign-in window. Allow pop-ups and try again.'
+                }[e.code] || 'Sign-in didn\'t work. Please try again in Chrome or Safari.', 'error');
+                return false;
+            }
+            if (organizerSignedIn()) {
+                state.userId = auth.currentUser.uid;
+                showOrganizerSession();
+                return true;
+            }
+            await signOutOrganizer();
+            showToast('That Google account isn\'t the organizer\'s.', 'error');
+            return false;
+        }
+
+        async function signOutOrganizer() {
+            await signOut(auth);
+            await signInAnonymously(auth);
+            state.userId = auth.currentUser.uid;
+            showOrganizerSession();
+        }
+
         function isCurrentUserOrganizer() {
             const trip = state.tripData;
             if (!trip) return false;
+            if (useCloud && trip.code !== 'DEMO' && !organizerSignedIn()) return false;
             if (state.verifiedOrganizerCode && state.verifiedOrganizerCode === trip.code) return true;
             if (trip.organizerId && trip.organizerId === state.userId) return true;
             return false;
@@ -1844,12 +1887,19 @@
             return doc(db, 'artifacts', appId, 'public', 'data', 'funnytravelvotezz_trips', code);
         }
 
+        // The database said no: tell the person and stop, so nothing looks saved when it isn't
+        function stopIfRefused(e) {
+            if (e?.code !== 'permission-denied') return;
+            showToast('Not saved: only the signed-in organizer can do that.', 'error');
+            throw e;
+        }
+
         async function saveTrip(code, data) {
-            state.localStore[code] = saveLocalTrip(code, data);
             if (useCloud && db && state.userId) {
                 try {
                     await setDoc(getTripRef(code), data);
                 } catch (e) {
+                    stopIfRefused(e);
                     state.tripData = JSON.parse(JSON.stringify(data));
                     renderActiveScreen();
                 }
@@ -1857,22 +1907,24 @@
                 state.tripData = JSON.parse(JSON.stringify(data));
                 renderActiveScreen();
             }
+            state.localStore[code] = saveLocalTrip(code, data);
         }
 
         async function updateTrip(code, updates) {
-            if (state.localStore[code]) {
-                state.localStore[code] = saveLocalTrip(code, { ...state.localStore[code], ...updates });
-            }
             if (useCloud && db && state.userId) {
                 try {
                     await updateDoc(getTripRef(code), updates);
                 } catch (e) {
+                    stopIfRefused(e);
                     state.tripData = { ...state.tripData, ...updates };
                     renderActiveScreen();
                 }
             } else {
                 state.tripData = { ...state.tripData, ...updates };
                 renderActiveScreen();
+            }
+            if (state.localStore[code]) {
+                state.localStore[code] = saveLocalTrip(code, { ...state.localStore[code], ...updates });
             }
         }
 
@@ -1930,17 +1982,13 @@
         async function handleOrganizerCreate(e) {
             e.preventDefault();
             const orgName = document.getElementById('org-name-input').value.trim();
-            const orgEmail = document.getElementById('org-email-input').value.trim().toLowerCase();
             const title = document.getElementById('org-title-input').value.trim();
             const tripType = document.getElementById('org-trip-type-input').value || '';
             const code = normalizeCode(document.getElementById('org-code-input').value);
             const monthVal = document.getElementById('org-month-input').value;
             const useDuration = document.getElementById('org-duration-toggle').checked;
 
-            if (orgEmail !== ALLOWED_ORGANIZER_EMAIL) {
-                showToast('Access denied: Only the authorized organizer email can create trips.', 'error');
-                return;
-            }
+            if (!await ensureOrganizer()) return;
 
             let durationDays = null;
             let durationNights = null;
@@ -1953,7 +2001,7 @@
                 }
             }
 
-            if (!orgName || !orgEmail || !title || !code || !monthVal) return;
+            if (!orgName || !title || !code || !monthVal) return;
 
             state.localStore = loadAllLocalTrips();
             if (useCloud && db && state.userId) {
@@ -2005,14 +2053,10 @@
 
         async function handleOrganizerCheckResults(e) {
             e.preventDefault();
-            const email = document.getElementById('org-check-email').value.trim().toLowerCase();
             const code = normalizeCode(document.getElementById('org-check-code').value);
-            if (!email || !code) return;
+            if (!code) return;
 
-            if (email !== ALLOWED_ORGANIZER_EMAIL) {
-                showToast('Access denied: Only the authorized organizer email can access results.', 'error');
-                return;
-            }
+            if (!await ensureOrganizer()) return;
 
             state.localStore = loadAllLocalTrips();
             let trip = null;
@@ -2028,12 +2072,6 @@
 
             if (!trip) {
                 showToast(`Trip code "${code}" was not found.`, 'error');
-                return;
-            }
-
-            const storedEmail = (trip.organizerEmail || ALLOWED_ORGANIZER_EMAIL).trim().toLowerCase();
-            if (storedEmail !== ALLOWED_ORGANIZER_EMAIL || storedEmail !== email) {
-                showToast('Organizer email does not match this trip code.', 'error');
                 return;
             }
 
@@ -3361,13 +3399,21 @@
             const code = state.tripCode;
             if (!code || !isCurrentUserOrganizer()) return;
 
-            if (state.unsubscribe) { state.unsubscribe(); state.unsubscribe = null; }
+            state.unsubscribe?.();
+            state.unsubscribe = null;
+            if (useCloud && db && state.userId) {
+                try {
+                    await deleteDoc(getTripRef(code));
+                } catch (err) {
+                    console.error(err);
+                    closeDeleteTripModal();
+                    showToast('The trip wasn\'t deleted. Check your connection and that you\'re signed in as the organizer.', 'error');
+                    await enterTripRoom(code, true);
+                    return;
+                }
+            }
             deleteLocalTrip(code);
             delete state.localStore[code];
-
-            if (useCloud && db && state.userId) {
-                try { await deleteDoc(getTripRef(code)); } catch (err) { console.error(err); }
-            }
 
             closeDeleteTripModal();
             goToEntry();
@@ -3779,6 +3825,7 @@
             handleOrganizerCreate,
             handleOrganizerCheckResults,
             loadDemoTrip,
+            signOutOrganizer,
             setBrush,
             changeMonth,
             jumpToToday,
