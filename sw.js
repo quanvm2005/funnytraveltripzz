@@ -1,10 +1,10 @@
-/* Lets the installed app open offline. Raise VERSION when you want every phone to drop its old files. */
-const VERSION = 'ftt-8';
-const SHELL = ['./', 'globezz.js', 'account.js', 'trip.js', 'organize.js', 'manifest.json', 'icons/icon-192.png', 'data/countries.json'];
+/* Lets the installed app open offline. On each release raise VERSION here and the ?v= numbers in index.html, so nobody gets a mix of old and new files. */
+const VERSION = 'ftt-9';
+const SHELL = ['./', 'globezz.js?v=9', 'account.js?v=9', 'trip.js?v=9', 'organize.js?v=9', 'manifest.json', 'icons/icon-192.png', 'data/countries.json'];
 const LIBRARIES = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {
-    e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+    e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
     e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('ftt-') && k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -20,7 +20,7 @@ self.addEventListener('fetch', e => {
     const library = LIBRARIES.includes(url.hostname) || (url.hostname === 'www.gstatic.com' && url.pathname.startsWith('/firebasejs/'));
     if (!ours && !library) return;                      // Firebase traffic is never cached
     if (req.mode === 'navigate') {                      // page: newest first, saved copy when offline
-        e.respondWith(fetch(req).then(r => keep('./', r)).catch(() => caches.match('./')));
+        e.respondWith(fetch(req.url, { cache: 'no-cache' }).then(r => keep('./', r)).catch(() => caches.match('./')));
     } else if (ours && !url.pathname.includes('/data/') && !url.pathname.includes('/icons/')) {
         e.respondWith(fetch(req).then(r => keep(req, r)).catch(() => caches.match(req)));
     } else {                                            // maps, icons, libraries: saved copy first, refreshed in the background
