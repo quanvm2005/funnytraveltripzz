@@ -27,6 +27,8 @@
         if (saved && saved.c && saved.p && saved.t) been = saved;
     } catch (e) { /* storage blocked: places last until the tab closes */ }
     const keep = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(been)); } catch (e) { /* see above */ } };
+    // A country is only filled in when it was marked by itself. Once a province or city inside is marked, just those show.
+    const onlyCountry = cc => !!been.c[cc] && !Object.keys(been.p).some(k => ccOf(k) === cc) && !Object.values(been.t).some(t => ccOf(t[3]) === cc);
     const save = () => { keep(); window.dispatchEvent(new Event('globezz:changed')); };
     // Used by account.js to sync with the signed-in account
     window.globezzStore = {
@@ -215,23 +217,30 @@
             x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 0.7; x.stroke();
             x.lineJoin = 'round';
 
+            const filled = new Set(Object.keys(been.c).filter(onlyCountry));
             const shown = world.cShapes.filter(s => this.sees(s));
             const near = !this.mini && this.zoom >= 2.5 && world.pShapes.length;
             const inside = !this.mini && nav.cc ? world.pShapes.filter(s => ccOf(s.id) === nav.cc && this.sees(s)) : [];
             if (near) {
                 const ps = world.pShapes.filter(s => this.sees(s));
-                this.fill(ps.filter(s => !been.c[ccOf(s.id)]), '#F8FAFC', '#CBD5E1', 0.6);
-                this.fill(ps.filter(s => been.c[ccOf(s.id)] && !been.p[s.id]), '#FDE68A', '#E7B93C', 0.6);
+                this.fill(ps.filter(s => !filled.has(ccOf(s.id)) && !been.p[s.id]), '#F8FAFC', '#CBD5E1', 0.6);
+                this.fill(ps.filter(s => filled.has(ccOf(s.id))), '#FDE68A', '#E7B93C', 0.6);
                 this.fill(ps.filter(s => been.p[s.id]), '#F59E0B', '#FFFBEB', 0.8);
                 this.fill(inside, null, '#0369A1', 1);
             } else {
-                this.fill(shown.filter(s => !been.c[s.id]), '#F8FAFC');
-                this.fill(shown.filter(s => been.c[s.id]), this.mini ? '#FBBF24' : '#FDE68A');
-                if (!this.mini) this.fill(world.pShapes.filter(s => been.p[s.id] && this.sees(s)), '#F59E0B');
+                this.fill(shown.filter(s => !filled.has(s.id)), '#F8FAFC');
+                this.fill(shown.filter(s => filled.has(s.id)), this.mini ? '#FBBF24' : '#FDE68A');
+                this.fill(world.pShapes.filter(s => been.p[s.id] && this.sees(s)), '#F59E0B');
                 if (world.borders) { x.beginPath(); this.path(world.borders); x.strokeStyle = '#7FB4D3'; x.lineWidth = this.mini ? 0.5 : 0.7; x.stroke(); }
                 this.fill(inside, null, '#94A3B8', 0.6);
             }
-            if (this.mini) { this.islands(); return; }
+            // Provinces that would be only a speck at this size get a dot
+            Object.keys(been.p).forEach(k => { const p = world.provinces.get(k); if (p && (!p.shape || p.shape.main * R < 4)) this.dot(p.at, this.mini ? 2.5 : 4, '#F59E0B', '#FFFFFF'); });
+            if (this.mini) {
+                this.islands();
+                Object.values(been.t).forEach(t => this.dot([t[2] / 100, t[1] / 100], 3, '#E11D48', '#FFFFFF'));
+                return;
+            }
 
             if (nav.cc) this.fill(near && inside.length ? [] : shown.filter(s => s.id === nav.cc), null, '#0C4A6E', 2);
             const province = nav.p && world.provinces.get(nav.p);
@@ -239,7 +248,6 @@
             // Places too small for a shape, or without one in the map data
             if (this.zoom < 12) world.countries.forEach(c => { if (c.area < 5) this.dot(c.at, 3.2, been.c[c.code] ? '#F59E0B' : '#F8FAFC', '#0C4A6E'); });
             this.islands();
-            Object.keys(been.p).forEach(k => { const p = world.provinces.get(k); if (p && !p.shape) this.dot(p.at, 4.5, '#F59E0B', '#FFFFFF'); });
             openCities().forEach(c => { if (!been.t[c.id]) this.dot([c.lng / 100, c.lat / 100], 2.8, '#FFFFFF', '#0369A1'); });
             const names = this.zoom > 5;
             Object.values(been.t).forEach(([name, lat, lng]) => {
@@ -255,7 +263,7 @@
         islands() {
             const x = this.ctx, r = this.mini ? 1 : Math.min(3, 1.3 + this.zoom * 0.25);
             ISLANDS.forEach(g => {
-                const color = been.p[g.code] ? '#F59E0B' : been.c.VN ? '#FDE68A' : '#F8FAFC';
+                const color = been.p[g.code] ? '#F59E0B' : onlyCountry('VN') ? '#FDE68A' : '#F8FAFC';
                 g.dots.forEach(at => {
                     const q = this.spot(at);
                     if (!q) return;
@@ -600,7 +608,7 @@
         if (page === 'home') {
             homeText();
             mini ??= new Globe($('home-globe'), true);
-            loadCountries().then(() => { mini.resize(); if (!calm) spin(); }).catch(e => console.warn('Globe preview unavailable:', e));
+            loadCountries().then(() => { mini.resize(); if (!calm) spin(); return count(been.p) ? loadProvinces().then(() => mini.ask()) : null; }).catch(e => console.warn('Globe preview unavailable:', e));
         } else if (page === 'globezz') {
             if (!globe) {
                 globe = new Globe($('gz-canvas'), false);

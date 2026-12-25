@@ -111,8 +111,81 @@ async function signOut() {
     set('out');
 }
 
+/* ---------- Account button (top right) ---------- */
+const make = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+const organizer = () => window.app?.organizerUser?.() || null;
+let menu = null;
+
+function avatar(who, size) {
+    const letter = (who.displayName || who.email || '?').trim()[0].toUpperCase();
+    const a = make('span', `${size} shrink-0 rounded-full bg-baby-600 text-white font-display font-extrabold flex items-center justify-center overflow-hidden`, letter);
+    if (who.photoURL) {
+        const img = new Image();
+        img.alt = ''; img.referrerPolicy = 'no-referrer'; img.className = 'w-full h-full object-cover';
+        img.onload = () => a.replaceChildren(img);      // the letter stays if the photo can't load
+        img.src = who.photoURL;
+    }
+    return a;
+}
+function drawButton() {
+    const who = user || organizer(), key = who ? `${who.uid}|${who.displayName}|${who.photoURL}` : '';
+    document.querySelectorAll('.account-slot').forEach(slot => {
+        slot.classList.toggle('hidden', !who);
+        if (slot.dataset.key === key) return;
+        slot.dataset.key = key;
+        slot.replaceChildren();
+        if (!who) return;
+        const b = make('button', 'min-h-[44px] flex items-center gap-2 p-1 sm:pr-3 rounded-full bg-white hover:bg-baby-50 border-2 border-baby-300 shadow-sm focus-visible:outline focus-visible:outline-4 focus-visible:outline-baby-400');
+        b.type = 'button';
+        b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+        b.setAttribute('aria-label', `Signed in as ${who.displayName || who.email}. Open account menu`);
+        b.append(avatar(who, 'w-8 h-8 text-sm'), make('span', 'hidden sm:block max-w-[120px] truncate text-sm font-bold text-baby-900', (who.displayName || who.email).split(/[@]/)[0]));
+        b.onclick = e => { e.stopPropagation(); menu ? closeMenu() : openMenu(b); };
+        slot.append(b);
+    });
+    document.body.classList.toggle('has-account', !!who);
+    if (!who) closeMenu(); else if (menu) fillMenu();
+}
+function fillMenu() {
+    const who = user || organizer(), top = make('div', 'flex items-center gap-3'), text = make('div', 'min-w-0');
+    text.append(make('p', 'text-sm font-extrabold text-slate-900 truncate', who.displayName || 'Signed in'), make('p', 'text-xs text-slate-600 truncate', who.email || ''));
+    top.append(avatar(who, 'w-11 h-11 text-lg'), text);
+    const notes = make('div', 'mt-3 pt-3 border-t border-baby-100 space-y-1');
+    if (user) notes.append(make('p', 'text-xs font-semibold text-slate-700', { saving: 'Globezz: saving…', saved: 'Globezz: saved to your account', offline: 'Globezz: will sync when you\'re online', refused: 'Globezz: can\'t save to your account yet' }[status] || 'Globezz: connected'));
+    if (organizer()) notes.append(make('p', 'text-xs font-semibold text-slate-700', 'Trips: signed in as the organizer'));
+    if (notice) notes.append(make('p', 'text-xs font-semibold text-rose-700', notice));
+    const out = make('button', 'mt-3 w-full min-h-[44px] rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-sm font-bold text-baby-900', stuck ? 'Sign out anyway' : 'Sign out');
+    out.type = 'button';
+    out.onclick = async () => {
+        if (user) { await signOut(); if (user) return; }    // stays open if the last places couldn't be saved
+        if (organizer()) await window.app.signOutOrganizer();
+        closeMenu();
+    };
+    menu.replaceChildren(top, notes, out);
+}
+function openMenu(button) {
+    const r = button.getBoundingClientRect();
+    menu = make('div', 'fixed z-50 w-72 max-w-[calc(100vw-24px)] p-4 rounded-3xl bg-white border border-baby-200 shadow-2xl');
+    menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Your account');
+    menu.style.top = `${r.bottom + 8}px`; menu.style.right = `${Math.max(12, document.documentElement.clientWidth - r.right)}px`;
+    menu.opener = button; button.setAttribute('aria-expanded', 'true');
+    menu.onclick = e => e.stopPropagation();
+    fillMenu();
+    document.body.append(menu);
+}
+function closeMenu() {
+    menu?.opener.setAttribute('aria-expanded', 'false');
+    menu?.remove(); menu = null;
+}
+document.addEventListener('click', closeMenu);
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu) { const b = menu.opener; closeMenu(); b.focus(); } });
+window.addEventListener('hub:page', closeMenu);
+window.addEventListener('resize', closeMenu);
+window.addEventListener('organizer:changed', drawButton);
+
 function set(s) { status = s; draw(); }
 function draw() {
+    drawButton();
     const box = document.getElementById('gz-account');
     if (!box) return;
     const line = (text, tone = 'text-slate-600') => { const p = document.createElement('p'); p.className = `text-xs font-semibold ${tone}`; p.textContent = text; return p; };
