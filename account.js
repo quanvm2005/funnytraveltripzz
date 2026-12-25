@@ -85,7 +85,8 @@ async function signIn() {
     if (insideApp) { notice = 'Google sign-in doesn\'t work inside this app. Open the menu and choose "Open in browser", then sign in there.'; draw(); return; }
     notice = '';
     try {
-        await fb.signInWithPopup(auth, new fb.GoogleAuthProvider());
+        const result = await fb.signInWithPopup(auth, new fb.GoogleAuthProvider());
+        if (window.app?.mayOrganize(result.user)) await app.adoptOrganizer(fb.GoogleAuthProvider.credentialFromResult(result)).catch(e => console.warn('Organizer mode:', e));
     } catch (e) {
         if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(e.code)) return;
         console.warn('Google sign-in:', e);
@@ -116,6 +117,7 @@ async function signOut() {
 window.account = {
     user: () => user,
     ready: () => status !== 'loading' && status !== 'unavailable',
+    adopt: credential => { if (!user && credential && fb) fb.signInWithCredential(auth, credential).catch(e => console.warn('Account:', e)); },
     signIn: async () => { await signIn(); if (notice && !user) window.app.toast(notice, 'error'); },
     save: (path, data) => fb.setDoc(fb.doc(db, `artifacts/${APP_ID}/users/${user.uid}/${path}`), { v: 1, data: JSON.stringify(data), updatedAt: fb.serverTimestamp() }),
     watch: (path, onData) => fb.onSnapshot(fb.doc(db, `artifacts/${APP_ID}/users/${user.uid}/${path}`), snap => {
@@ -143,50 +145,71 @@ function avatar(who, size) {
     return a;
 }
 function drawButton() {
-    const who = user || organizer(), key = who ? `${who.uid}|${who.displayName}|${who.photoURL}` : '';
+    // Without sign-in (no connection to Firebase) the button still leads to the organizer area on this device
+    const who = user || organizer(), way = who ? 'in' : status === 'unavailable' ? 'device' : status === 'loading' ? '' : 'out';
+    const boss = !!organizer() || !!(user && window.app?.mayOrganize?.(user));
+    const key = who ? `${who.uid}|${who.displayName}|${who.photoURL}|${boss}` : way;
     document.querySelectorAll('.account-slot').forEach(slot => {
-        slot.classList.toggle('hidden', !who);
+        slot.classList.toggle('hidden', !way);
         if (slot.dataset.key === key) return;
         slot.dataset.key = key;
         slot.replaceChildren();
-        if (!who) return;
-        const b = make('button', 'min-h-[44px] flex items-center gap-2 p-1 sm:pr-3 rounded-full bg-white hover:bg-baby-50 border-2 border-baby-300 shadow-sm focus-visible:outline focus-visible:outline-4 focus-visible:outline-baby-400');
+        if (!way) return;
+        const b = make('button', `min-h-[44px] flex items-center gap-2 rounded-full border-2 shadow-sm focus-visible:outline focus-visible:outline-4 focus-visible:outline-baby-400 ${who ? 'p-1 sm:pr-3 bg-white hover:bg-baby-50 border-baby-300' : 'sign-in px-4 bg-baby-600 hover:bg-baby-700 border-baby-600 text-white text-sm font-bold whitespace-nowrap'}`);
         b.type = 'button';
-        b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
-        b.setAttribute('aria-label', `Signed in as ${who.displayName || who.email}. Open account menu`);
-        b.append(avatar(who, 'w-8 h-8 text-sm'), make('span', 'hidden sm:block max-w-[120px] truncate text-sm font-bold text-baby-900', (who.displayName || who.email).split(/[@]/)[0]));
-        b.onclick = e => { e.stopPropagation(); menu ? closeMenu() : openMenu(b); };
         slot.append(b);
+        if (!who) { b.textContent = way === 'device' ? 'Organize' : 'Sign in'; b.onclick = () => way === 'device' ? hub.go('organize') : signIn().then(() => { if (notice && !user) app.toast(notice, 'error'); }); return; }
+        b.setAttribute('aria-haspopup', 'true'); b.setAttribute('aria-expanded', 'false');
+        b.setAttribute('aria-label', `Signed in as ${who.displayName || who.email}. Open menu`);
+        const words = make('span', 'hidden sm:block max-w-[130px] text-left leading-tight');
+        words.append(make('span', 'block truncate text-sm font-bold text-baby-900', (who.displayName || who.email).split('@')[0]));
+        if (boss) words.append(make('span', 'block text-xs font-bold text-amber-700', 'Organizer'));
+        b.append(avatar(who, `w-8 h-8 text-sm ${boss ? 'ring-2 ring-amber-400' : ''}`), words);
+        b.onclick = e => { e.stopPropagation(); menu ? closeMenu() : openMenu(b); };
     });
     document.body.classList.toggle('has-account', !!who);
     if (!who) closeMenu(); else if (menu) fillMenu();
+}
+function menuItem({ icon, text, sub, tag, run }) {
+    const b = make('button', 'w-full min-h-[44px] flex items-center gap-3 px-2 py-1.5 rounded-xl text-left hover:bg-baby-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-baby-500'), i = make('i', 'w-5 h-5 shrink-0 text-baby-600'), t = make('span', 'flex-1 min-w-0');
+    b.type = 'button'; i.dataset.lucide = icon;
+    t.append(make('span', 'block truncate text-sm font-bold text-slate-900', text));
+    if (sub) t.append(make('span', 'block truncate text-xs text-slate-600', sub));
+    b.append(i, t);
+    if (tag) b.append(make('span', 'shrink-0 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-xs font-bold', tag));
+    b.onclick = () => { closeMenu(); run(); };
+    return b;
 }
 function fillMenu() {
     const who = user || organizer(), top = make('div', 'flex items-center gap-3'), text = make('div', 'min-w-0');
     text.append(make('p', 'text-sm font-extrabold text-slate-900 truncate', who.displayName || 'Signed in'), make('p', 'text-xs text-slate-600 truncate', who.email || ''));
     top.append(avatar(who, 'w-11 h-11 text-lg'), text);
-    const notes = make('div', 'mt-3 pt-3 border-t border-baby-100 space-y-1');
-    if (user) notes.append(make('p', 'text-xs font-semibold text-slate-700', { saving: 'Globezz: saving…', saved: 'Globezz: saved to your account', offline: 'Globezz: will sync when you\'re online', refused: 'Globezz: can\'t save to your account yet' }[status] || 'Globezz: connected'));
-    if (organizer()) notes.append(make('p', 'text-xs font-semibold text-slate-700', 'Trips: signed in as the organizer'));
-    if (notice) notes.append(make('p', 'text-xs font-semibold text-rose-700', notice));
-    const out = make('button', 'mt-3 w-full min-h-[44px] rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-sm font-bold text-baby-900', stuck ? 'Sign out anyway' : 'Sign out');
+    const block = 'mt-3 pt-3 border-t border-baby-100';
+    const org = window.organize?.menu(), work = make('div', block);
+    if (org) work.append(make('p', 'px-2 mb-1 text-xs font-extrabold text-slate-600', org.label), ...org.items.map(menuItem));
+    const more = make('div', block), places = Object.keys(store.get().c).length;
+    more.append(menuItem({ icon: 'globe', text: 'My globe', sub: { saving: 'Saving…', saved: 'Saved to your account', offline: 'Will sync when you\'re online', refused: 'Can\'t save to your account yet' }[status] || '', tag: places ? `${places} ${places === 1 ? 'country' : 'countries'}` : '', run: () => hub.go('globezz') }));
+    if (notice) more.append(make('p', 'px-2 mt-1 text-xs font-semibold text-rose-700', notice));
+    const out = make('button', 'mt-2 w-full min-h-[44px] rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-sm font-bold text-baby-900', stuck ? 'Sign out anyway' : 'Sign out');
     out.type = 'button';
     out.onclick = async () => {
         if (user) { await signOut(); if (user) return; }    // stays open if the last places couldn't be saved
         if (organizer()) await window.app.signOutOrganizer();
         closeMenu();
     };
-    menu.replaceChildren(top, notes, out);
+    more.append(out);
+    menu.replaceChildren(top, work, more);
+    window.lucide?.createIcons();
 }
 function openMenu(button) {
     const r = button.getBoundingClientRect();
-    menu = make('div', 'fixed z-50 w-72 max-w-[calc(100vw-24px)] p-4 rounded-3xl bg-white border border-baby-200 shadow-2xl');
+    menu = make('div', 'fixed z-50 w-80 max-w-[calc(100vw-24px)] max-h-[80vh] overflow-y-auto p-4 rounded-3xl bg-white border border-baby-200 shadow-2xl');
     menu.setAttribute('role', 'dialog'); menu.setAttribute('aria-label', 'Your account');
     menu.style.top = `${r.bottom + 8}px`; menu.style.right = `${Math.max(12, document.documentElement.clientWidth - r.right)}px`;
     menu.opener = button; button.setAttribute('aria-expanded', 'true');
     menu.onclick = e => e.stopPropagation();
+    document.body.append(menu);     // in the page first, so its icons can be drawn
     fillMenu();
-    document.body.append(menu);
 }
 function closeMenu() {
     menu?.opener.setAttribute('aria-expanded', 'false');

@@ -143,11 +143,13 @@
         pack.start();
         refresh();
         loadPlan();
+        if (st.wantEdit === st.code) { st.wantEdit = null; if (app.canOrganize(st.trip)) openEdit(); }
         clearInterval(st.sheetTimer);
         st.sheetTimer = setInterval(() => { if (hub.page() === 'trip' && document.visibilityState === 'visible') { loadPlan(); renderPlan(); } }, 60000);
     }
     function refresh() {
         if (!st.trip) return;
+        if (!isDemo() && app.canOrganize(st.trip)) window.dispatchEvent(new CustomEvent('organizer:trip', { detail: { code: st.code, title: st.trip.title } }));
         renderHead(); renderContact(); pay.draw(); pack.draw(); renderWeather(); renderRoute();
         const src = planSource();
         if (src.key !== st.planKey) loadPlan();
@@ -175,11 +177,11 @@
             <div class="flex flex-wrap gap-2 mt-5">
                 <button type="button" data-trip="vote" class="min-h-[44px] px-4 rounded-2xl bg-white text-baby-900 text-sm font-bold hover:bg-baby-50 inline-flex items-center gap-2">${icon('calendar-heart')}${voted ? 'Say if you\'re coming' : 'Vote on dates'}</button>
                 <button type="button" data-trip="share" class="min-h-[44px] px-4 rounded-2xl bg-white/15 hover:bg-white/25 text-sm font-bold inline-flex items-center gap-2">${icon('link-2')}Copy trip link</button>
-                ${!isDemo() && app.canOrganize() ? `<button type="button" data-trip="edit" class="min-h-[44px] px-4 rounded-2xl bg-white/15 hover:bg-white/25 text-sm font-bold inline-flex items-center gap-2">${icon('pencil')}Edit trip details</button>` : ''}
+                ${!isDemo() && app.canOrganize(st.trip) ? `<button type="button" data-trip="edit" class="min-h-[44px] px-4 rounded-2xl bg-white/15 hover:bg-white/25 text-sm font-bold inline-flex items-center gap-2">${icon('pencil')}Trip settings</button>` : ''}
                 <button type="button" data-trip="other" class="min-h-[44px] px-4 rounded-2xl hover:bg-white/15 text-sm font-bold">Open another trip</button>
             </div>
         </div>`;
-        $('trip-organizer-entry').classList.toggle('hidden', isDemo() || app.canOrganize());
+        $('trip-organizer-entry').classList.toggle('hidden', isDemo() || app.canOrganize(st.trip));
     }
 
     /* ---------- Itinerary ---------- */
@@ -495,7 +497,7 @@
                 .filter(x => !p.off[x.id]).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
         },
         change(edit) {
-            if (!app.canOrganize()) return;
+            if (!app.canOrganize(st.trip)) return;
             const p = this.data(); edit(p); this.draft = p;
             this.draw();
             clearTimeout(this.timer);
@@ -514,7 +516,7 @@
         leave() { if (this.timer) this.save(); this.draft = null; this.undo = null; },
         draw() {
             if (!st.trip) return;
-            const boss = app.canOrganize(), p = this.data(), me = app.userId(), mine = !boss && st.trip.guests?.[me] && !p.off[me];
+            const boss = app.canOrganize(st.trip), p = this.data(), me = app.userId(), mine = !boss && st.trip.guests?.[me] && !p.off[me];
             $('trip-pay').classList.toggle('hidden', !boss && !mine);
             $('trip-pay-all').classList.toggle('hidden', !boss);
             $('trip-pay-mine').classList.toggle('hidden', !mine);
@@ -550,7 +552,7 @@
             <div class="min-w-0"><p class="text-base font-extrabold text-slate-900 truncate">${esc(name)}</p><p class="text-sm text-slate-600">${phone ? esc(phone) : 'No phone number added'}</p></div></div>
             ${phone ? `<div class="flex gap-2 mt-3"><a href="tel:${esc(phone.replace(/[^\d+]/g, ''))}" class="flex-1 min-h-[44px] rounded-2xl bg-baby-600 hover:bg-baby-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2">${icon('phone')}Call</a>
             <button type="button" data-trip="copyphone" class="flex-1 min-h-[44px] rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-sm font-bold">Copy number</button></div>`
-            : app.canOrganize() && !isDemo() ? '<button type="button" data-trip="edit" class="mt-3 min-h-[44px] px-4 rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-sm font-bold">Add your phone number</button>' : ''}`;
+            : app.canOrganize(st.trip) && !isDemo() ? '<button type="button" data-trip="edit" class="mt-3 min-h-[44px] px-4 rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-sm font-bold">Add your phone number</button>' : ''}`;
     }
 
     /* ---------- Place search box ---------- */
@@ -596,6 +598,7 @@
         const d = details();
         destPick = placePicker($('trip-edit-dest'), 'trip-edit-dest-input', 'Destination', null, d.dest);
         fromPick = placePicker($('trip-edit-from'), 'trip-edit-from-input', 'Group leaves from', null, d.from);
+        $('trip-edit-title').value = st.trip.title || '';
         $('trip-edit-name').value = d.contact || st.trip.createdBy || '';
         $('trip-edit-phone').value = d.phone || '';
         const src = planSource();
@@ -613,7 +616,7 @@
         if (fromPick.unsure()) return bad('Choose the starting place from the list.');
         if (phone && !PHONE.test(phone)) return bad('That phone number doesn\'t look right. Use digits only, like +84 912 345 678.');
         if (link && !/^https:\/\//.test(link)) return bad('The itinerary link should start with https://');
-        const updates = { details: { ...(st.trip.details || {}), dest: destPick.value(), from: fromPick.value(), contact: $('trip-edit-name').value.trim(), phone, packing: $('trip-edit-pack').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 60) } };
+        const updates = { title: $('trip-edit-title').value.trim() || st.trip.title, details: { ...(st.trip.details || {}), dest: destPick.value(), from: fromPick.value(), contact: $('trip-edit-name').value.trim(), phone, packing: $('trip-edit-pack').value.split('\n').map(x => x.trim()).filter(Boolean).slice(0, 60) } };
         if (link !== $('trip-edit-plan').dataset.was) updates.tripPlan = link ? app.planFromLink(link, st.code) : null;
         const button = $('trip-edit-save');
         button.disabled = true; button.textContent = 'Saving…';
@@ -680,6 +683,7 @@
     const newDest = placePicker($('org-dest'), 'org-dest-input', 'Destination <span class="text-slate-500 font-semibold">(optional, for weather and travel time)</span>');
     window.trip = {
         open,
+        settings(code) { if (hub.page() === 'trip' && st.code === code && st.trip) openEdit(); else { st.wantEdit = code; open(code); } },
         // Used by the create form; returns null (with a message) if something needs fixing
         newDetails() {
             const phone = $('org-phone-input').value.trim();

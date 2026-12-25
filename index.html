@@ -38,6 +38,7 @@
     <script defer src="globezz.js"></script>
     <script type="module" src="account.js"></script>
     <script defer src="trip.js"></script>
+    <script defer src="organize.js"></script>
 
     <script>
         tailwind.config = {
@@ -158,7 +159,7 @@
         }
 
         /* Small phones: inside a trip, the account button takes the place of the name tag so both fit */
-        @media (max-width: 639px) { body.has-account #header-guest-info > span { display: none; } }
+        @media (max-width: 639px) { body.has-account #header-guest-info > span { display: none; } #header-guest-info.flex ~ .account-slot .sign-in { display: none; } }
 
         /* ---------- Phone app layout (below 1024px) ---------- */
         :root { --nav: 0px; --safe-b: env(safe-area-inset-bottom, 0px); --safe-t: env(safe-area-inset-top, 0px); }
@@ -375,7 +376,8 @@
                             <div class="flex flex-col sm:flex-row gap-2.5"><input type="text" id="home-trip-code" required maxlength="24" autocomplete="off" autocapitalize="characters" placeholder="e.g., XMAS26" class="w-full px-4 py-3.5 rounded-2xl bg-white border-2 border-baby-300 focus:border-baby-600 outline-none text-base font-mono font-extrabold uppercase tracking-widest text-slate-900 placeholder:font-sans placeholder:font-normal placeholder:tracking-normal placeholder:normal-case placeholder:text-slate-500">
                             <button type="submit" class="min-h-[52px] px-6 rounded-2xl bg-baby-600 hover:bg-baby-700 text-white font-display font-bold text-base inline-flex items-center justify-center gap-2 transition-colors shrink-0">Open trip <i data-lucide="arrow-right" class="w-5 h-5"></i></button></div>
                         </form>
-                        <button type="button" onclick="trip.open('DEMO')" class="self-start mt-2 py-2 text-sm font-bold text-baby-700 hover:text-baby-900 underline underline-offset-4">See a sample trip</button>
+                        <div class="flex flex-wrap items-center gap-x-5 mt-2"><button type="button" onclick="trip.open('DEMO')" class="py-2 text-sm font-bold text-baby-700 hover:text-baby-900 underline underline-offset-4">See a sample trip</button>
+                        <button type="button" onclick="hub.go('organize')" class="py-2 text-sm font-bold text-baby-700 hover:text-baby-900 underline underline-offset-4">No code? Organize your own trip</button></div>
                     </div>
                 </section>
             </div>
@@ -442,7 +444,8 @@
 
             <dialog id="trip-edit" class="w-[min(560px,calc(100vw-24px))] max-h-[88vh] overflow-y-auto rounded-3xl p-5 sm:p-7 bg-white border border-baby-200 shadow-2xl backdrop:bg-slate-900/50">
                 <form id="trip-edit-form" class="space-y-4">
-                    <h2 class="font-display font-extrabold text-xl text-slate-900">Edit trip details</h2>
+                    <h2 class="font-display font-extrabold text-xl text-slate-900">Trip settings</h2>
+                    <div><label for="trip-edit-title" class="block text-xs font-bold text-baby-800 mb-1">Trip name</label><input type="text" id="trip-edit-title" required maxlength="80" class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base font-semibold text-slate-900"></div>
                     <div id="trip-edit-dest"></div>
                     <div id="trip-edit-from"></div>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -456,6 +459,112 @@
                     <div class="flex gap-2.5"><button type="button" data-trip="close-edit" class="flex-1 min-h-[48px] rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Cancel</button><button type="submit" id="trip-edit-save" class="flex-1 min-h-[48px] rounded-2xl bg-baby-600 hover:bg-baby-700 text-white font-bold text-sm">Save</button></div>
                 </form>
             </dialog>
+        </section>
+
+        <!-- ========================================================= -->
+        <!-- ORGANIZER AREA (logic in organize.js)                     -->
+        <!-- ========================================================= -->
+        <section id="organize-view" class="hidden">
+            <button type="button" onclick="hub.go('home')" class="inline-flex items-center gap-1.5 px-3.5 py-2 mb-4 rounded-full bg-white/85 hover:bg-white border border-baby-200 text-baby-800 text-xs font-bold shadow-xs transition-all home-link">
+                <i data-lucide="arrow-left" class="w-4 h-4 text-baby-600"></i>
+                <span>Home</span>
+            </button>
+            <div id="organize-home"></div>
+            <!-- Organizer Create Trip Card -->
+            <div id="organizer-create-card" class="hidden max-w-xl mx-auto soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
+                <div class="flex items-center justify-between mb-5">
+                    <div>
+                        <h2 class="font-display font-extrabold text-xl text-slate-900">Create a New Trip</h2>
+                        <p class="text-xs text-slate-500">Give it a name and we'll make the code</p>
+                    </div>
+                    <button type="button" data-org="back" class="px-3 py-1.5 rounded-xl bg-baby-50 hover:bg-baby-100 text-baby-700 text-xs font-bold">
+                        Back
+                    </button>
+                </div>
+
+                <form onsubmit="app.handleOrganizerCreate(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Trip Name *</label>
+                        <input type="text" id="org-title-input" required placeholder="e.g., Da Nang Winter Getaway"
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Trip Code *</label>
+                        <div class="flex gap-2"><input type="text" id="org-code-input" required maxlength="16" placeholder="e.g., XMAS26"
+                            oninput="this.value = this.value.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase()"
+                            class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-mono font-extrabold uppercase tracking-wider">
+                        <button type="button" data-org="recode" class="min-h-[44px] px-4 rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-sm font-bold">New code</button></div>
+                        <p class="text-xs text-slate-600 mt-1">Made from your trip name. Change it if you like. Friends use this code to get in, so keep it hard to guess.</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Your Name *</label>
+                        <input type="text" id="org-name-input" required placeholder="e.g., Alex"
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+
+
+                    <div id="org-dest"></div>
+                    <div>
+                        <label for="org-phone-input" class="block text-xs font-bold text-baby-800 mb-1">Your phone number <span class="text-slate-500 font-semibold">(optional, shown to people with the code)</span></label>
+                        <input type="tel" id="org-phone-input" maxlength="20" placeholder="e.g., +84 912 345 678" class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-500">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Starting Month for Calendar *</label>
+                        <input type="month" id="org-month-input" required
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
+                    </div>
+
+                    <div>
+                        <label for="org-trip-type-input" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">What is your type of trip? <span class="text-slate-400 font-semibold normal-case">(Optional)</span></label>
+                        <select id="org-trip-type-input"
+                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold text-slate-900">
+                            <option value="">✨ None / Skip (Classic Sky Theme)</option>
+                            <option value="Leisure & Beach">🏖️ Leisure & Beach</option>
+                            <option value="Adventure & Active">🏔️ Adventure & Active</option>
+                            <option value="Cultural & Heritage">🏛️ Cultural & Heritage</option>
+                            <option value="Food & Culinary">🍜 Food & Culinary</option>
+                            <option value="Wellness & Eco">🌿 Wellness & Eco</option>
+                        </select>
+                        <p class="text-[11px] text-slate-400 mt-1">Adds a subtle themed backdrop & elements on the voting screen.</p>
+                    </div>
+
+                    <!-- Optional Fixed Trip Duration -->
+                    <div class="p-3.5 rounded-2xl bg-baby-50/80 border border-baby-200 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-baby-900 block">Fixed Trip Length (Optional)</span>
+                                <span class="text-[11px] text-slate-500">Require guests to pick a set block of days</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="org-duration-toggle" onchange="app.toggleDurationInputs(this.checked)" class="sr-only peer">
+                                <div class="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-baby-500"></div>
+                            </label>
+                        </div>
+
+                        <div id="org-duration-fields" class="hidden grid-cols-2 gap-3 pt-1">
+                            <div>
+                                <label class="block text-[11px] font-bold text-baby-800 mb-1">Days *</label>
+                                <input type="number" id="org-days-input" min="1" max="30" value="2" oninput="app.syncNightsFromDays()"
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-baby-300 focus:border-baby-500 outline-none text-sm font-extrabold text-slate-900">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-bold text-baby-800 mb-1">Nights *</label>
+                                <input type="number" id="org-nights-input" min="0" max="29" value="1"
+                                    class="w-full px-3 py-2 rounded-xl bg-white border border-baby-300 focus:border-baby-500 outline-none text-sm font-extrabold text-slate-900">
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-baby-500 to-baby-600 hover:from-baby-600 hover:to-baby-700 text-white font-display font-bold text-sm shadow-lg shadow-baby-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                        <span>Create Trip & Open Calendar</span>
+                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                    </button>
+                </form>
+            </div>
         </section>
 
         <!-- ========================================================= -->
@@ -560,149 +669,14 @@
                 </div>
             </div>
 
-            <!-- Organizer Action Buttons Bar -->
-            <div id="organizer-switch-bar" class="mt-5 flex flex-col sm:flex-row items-center justify-center gap-2.5">
-                <button type="button" onclick="app.showEntrySubCard('create')"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/85 hover:bg-white border border-baby-200 text-baby-800 text-xs font-bold shadow-xs transition-all">
-                    <i data-lucide="plus-circle" class="w-4 h-4 text-baby-600"></i>
-                    <span>Create a New Trip</span>
-                </button>
-
-                <button type="button" onclick="app.showEntrySubCard('check')"
-                    class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-white/85 hover:bg-white border border-baby-200 text-baby-900 text-xs font-bold shadow-xs transition-all">
-                    <i data-lucide="bar-chart-3" class="w-4 h-4 text-baby-600"></i>
-                    <span>Organizer: Check Results</span>
+            <!-- Way in for organizers -->
+            <div id="organizer-switch-bar" class="mt-5 text-center">
+                <button type="button" onclick="hub.go('organize')" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-2xl bg-white/85 hover:bg-white border border-baby-200 text-baby-900 text-sm font-bold shadow-xs transition-all">
+                    <i data-lucide="crown" class="w-4 h-4 text-amber-500"></i>
+                    <span>No code yet? Organize a trip</span>
                 </button>
             </div>
 
-            <!-- Shown while the organizer is signed in on this device -->
-            <p id="organizer-session" class="hidden mt-3 text-center text-xs font-semibold text-slate-600">Signed in as the organizer <button type="button" onclick="app.signOutOrganizer()" class="underline font-bold text-baby-700 px-2 py-2">Sign out</button></p>
-
-            <!-- Organizer Create Trip Card -->
-            <div id="organizer-create-card" class="hidden soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
-                <div class="flex items-center justify-between mb-5">
-                    <div>
-                        <h2 class="font-display font-extrabold text-xl text-slate-900">Create a New Trip</h2>
-                        <p class="text-xs text-slate-500">Name your trip and choose a trip code</p>
-                    </div>
-                    <button type="button" onclick="app.showEntrySubCard('guest')" class="px-3 py-1.5 rounded-xl bg-baby-50 hover:bg-baby-100 text-baby-700 text-xs font-bold">
-                        Back
-                    </button>
-                </div>
-
-                <form onsubmit="app.handleOrganizerCreate(event)" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Your Name *</label>
-                        <input type="text" id="org-name-input" required placeholder="e.g., Alex"
-                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
-                    </div>
-
-                    <p class="flex items-start gap-2 p-3 rounded-2xl bg-baby-50 border border-baby-200 text-xs font-semibold text-slate-700"><i data-lucide="shield-check" class="w-4 h-4 text-baby-600 shrink-0"></i><span>Organizer only. You'll be asked to sign in with the organizer's Google account.</span></p>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Trip Name *</label>
-                        <input type="text" id="org-title-input" required placeholder="e.g., Da Nang Winter Getaway"
-                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
-                    </div>
-
-                    <div id="org-dest"></div>
-                    <div>
-                        <label for="org-phone-input" class="block text-xs font-bold text-baby-800 mb-1">Your phone number <span class="text-slate-500 font-semibold">(optional, shown to people with the code)</span></label>
-                        <input type="tel" id="org-phone-input" maxlength="20" placeholder="e.g., +84 912 345 678" class="w-full px-4 py-3 rounded-2xl bg-white border-2 border-baby-200 focus:border-baby-500 outline-none text-base font-semibold text-slate-900 placeholder:font-normal placeholder:text-slate-500">
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Custom Trip Code *</label>
-                        <input type="text" id="org-code-input" required maxlength="16" placeholder="e.g., XMAS26"
-                            oninput="this.value = this.value.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase()"
-                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-mono font-extrabold uppercase tracking-wider">
-                        <p class="text-[11px] text-slate-400 mt-1">Letters & numbers only. Friends will enter this code to join.</p>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">Starting Month for Calendar *</label>
-                        <input type="month" id="org-month-input" required
-                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold">
-                    </div>
-
-                    <div>
-                        <label for="org-trip-type-input" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1">What is your type of trip? <span class="text-slate-400 font-semibold normal-case">(Optional)</span></label>
-                        <select id="org-trip-type-input"
-                            class="w-full px-4 py-3 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-semibold text-slate-900">
-                            <option value="">✨ None / Skip (Classic Sky Theme)</option>
-                            <option value="Leisure & Beach">🏖️ Leisure & Beach</option>
-                            <option value="Adventure & Active">🏔️ Adventure & Active</option>
-                            <option value="Cultural & Heritage">🏛️ Cultural & Heritage</option>
-                            <option value="Food & Culinary">🍜 Food & Culinary</option>
-                            <option value="Wellness & Eco">🌿 Wellness & Eco</option>
-                        </select>
-                        <p class="text-[11px] text-slate-400 mt-1">Adds a subtle themed backdrop & elements on the voting screen.</p>
-                    </div>
-
-                    <!-- Optional Fixed Trip Duration -->
-                    <div class="p-3.5 rounded-2xl bg-baby-50/80 border border-baby-200 space-y-3">
-                        <div class="flex items-center justify-between">
-                            <div>
-                                <span class="text-xs font-extrabold uppercase tracking-wider text-baby-900 block">Fixed Trip Length (Optional)</span>
-                                <span class="text-[11px] text-slate-500">Require guests to pick a set block of days</span>
-                            </div>
-                            <label class="relative inline-flex items-center cursor-pointer">
-                                <input type="checkbox" id="org-duration-toggle" onchange="app.toggleDurationInputs(this.checked)" class="sr-only peer">
-                                <div class="w-10 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-baby-500"></div>
-                            </label>
-                        </div>
-
-                        <div id="org-duration-fields" class="hidden grid-cols-2 gap-3 pt-1">
-                            <div>
-                                <label class="block text-[11px] font-bold text-baby-800 mb-1">Days *</label>
-                                <input type="number" id="org-days-input" min="1" max="30" value="2" oninput="app.syncNightsFromDays()"
-                                    class="w-full px-3 py-2 rounded-xl bg-white border border-baby-300 focus:border-baby-500 outline-none text-sm font-extrabold text-slate-900">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-bold text-baby-800 mb-1">Nights *</label>
-                                <input type="number" id="org-nights-input" min="0" max="29" value="1"
-                                    class="w-full px-3 py-2 rounded-xl bg-white border border-baby-300 focus:border-baby-500 outline-none text-sm font-extrabold text-slate-900">
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="submit"
-                        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-baby-500 to-baby-600 hover:from-baby-600 hover:to-baby-700 text-white font-display font-bold text-sm shadow-lg shadow-baby-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                        <span>Create Trip & Open Calendar</span>
-                        <i data-lucide="arrow-right" class="w-4 h-4"></i>
-                    </button>
-                </form>
-            </div>
-
-            <!-- Organizer Check Live Poll Results Card -->
-            <div id="organizer-check-card" class="hidden soft-card rounded-3xl p-6 sm:p-8 shadow-xl shadow-baby-900/10">
-                <div class="flex items-center justify-between mb-5">
-                    <div>
-                        <h2 class="font-display font-extrabold text-xl text-slate-900">Organizer Results Check</h2>
-                        <p class="text-xs text-slate-500">Enter your trip code to view live results</p>
-                    </div>
-                    <button type="button" onclick="app.showEntrySubCard('guest')" class="px-3 py-1.5 rounded-xl bg-baby-50 hover:bg-baby-100 text-baby-700 text-xs font-bold">
-                        Back
-                    </button>
-                </div>
-
-                <form onsubmit="app.handleOrganizerCheckResults(event)" class="space-y-4">
-                    <p class="flex items-start gap-2 p-3 rounded-2xl bg-baby-50 border border-baby-200 text-xs font-semibold text-slate-700"><i data-lucide="shield-check" class="w-4 h-4 text-baby-600 shrink-0"></i><span>Organizer only. You'll be asked to sign in with the organizer's Google account.</span></p>
-
-                    <div>
-                        <label for="org-check-code" class="block text-xs font-bold uppercase tracking-wider text-baby-800 mb-1.5">Trip Code *</label>
-                        <input type="text" id="org-check-code" required placeholder="e.g., DEMO"
-                            oninput="this.value = this.value.replace(/[^a-zA-Z0-9_-]/g, '').toUpperCase()"
-                            class="w-full px-4 py-3.5 rounded-2xl bg-baby-50/60 border-2 border-baby-200 focus:bg-white focus:border-baby-500 outline-none text-sm font-mono font-extrabold uppercase tracking-widest text-slate-900 transition-all">
-                    </div>
-
-                    <button type="submit"
-                        class="w-full py-3.5 px-6 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-display font-bold text-sm shadow-lg active:scale-[0.98] transition-all flex items-center justify-center gap-2">
-                        <i data-lucide="shield-check" class="w-4 h-4 text-baby-300"></i>
-                        <span>Verify & View Live Poll Results</span>
-                    </button>
-                </form>
-            </div>
         </section>
 
         <!-- ========================================================= -->
@@ -1378,6 +1352,19 @@
         </div>
     </div>
 
+    <!-- Shown right after a trip is created -->
+    <dialog id="trip-made" class="w-[min(480px,calc(100vw-24px))] rounded-3xl p-6 sm:p-8 bg-white border border-baby-200 shadow-2xl backdrop:bg-slate-900/50">
+        <p id="trip-made-title" class="text-sm font-bold text-baby-800"></p>
+        <h2 class="font-display font-extrabold text-2xl text-slate-900">Your trip is ready</h2>
+        <p class="mt-4 text-sm font-semibold text-slate-600">This is your trip code</p>
+        <p id="trip-made-code" class="mt-1 py-4 rounded-2xl border-[3px] border-dashed border-baby-400 bg-baby-50 text-center font-mono font-extrabold text-2xl sm:text-3xl text-baby-900 select-all"></p>
+        <pre id="trip-made-text" class="mt-4 p-3 rounded-2xl bg-slate-100 text-xs text-slate-800 font-sans whitespace-pre-wrap break-words"></pre>
+        <div class="grid gap-2 mt-4">
+            <button type="button" data-made="copy" class="min-h-[48px] rounded-2xl bg-baby-600 hover:bg-baby-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2"><i data-lucide="send" class="w-4 h-4"></i>Copy invite for your group chat</button>
+            <div class="grid grid-cols-2 gap-2"><button type="button" data-made="setup" class="min-h-[48px] rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-sm font-bold">Finish setup</button><button type="button" data-made="vote" class="min-h-[48px] rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-sm font-bold">Mark my dates</button></div>
+        </div>
+    </dialog>
+
     <!-- Phone tab bar -->
     <nav id="app-nav" aria-label="Main">
         <button type="button" data-page="home" onclick="hub.go('home')"><span><i data-lucide="house" class="w-5 h-5"></i></span><span>Home</span></button>
@@ -1400,7 +1387,7 @@
         window.appReady = new Promise(done => window.addEventListener('app:ready', done, { once: true }));
 
         window.hub = (() => {
-            const PAGES = { home: 'home-view', trips: 'entry-view', trip: 'trip-view', globezz: 'globezz-view' };   // trips = date voting, trip = one trip's page
+            const PAGES = { home: 'home-view', trips: 'entry-view', trip: 'trip-view', organize: 'organize-view', globezz: 'globezz-view' };   // trips = date voting, trip = one trip's page
             const TRIP_SCREENS = ['voting-view', 'vote-done-view', 'final-view'];
             let current = null;
             function show(page) {
@@ -1450,7 +1437,7 @@
     <!-- Firebase & App Logic -->
     <script type="module">
         // Loaded dynamically so the app still starts (in device-only mode) where Firebase is blocked, e.g. the Claude preview.
-        let initializeApp, getApps, getAuth, signInAnonymously, signInWithCustomToken, signInWithPopup, signOut, GoogleAuthProvider;
+        let initializeApp, getApps, getAuth, signInAnonymously, signInWithCustomToken, signInWithPopup, signInWithCredential, signOut, GoogleAuthProvider;
         let getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot;
         try {
             const FB = "https://www.gstatic.com/firebasejs/11.6.1";
@@ -1460,13 +1447,15 @@
                 import(`${FB}/firebase-firestore.js`)
             ]);
             ({ initializeApp, getApps } = fbAppMod);
-            ({ getAuth, signInAnonymously, signInWithCustomToken, signInWithPopup, signOut, GoogleAuthProvider } = fbAuthMod);
+            ({ getAuth, signInAnonymously, signInWithCustomToken, signInWithPopup, signInWithCredential, signOut, GoogleAuthProvider } = fbAuthMod);
             ({ getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, onSnapshot } = fbStoreMod);
         } catch (e) {
             console.warn("Firebase unavailable, using device-only mode:", e);
         }
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'funnytravelvotezz-app';
+        // Who can organize trips. To let everyone in later, set openToEveryone to true AND update the database rules in Firebase to match.
+        const ORGANIZING = { openToEveryone: false };
         const ALLOWED_ORGANIZER_EMAIL = 'quanvm2005@gmail.com';
         const CUSTOM_FB_KEY = 'funnytravelvotezz_fb_config';
         const DEFAULT_FIREBASE_CONFIG = window.FIREBASE_CONFIG;
@@ -1953,11 +1942,17 @@
         // This only decides which buttons to show. The database rules in Firebase do the real checking.
         function organizerSignedIn() {
             const u = auth?.currentUser;
-            return !!u && !u.isAnonymous && u.emailVerified && (u.email || '').toLowerCase() === ALLOWED_ORGANIZER_EMAIL;
+            return mayOrganize(u);
+        }
+        const isSiteOwner = u => (u?.email || '').toLowerCase() === ALLOWED_ORGANIZER_EMAIL;
+        const mayOrganize = u => !!u && !u.isAnonymous && u.emailVerified && (ORGANIZING.openToEveryone || isSiteOwner(u));
+        // The site owner can manage every trip; other organizers only their own
+        function canOrganize(trip) {
+            if (!useCloud) return true;
+            return organizerSignedIn() && (!trip || trip.code === 'DEMO' || isSiteOwner(auth.currentUser) || trip.ownerId === auth.currentUser.uid);
         }
 
         function showOrganizerSession() {
-            document.getElementById('organizer-session').classList.toggle('hidden', !organizerSignedIn());
             window.dispatchEvent(new Event('organizer:changed'));
         }
 
@@ -1965,7 +1960,8 @@
         async function ensureOrganizer() {
             if (!useCloud || organizerSignedIn()) return true;   // without the cloud, trips never leave this device
             try {
-                await signInWithPopup(auth, new GoogleAuthProvider());
+                const result = await signInWithPopup(auth, new GoogleAuthProvider());
+                if (mayOrganize(result.user)) window.account?.adopt(GoogleAuthProvider.credentialFromResult(result));   // one sign-in covers the globe too
             } catch (e) {
                 if (['auth/popup-closed-by-user', 'auth/cancelled-popup-request', 'auth/user-cancelled'].includes(e.code)) return false;
                 console.warn('Organizer sign-in:', e);
@@ -1982,8 +1978,16 @@
                 return true;
             }
             await signOutOrganizer();
-            showToast('That Google account isn\'t the organizer\'s.', 'error');
+            showToast('That Google account can\'t organize trips yet.', 'error');
             return false;
+        }
+
+        // Signing in with the account button also opens organizer mode, for accounts that may organize
+        async function adoptOrganizer(credential) {
+            if (!useCloud || !credential || organizerSignedIn()) return;
+            await signInWithCredential(auth, credential);
+            state.userId = auth.currentUser.uid;
+            showOrganizerSession();
         }
 
         async function signOutOrganizer() {
@@ -1996,7 +2000,7 @@
         function isCurrentUserOrganizer() {
             const trip = state.tripData;
             if (!trip) return false;
-            if (useCloud && trip.code !== 'DEMO' && !organizerSignedIn()) return false;
+            if (trip.code !== 'DEMO' && !canOrganize(trip)) return false;
             if (state.verifiedOrganizerCode && state.verifiedOrganizerCode === trip.code) return true;
             if (trip.organizerId && trip.organizerId === state.userId) return true;
             return false;
@@ -2070,29 +2074,8 @@
             if (useCloud && db) await updateDoc(getTripRef(code), updates);
             else { saveLocalTrip(code, { ...loadAllLocalTrips()[code], ...updates }); localWatchers.get(code)?.(); }
         }
-        const canOrganize = () => !useCloud || organizerSignedIn();
 
         // --- Screen 1: Entry & Organizer Flows ---
-        function showEntrySubCard(mode) {
-            const guestCard = document.getElementById('guest-entry-card');
-            const switchBar = document.getElementById('organizer-switch-bar');
-            const orgCreateCard = document.getElementById('organizer-create-card');
-            const orgCheckCard = document.getElementById('organizer-check-card');
-
-            guestCard.classList.add('hidden');
-            switchBar.classList.add('hidden');
-            orgCreateCard.classList.add('hidden');
-            orgCheckCard.classList.add('hidden');
-
-            if (mode === 'create') orgCreateCard.classList.remove('hidden');
-            else if (mode === 'check') orgCheckCard.classList.remove('hidden');
-            else {
-                guestCard.classList.remove('hidden');
-                switchBar.classList.remove('hidden');
-            }
-            if (window.lucide) lucide.createIcons();
-        }
-
         function toggleDurationInputs(enabled) {
             const fields = document.getElementById('org-duration-fields');
             if (enabled) {
@@ -2173,7 +2156,7 @@
                 title,
                 tripType,
                 createdBy: orgName,
-                organizerEmail: ALLOWED_ORGANIZER_EMAIL,
+                ownerId: state.userId,
                 organizerId: state.userId,
                 durationDays,
                 durationNights,
@@ -2196,13 +2179,11 @@
             await saveTrip(code, newTrip);
             showToast(`Trip "${code}" created!`, 'success');
             await enterTripRoom(code, true);
+            window.dispatchEvent(new CustomEvent('organizer:created', { detail: { code, title } }));
         }
 
-        async function handleOrganizerCheckResults(e) {
-            e.preventDefault();
-            const code = normalizeCode(document.getElementById('org-check-code').value);
-            if (!code) return;
-
+        // Opens a trip's votes as its organizer
+        async function openPoll(code) {
             if (!await ensureOrganizer()) return;
 
             state.localStore = loadAllLocalTrips();
@@ -2225,7 +2206,6 @@
             state.guestName = trip.createdBy || 'Organizer';
             state.verifiedOrganizerCode = code;
             state.hasFinishedVoting = false;
-            showToast('Organizer verified! Opening live poll results.', 'success');
             await enterTripRoom(code, true);
         }
 
@@ -2357,7 +2337,6 @@
             document.getElementById('voting-view').classList.add('hidden');
             document.getElementById('vote-done-view').classList.add('hidden');
             document.getElementById('final-view').classList.add('hidden');
-            showEntrySubCard('guest');
         }
 
         function goToEntry() {
@@ -2462,7 +2441,7 @@
 
             state.todayStr = getTodayStr();
             renderTripThemeBackdrop(trip.tripType || '');
-            ['home-view', 'globezz-view', 'trip-view', 'entry-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
+            ['home-view', 'globezz-view', 'trip-view', 'organize-view', 'entry-view'].forEach(id => document.getElementById(id).classList.add('hidden'));
             const headerInfo = document.getElementById('header-guest-info');
             headerInfo.classList.remove('hidden');
             headerInfo.classList.add('flex');
@@ -3971,17 +3950,20 @@
         window.app = {
             goToEntry,
             leaveTrip,
-            showEntrySubCard,
             toggleDurationInputs,
             syncNightsFromDays,
             handleGuestJoin,
             handleOrganizerCreate,
-            handleOrganizerCheckResults,
+            openPoll,
             loadDemoTrip,
             signOutOrganizer,
             watchTrip,
             saveTripInfo,
             canOrganize,
+            mayOrganize,
+            adoptOrganizer,
+            deviceOnly: () => !useCloud,
+            localTrips: loadAllLocalTrips,
             ensureOrganizer,
             planFromLink,
             toast: showToast,
