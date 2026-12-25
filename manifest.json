@@ -2,7 +2,7 @@
   "id": "./",
   "name": "FunnyTravelTripzz",
   "short_name": "Tripzz",
-  "description": "Vote on group trip dates and map everywhere you've been.",
+  "description": "Vote on trip dates with friends, open your trip's live plan, weather and packing list, and map everywhere you've been.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
