@@ -1,5 +1,5 @@
 /* Lets the installed app open offline. Raise VERSION when you want every phone to drop its old files. */
-const VERSION = 'ftt-5';
+const VERSION = 'ftt-6';
 const SHELL = ['./', 'globezz.js', 'account.js', 'trip.js', 'manifest.json', 'icons/icon-192.png', 'data/countries.json'];
 const LIBRARIES = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 

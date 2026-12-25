@@ -70,6 +70,7 @@
         if (hub.page() === 'trip') show(); else hub.go('trip');
     }
     function close() {
+        pay.leave();
         st.stop?.(); st.stop = null;
         clearInterval(st.sheetTimer);
         pack.stop?.(); pack.stop = null;
@@ -147,7 +148,7 @@
     }
     function refresh() {
         if (!st.trip) return;
-        renderHead(); renderContact(); pack.draw(); renderWeather(); renderRoute();
+        renderHead(); renderContact(); pay.draw(); pack.draw(); renderWeather(); renderRoute();
         const src = planSource();
         if (src.key !== st.planKey) loadPlan();
         icons();
@@ -483,6 +484,64 @@
         }
     };
 
+    /* ---------- Payments ----------
+       Kept on the trip as {paid: {id: true}, extra: {id: name}, off: {id: true}}. The database only lets the organizer write it. */
+    const pay = {
+        draft: null, timer: 0, undo: null,
+        data() { const p = this.draft || st.trip?.payments || {}; return { paid: { ...p.paid }, extra: { ...p.extra }, off: { ...p.off } }; },
+        people() {
+            const p = this.data();
+            return [...Object.entries(st.trip.guests || {}).filter(([id, g]) => p.paid[id] || g?.finalRsvp !== 'unavailable').map(([id, g]) => ({ id, name: g?.name || 'Guest' })), ...Object.entries(p.extra).map(([id, name]) => ({ id, name }))]
+                .filter(x => !p.off[x.id]).sort((a, b) => a.name.localeCompare(b.name) || a.id.localeCompare(b.id));
+        },
+        change(edit) {
+            if (!app.canOrganize()) return;
+            const p = this.data(); edit(p); this.draft = p;
+            this.draw();
+            clearTimeout(this.timer);
+            this.timer = setTimeout(() => this.save(), 400);      // several quick ticks become one save
+        },
+        async save() {
+            clearTimeout(this.timer); this.timer = 0;
+            const sent = this.draft, code = st.code;
+            if (!sent || !code) return;
+            try { await app.saveTripInfo(code, { payments: sent }); }
+            catch (e) { console.warn('Payments:', e); app.toast('Payments weren\'t saved. Check your connection and that you\'re signed in as the organizer.', 'error'); }
+            if (st.code !== code || this.draft !== sent) return;   // ticked again meanwhile: the next save has it
+            if (st.trip) st.trip = { ...st.trip, payments: JSON.stringify(st.trip.payments) === JSON.stringify(sent) ? sent : st.trip.payments };
+            this.draft = null; this.draw();
+        },
+        leave() { if (this.timer) this.save(); this.draft = null; this.undo = null; },
+        draw() {
+            if (!st.trip) return;
+            const boss = app.canOrganize(), p = this.data(), me = app.userId(), mine = !boss && st.trip.guests?.[me] && !p.off[me];
+            $('trip-pay').classList.toggle('hidden', !boss && !mine);
+            $('trip-pay-all').classList.toggle('hidden', !boss);
+            $('trip-pay-mine').classList.toggle('hidden', !mine);
+            $('trip-pay-title').textContent = boss ? 'Payments' : 'Your payment';
+            if (!boss) {
+                $('trip-pay-count').textContent = '';
+                $('trip-pay-list').innerHTML = '';
+                if (mine) { $('trip-pay-mine').textContent = p.paid[me] ? '✓ Paid. The organizer has marked your payment.' : 'Not marked as paid yet.'; $('trip-pay-mine').className = `mt-3 text-base font-bold ${p.paid[me] ? 'text-emerald-800' : 'text-amber-800'}`; }
+                return;
+            }
+            const all = this.people(), done = all.filter(x => p.paid[x.id]).length, focus = document.activeElement?.closest?.('#trip-pay-list input')?.dataset.id;
+            $('trip-pay-count').textContent = `${done} of ${all.length} paid`;
+            $('trip-pay-bar').style.width = `${all.length ? done / all.length * 100 : 0}%`;
+            const btn = (act, text) => `<button type="button" data-trip="${act}" class="min-h-[44px] px-4 rounded-2xl bg-baby-50 hover:bg-baby-100 border border-baby-200 text-baby-900 text-sm font-bold">${text}</button>`;
+            $('trip-pay-actions').innerHTML = (done < all.length ? btn('pay-all', 'Mark all as paid') : all.length ? btn('pay-none', 'Untick all') : '') + (this.undo ? btn('pay-undo', 'Undo') : '');
+            $('trip-pay-list').innerHTML = all.map(x => {
+                const on = !!p.paid[x.id];
+                return `<li class="flex items-center"><label class="flex-1 min-w-0 flex items-center gap-3 min-h-[44px] px-2 rounded-xl hover:bg-baby-50 cursor-pointer">
+                    <input type="checkbox" data-id="${esc(x.id)}" ${on ? 'checked' : ''} class="w-5 h-5 shrink-0 accent-emerald-600"><span class="flex-1 min-w-0 truncate text-[15px] font-semibold text-slate-900">${esc(x.name)}</span>
+                    <span class="shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${on ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-700'}">${on ? 'Paid' : 'Not paid'}</span></label>
+                    <button type="button" data-trip="pay-drop" data-id="${esc(x.id)}" aria-label="Remove ${esc(x.name)} from this list" class="w-11 h-11 text-slate-500 hover:text-rose-600 flex items-center justify-center">${icon('x')}</button></li>`;
+            }).join('') || '<li class="px-2 py-2 text-sm text-slate-600">No one yet. People appear here once they vote, or you can add them below.</li>';
+            if (focus) [...document.querySelectorAll('#trip-pay-list input')].find(x => x.dataset.id === focus)?.focus({ preventScroll: true });
+            icons();
+        }
+    };
+
     /* ---------- Organizer contact ---------- */
     function renderContact() {
         const d = details(), name = d.contact || st.trip.createdBy || 'Organizer', phone = d.phone || '';
@@ -589,6 +648,9 @@
         }
         else if (act === 'signin') account.signIn();
         else if (act === 'drop') pack.change('extra', b.dataset.id, { gone: true });
+        else if (act === 'pay-all' || act === 'pay-none') { pay.undo = pay.data().paid; const list = pay.people(); pay.change(p => list.forEach(x => { if (act === 'pay-all') p.paid[x.id] = true; else delete p.paid[x.id]; })); }
+        else if (act === 'pay-undo') { const was = pay.undo; pay.undo = null; pay.change(p => { p.paid = was; }); }
+        else if (act === 'pay-drop') { pay.undo = null; pay.change(p => { const id = b.dataset.id; delete p.paid[id]; if (p.extra[id]) delete p.extra[id]; else p.off[id] = true; }); }
         else if (act === 'close-edit') $('trip-edit').close();
     });
     $('trip-pack-list').addEventListener('change', e => { if (e.target.dataset.id) pack.change('ticks', e.target.dataset.id, { on: e.target.checked }); });
@@ -599,6 +661,15 @@
         $('trip-pack-new').value = '';
         pack.change('extra', 'x' + Date.now().toString(36), { text, gone: false });
     });
+    $('trip-pay-list').addEventListener('change', e => { const id = e.target.dataset.id, on = e.target.checked; if (id) { pay.undo = null; pay.change(p => { if (on) p.paid[id] = true; else delete p.paid[id]; }); } });
+    $('trip-pay-add').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = $('trip-pay-new').value.trim();
+        if (!name) return;
+        $('trip-pay-new').value = '';
+        pay.change(p => { p.extra['x' + Date.now().toString(36)] = name; });
+    });
+    window.addEventListener('pagehide', () => { if (pay.timer) pay.save(); });
     $('trip-edit-form').addEventListener('submit', saveEdit);
     [['home-trip-form', 'home-trip-code'], ['trip-code-form', 'trip-code-input']].forEach(([form, input]) => {
         $(input).addEventListener('input', e => { e.target.value = cleanCode(e.target.value); });
