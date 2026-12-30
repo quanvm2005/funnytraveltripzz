@@ -1,6 +1,6 @@
 /* Lets the installed app open offline. On each release raise VERSION here and the ?v= numbers in index.html, so nobody gets a mix of old and new files. */
-const VERSION = 'ftt-9';
-const SHELL = ['./', 'globezz.js?v=9', 'account.js?v=9', 'trip.js?v=9', 'organize.js?v=9', 'manifest.json', 'icons/icon-192.png', 'data/countries.json'];
+const VERSION = 'ftt-10';
+const SHELL = ['./', 'globezz.js?v=10', 'account.js?v=10', 'trip.js?v=10', 'organize.js?v=10', 'manifest.json', 'icons/icon-192.png', 'data/countries.json'];
 const LIBRARIES = ['cdn.tailwindcss.com', 'unpkg.com', 'cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

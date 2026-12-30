@@ -5,9 +5,9 @@ const SDK = 'https://www.gstatic.com/firebasejs/11.6.1';
 const APP_ID = 'funnytravelvotezz-app';
 const BASE_KEY = 'funnytravel_globezz_base_v1';   // last copy that matched the account
 const store = window.globezzStore;
-const empty = () => ({ v: 1, c: {}, p: {}, t: {} });
+const empty = () => ({ v: 1, c: {}, p: {}, t: {}, w: {} });
 const copy = o => JSON.parse(JSON.stringify(o));
-const print = m => JSON.stringify(['c', 'p', 't'].map(k => Object.keys(m[k]).sort()));
+const print = m => JSON.stringify(['c', 'p', 't', 'w'].map(k => Object.keys(m[k] || {}).sort()));
 
 let fb = null, auth = null, db = null, user = null, busy = false, again = false, stopWatching = null, timer = 0;
 let status = 'loading';      // loading | unavailable | out | saving | saved | offline | refused
@@ -21,8 +21,10 @@ function writeBase(uid, map) { try { localStorage.setItem(BASE_KEY, JSON.stringi
 
 // Start from the account copy, then apply what was added or removed on this device since the last sync.
 export function merge(base, local, cloud) {
-    const out = empty();
-    for (const k of ['c', 'p', 't']) {
+    const out = empty(), older = !cloud.w;
+    [base, local, cloud] = [base, local, cloud].map(m => store.tidy(copy(m)));
+    if (older) for (const cc in base.w) if (cloud.c[cc]) cloud.w[cc] = 1;      // saved by an older version of the site, which didn't know w
+    for (const k of ['c', 'p', 't', 'w']) {
         Object.assign(out[k], cloud[k]);
         for (const id in local[k]) if (!(id in base[k])) out[k][id] = local[k][id];
         for (const id in base[k]) if (!(id in local[k])) delete out[k][id];
@@ -30,7 +32,7 @@ export function merge(base, local, cloud) {
     // A visited city always keeps its province and country
     for (const id in out.t) { const code = out.t[id][3]; if (code.length > 2) out.p[code] = 1; out.c[code.slice(0, 2)] = 1; }
     for (const id in out.p) out.c[id.slice(0, 2)] = 1;
-    return out;
+    return store.tidy(out);
 }
 
 const placesRef = uid => fb.doc(db, 'artifacts', APP_ID, 'users', uid, 'globezz', 'places');

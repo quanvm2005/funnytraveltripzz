@@ -9,6 +9,7 @@
     let toastEl = null;
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const norm = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[đĐ]/g, 'd').toLowerCase();
+    const ccOf = code => code.slice(0, 2);
     const plural = (n, one, many) => `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`;
     const CONTINENTS = { AS: 'Asia', EU: 'Europe', AF: 'Africa', NA: 'North America', SA: 'South America', OC: 'Oceania', AN: 'Antarctica' };
     const NICKNAMES = { US: 'usa america', GB: 'uk england britain', AE: 'uae', KR: 'korea', NL: 'holland', CZ: 'czech republic' };
@@ -20,23 +21,33 @@
     ];
 
     /* ---------- Saved places ----------
-       c: country codes, p: province codes, t: cities by id -> [name, lat*100, lng*100, province-or-country code] */
-    let been = { v: 1, c: {}, p: {}, t: {} };
+       c: country codes, p: province codes, t: cities by id -> [name, lat*100, lng*100, province-or-country code]
+       w: countries the visitor ticked themselves, so the whole country is coloured. Countries that are only in c
+       were added by a province or city inside them, and just those places are coloured. */
+    const inside = (map, cc) => Object.keys(map.p).some(k => ccOf(k) === cc) || Object.values(map.t).some(t => ccOf(t[3]) === cc);
+    // Older saves have no w: a country with nothing inside it can only have been ticked by itself
+    function tidy(map) {
+        if (!map.w) { map.w = {}; for (const cc in map.c) if (!inside(map, cc)) map.w[cc] = 1; }
+        for (const cc in map.w) if (!map.c[cc]) delete map.w[cc];
+        for (const cc in map.c) if (!map.w[cc] && !inside(map, cc)) delete map.c[cc];
+        return map;
+    }
+    let been = { v: 1, c: {}, p: {}, t: {}, w: {} };
     try {
         const saved = JSON.parse(localStorage.getItem(STORE_KEY));
-        if (saved && saved.c && saved.p && saved.t) been = saved;
+        if (saved && saved.c && saved.p && saved.t) been = tidy(saved);
     } catch (e) { /* storage blocked: places last until the tab closes */ }
     const keep = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(been)); } catch (e) { /* see above */ } };
-    // A country is only filled in when it was marked by itself. Once a province or city inside is marked, just those show.
-    const onlyCountry = cc => !!been.c[cc] && !Object.keys(been.p).some(k => ccOf(k) === cc) && !Object.values(been.t).some(t => ccOf(t[3]) === cc);
+    // Coloured as a whole: ticked by the visitor, or visited and without provinces to colour instead (like Singapore)
+    const wholeCountry = cc => !!been.c[cc] && (!!been.w[cc] || world.countries.get(cc)?.np === 0);
     const save = () => { keep(); window.dispatchEvent(new Event('globezz:changed')); };
     // Used by account.js to sync with the signed-in account
     window.globezzStore = {
         get: () => been,
-        set: map => { been = map; keep(); toastEl?.remove(); if (hub.page() === 'globezz') refresh(); else homeText(); }
+        tidy,
+        set: map => { been = tidy(map); keep(); toastEl?.remove(); if (hub.page() === 'globezz') refresh(); else { homeText(); previewPlaces(); } }
     };
     const count = o => Object.keys(o).length;
-    const ccOf = code => code.slice(0, 2);
     const cityId = (code, name, lat, lng) => `${code}|${name}|${lat},${lng}`;
 
     /* ---------- World data ---------- */
@@ -52,18 +63,28 @@
     }
     const unit = ([x, y]) => [Math.cos(y * RAD) * Math.cos(x * RAD), Math.cos(y * RAD) * Math.sin(x * RAD), Math.sin(y * RAD)];
     const angle = (a, b) => Math.acos(Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])));
-    // reach: farthest point from the centre (for culling); main: same for the largest piece only (for zooming)
+    // reach: farthest point from the centre (for culling)
     function prepare(feature, info) {
         const g = feature.geometry, polys = g.type === 'Polygon' ? [g.coordinates] : g.coordinates;
         const centre = info ? info.at : d3.geoCentroid(feature), c = unit(centre);
-        let reach = 0, main = 0, most = 0;
+        let reach = 0;
         polys.forEach(p => {
             let far = 0;
             p[0].forEach(q => { far = Math.max(far, angle(c, unit(q))); });
             reach = Math.max(reach, far);
-            if (p[0].length > most) { most = p[0].length; main = far; }
         });
-        return { id: feature.id, feature, c, reach, main };
+        // size: radius of the largest single piece. view: circle around that piece and the sizeable ones near it,
+        // so opening Malaysia shows both halves, but opening France doesn't zoom out to South America.
+        const round = pts => {
+            const lo = [2, 2, 2], hi = [-2, -2, -2];
+            pts.forEach(u => u.forEach((v, i) => { lo[i] = Math.min(lo[i], v); hi[i] = Math.max(hi[i], v); }));
+            const m = lo.map((v, i) => (v + hi[i]) / 2), n = Math.hypot(...m) || 1, mid = m.map(v => v / n);
+            return { mid, r: pts.reduce((a, u) => Math.max(a, angle(mid, u)), 0) };
+        };
+        const pieces = polys.map(p => { const pts = p[0].map(unit); return { pts, ...round(pts) }; }).sort((a, b) => b.r - a.r);
+        const big = pieces[0], group = pieces.filter(q => q.r >= big.r * 0.25 && angle(q.mid, big.mid) < 0.4), all = round(group.flatMap(q => q.pts));
+        const view = { at: [Math.atan2(all.mid[1], all.mid[0]) / RAD, Math.asin(all.mid[2]) / RAD], r: all.r };
+        return { id: feature.id, feature, c, reach, size: big.r, view };
     }
     const loadCountries = () => once('countries', async () => {
         const d = await getJson('countries');
@@ -118,25 +139,36 @@
         refresh();
     }
     // Marking a city also marks its province and country. Unmarking a country or province clears what's inside it.
+    // A country that was only added by a place inside it goes away with its last place.
+    function leave(name, id, fn) {
+        const cc = ccOf(id), after = JSON.parse(JSON.stringify(been));
+        fn(after); tidy(after);
+        change(`Removed ${name}${after.c[cc] ? '' : ` and ${countryName(cc)}`}`, () => { been = after; });
+    }
     function toggle(kind, id) {
         if (kind === 'c') {
             const name = countryName(id);
-            if (been.c[id]) change(`Removed ${name}`, () => {
-                delete been.c[id];
+            const more = Object.keys(been.p).filter(k => ccOf(k) === id).length + Object.values(been.t).filter(t => ccOf(t[3]) === id).length;
+            if (been.c[id]) change(`Removed ${name}${more ? ` and ${plural(more, 'place', 'places')} in it` : ''}`, () => {
+                delete been.c[id]; delete been.w[id];
                 Object.keys(been.p).forEach(k => { if (ccOf(k) === id) delete been.p[k]; });
                 Object.keys(been.t).forEach(k => { if (ccOf(been.t[k][3]) === id) delete been.t[k]; });
             });
-            else change(`Marked ${name}`, () => { been.c[id] = 1; });
+            else change(`Marked ${name}`, () => { been.c[id] = 1; been.w[id] = 1; });
+        } else if (kind === 'w') {
+            const name = countryName(id);
+            if (been.w[id]) change(`Showing only your places in ${name}`, () => { delete been.w[id]; });
+            else change(`Colored all of ${name}`, () => { been.w[id] = 1; });
         } else if (kind === 'p') {
             const name = world.provinces.get(id)?.name || 'province';
-            if (been.p[id]) change(`Removed ${name}`, () => {
-                delete been.p[id];
-                Object.keys(been.t).forEach(k => { if (been.t[k][3] === id) delete been.t[k]; });
+            if (been.p[id]) leave(name, id, map => {
+                delete map.p[id];
+                Object.keys(map.t).forEach(k => { if (map.t[k][3] === id) delete map.t[k]; });
             });
             else change(`Marked ${name}`, () => { been.p[id] = 1; been.c[ccOf(id)] = 1; });
         } else if (been.t[id]) {
             const name = been.t[id][0];
-            change(`Removed ${name}`, () => { delete been.t[id]; });
+            leave(name, id, map => { delete map.t[id]; });
         } else {
             const [code, name, at] = id.split('|'), [lat, lng] = at.split(',').map(Number);
             change(`Marked ${name}`, () => {
@@ -217,7 +249,7 @@
             x.strokeStyle = 'rgba(255,255,255,.22)'; x.lineWidth = 0.7; x.stroke();
             x.lineJoin = 'round';
 
-            const filled = new Set(Object.keys(been.c).filter(onlyCountry));
+            const filled = new Set(Object.keys(been.c).filter(wholeCountry));
             const shown = world.cShapes.filter(s => this.sees(s));
             const near = !this.mini && this.zoom >= 2.5 && world.pShapes.length;
             const inside = !this.mini && nav.cc ? world.pShapes.filter(s => ccOf(s.id) === nav.cc && this.sees(s)) : [];
@@ -235,7 +267,7 @@
                 this.fill(inside, null, '#94A3B8', 0.6);
             }
             // Provinces that would be only a speck at this size get a dot
-            Object.keys(been.p).forEach(k => { const p = world.provinces.get(k); if (p && (!p.shape || p.shape.main * R < 4)) this.dot(p.at, this.mini ? 2.5 : 4, '#F59E0B', '#FFFFFF'); });
+            Object.keys(been.p).forEach(k => { const p = world.provinces.get(k); if (p && (!p.shape || p.shape.size * R < 4)) this.dot(p.at, this.mini ? 2.5 : 4, '#F59E0B', '#FFFFFF'); });
             if (this.mini) {
                 this.islands();
                 Object.values(been.t).forEach(t => this.dot([t[2] / 100, t[1] / 100], 3, '#E11D48', '#FFFFFF'));
@@ -246,7 +278,8 @@
             const province = nav.p && world.provinces.get(nav.p);
             if (province?.shape) this.fill([province.shape], null, '#0C4A6E', 2.2);
             // Places too small for a shape, or without one in the map data
-            if (this.zoom < 12) world.countries.forEach(c => { if (c.area < 5) this.dot(c.at, 3.2, been.c[c.code] ? '#F59E0B' : '#F8FAFC', '#0C4A6E'); });
+            const small = this.specks();     // visited ones last, so a neighbour's dot never covers them
+            [false, true].forEach(on => small.forEach(c => { if (!!been.c[c.code] === on) this.dot(c.at, 3.2, on ? '#F59E0B' : '#F8FAFC', '#0C4A6E'); }));
             this.islands();
             openCities().forEach(c => { if (!been.t[c.id]) this.dot([c.lng / 100, c.lat / 100], 2.8, '#FFFFFF', '#0369A1'); });
             const names = this.zoom > 5;
@@ -260,10 +293,12 @@
                 }
             });
         }
+        // Countries still too small to see at this zoom: they get a dot
+        specks() { return [...world.countries.values()].filter(c => c.area < 5 && (this.zoom < 12 || !c.shape || c.shape.size * this.radius < 6)); }
         islands() {
             const x = this.ctx, r = this.mini ? 1 : Math.min(3, 1.3 + this.zoom * 0.25);
             ISLANDS.forEach(g => {
-                const color = been.p[g.code] ? '#F59E0B' : onlyCountry('VN') ? '#FDE68A' : '#F8FAFC';
+                const color = been.p[g.code] ? '#F59E0B' : wholeCountry('VN') ? '#FDE68A' : '#F8FAFC';
                 g.dots.forEach(at => {
                     const q = this.spot(at);
                     if (!q) return;
@@ -290,7 +325,7 @@
             }
             const isle = ISLANDS.find(g => g.dots.some(at => close(at, 9)));
             if (isle) return nav.cc === 'VN' ? { kind: 'p', id: isle.code, name: `${isle.name} (Vietnam)` } : { kind: 'c', id: 'VN', name: `${isle.name} (Vietnam)` };
-            if (this.zoom < 12) for (const c of world.countries.values()) if (c.area < 5 && close(c.at, 9)) return { kind: 'c', id: c.code, name: c.name };
+            for (const c of this.specks()) if (close(c.at, 9)) return { kind: 'c', id: c.code, name: c.name };
             if (Math.hypot(px - this.w / 2, py - this.midY) > this.radius) return null;
             const at = this.proj.invert([px, py]);
             if (!at || Number.isNaN(at[0])) return null;
@@ -341,7 +376,7 @@
         // Countries with no provinces go straight to their cities
         if (cc && !p && world.provinces.size && !world.byCountry[cc]) nav.p = cc;
         const place = nav.p && nav.p !== cc ? world.provinces.get(nav.p) : cc && world.countries.get(cc);
-        if (fly && globe && place) globe.fly(place.at, place.shape ? 0.72 / Math.sin(Math.min(1.3, Math.max(0.006, place.shape.main))) : 30);
+        if (fly && globe && place) globe.fly(place.shape ? place.shape.view.at : place.at, place.shape ? 0.72 / Math.sin(Math.min(1.3, Math.max(0.006, place.shape.view.r))) : 30);
         if (!cc && fly) globe?.fly(globe.centre, 1);
         render(true);
     }
@@ -583,7 +618,7 @@
         // The open place, with its mark button, on the globe itself
         const pick = $('gz-pick'), whole = !nav.p || nav.p === nav.cc;
         pick.classList.toggle('hidden', !nav.cc);
-        if (nav.cc) pick.innerHTML = `<p class="font-display font-extrabold text-base text-slate-900 truncate mb-2">${esc(whole ? countryName(nav.cc) : world.provinces.get(nav.p)?.name)}</p><div class="flex flex-wrap gap-2">${whole ? markBig('c', nav.cc) : markBig('p', nav.p)}<button type="button" data-gz="list" class="lg:hidden min-h-[44px] px-3 rounded-2xl text-sm font-bold text-baby-800 bg-baby-100 hover:bg-baby-200">${whole && world.byCountry[nav.cc] ? 'Provinces' : 'Cities'}</button></div>`;
+        if (nav.cc) pick.innerHTML = `<p class="font-display font-extrabold text-base text-slate-900 truncate mb-2">${esc(whole ? countryName(nav.cc) : world.provinces.get(nav.p)?.name)}</p><div class="flex flex-wrap gap-2">${whole ? markBig('c', nav.cc) : markBig('p', nav.p)}${whole && been.c[nav.cc] && world.countries.get(nav.cc)?.np && inside(been, nav.cc) ? `<button type="button" data-gz="mark" data-kind="w" data-id="${nav.cc}" class="min-h-[44px] px-3 rounded-2xl text-sm font-bold text-baby-900 bg-white border-2 border-baby-300 hover:border-amber-400">${been.w[nav.cc] ? 'Show only my places' : 'Color whole country'}</button>` : ''}<button type="button" data-gz="list" class="lg:hidden min-h-[44px] px-3 rounded-2xl text-sm font-bold text-baby-800 bg-baby-100 hover:bg-baby-200">${whole && world.byCountry[nav.cc] ? 'Provinces' : 'Cities'}</button></div>`;
         $('gz-head').innerHTML = head;
         list.innerHTML = body;
         scroller.scrollTop = !top ? scroll : phone.matches && sheet.at !== 'peek' ? $('gz-tabs').offsetTop - $('gz-scroll').offsetTop - 8 : 0;
@@ -616,11 +651,13 @@
             status.innerHTML = 'The map data didn\'t load. <button type="button" data-gz="retry" class="underline">Try again</button>';
         }
     }
+    // The small globe on the home page needs the province shapes once something in them is marked
+    const previewPlaces = () => mini && Promise.resolve(count(been.p) ? loadProvinces() : null).then(() => mini.ask()).catch(e => console.warn('Globe preview:', e));
     function showPage(page) {
         if (page === 'home') {
             homeText();
             mini ??= new Globe($('home-globe'), true);
-            loadCountries().then(() => { mini.resize(); if (!calm) spin(); return count(been.p) ? loadProvinces().then(() => mini.ask()) : null; }).catch(e => console.warn('Globe preview unavailable:', e));
+            loadCountries().then(() => { mini.resize(); if (!calm) spin(); return previewPlaces(); }).catch(e => console.warn('Globe preview unavailable:', e));
         } else if (page === 'globezz') {
             if (!globe) {
                 globe = new Globe($('gz-canvas'), false);
